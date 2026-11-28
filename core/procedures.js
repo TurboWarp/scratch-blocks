@@ -229,9 +229,9 @@ Blockly.Procedures.flyoutCategory = function(workspace) {
   for (var i = 0; i < mutations.length; i++) {
     var mutation = mutations[i].cloneNode(false);
     var procCode = mutation.getAttribute('proccode');
-    var returnType = Blockly.Procedures.getProcedureReturnType(procCode, workspace);
-    if (returnType !== Blockly.PROCEDURES_CALL_TYPE_STATEMENT) {
-      mutation.setAttribute('return', returnType);
+    var returnShape = Blockly.Procedures.getProcedureReturnShape(procCode, workspace);
+    if (returnShape !== null) {
+      mutation.setAttribute('output', returnShape);
     }
     // <block type="procedures_call">
     //   <mutation ...></mutation>
@@ -351,7 +351,9 @@ Blockly.Procedures.mutateCallersAndPrototype = function(name, ws, mutation) {
 
       // Preserve the block's existing shape
       var mutationToReplaceWith = mutation.cloneNode(false);
-      mutationToReplaceWith.setAttribute('return', oldMutationDom.getAttribute('return'));
+      if (caller.getReturnShape && caller.getReturnShape() !== null) {
+        mutationToReplaceWith.setAttribute('output', caller.getReturnShape());
+      }
       caller.domToMutation(mutationToReplaceWith);
 
       var newMutationDom = caller.mutationToDom();
@@ -554,30 +556,26 @@ Blockly.Procedures.makeEditOption = function(block) {
 };
 
 Blockly.Procedures.makeChangeTypeOption = function(block) {
-  var isStatement = block.getReturn() === Blockly.PROCEDURES_CALL_TYPE_STATEMENT;
+  var isStatement = block.getReturnShape() === null;
   var option = {
     enabled: true,
     text: isStatement ? Blockly.Msg.PROCEDURES_TO_REPORTER : Blockly.Msg.PROCEDURES_TO_STATEMENT,
     callback: function() {
-      var newType;
+      var returnShape;
       if (isStatement) {
         var procCode = block.getProcCode();
         var workspace = block.workspace;
-        var actualReturnType = Blockly.Procedures.getProcedureReturnType(procCode, workspace);
-        // If the definition is boolean-shaped, then the reporter should be boolean-shaped,
-        // otherwise normal reporter shaped.
-        newType = (
-          actualReturnType === Blockly.PROCEDURES_CALL_TYPE_BOOLEAN ?
-          actualReturnType :
-          Blockly.PROCEDURES_CALL_TYPE_REPORTER
-        );
+        returnShape = Blockly.Procedures.getProcedureReturnShape(procCode, workspace);
+        if (returnShape === null) {
+          returnShape = Blockly.OUTPUT_SHAPE_ROUND;
+        }
       } else {
-        newType = Blockly.PROCEDURES_CALL_TYPE_STATEMENT;
+        returnShape = null;
       }
 
       Blockly.Events.setGroup(true);
       try {
-        Blockly.Procedures.changeReturnType(block, newType);
+        Blockly.Procedures.changeReturnShape(block, returnShape);
       } finally {
         Blockly.Events.setGroup(false);
       }
@@ -586,7 +584,7 @@ Blockly.Procedures.makeChangeTypeOption = function(block) {
   return option;
 };
 
-Blockly.Procedures.changeReturnType = function(block, returnType) {
+Blockly.Procedures.changeReturnShape = function(block, returnShape) {
   block.unplug(true);
   var workspace = block.workspace;
   var xml = Blockly.Xml.blockToDom(block);
@@ -594,7 +592,12 @@ Blockly.Procedures.changeReturnType = function(block, returnType) {
   block.dispose();
 
   var mutation = xml.querySelector('mutation');
-  mutation.setAttribute('return', returnType);
+  mutation.removeAttribute('return');
+  if (returnShape === null) {
+    mutation.removeAttribute('output');
+  } else {
+    mutation.setAttribute('output', returnShape);
+  }
 
   var newBlock = Blockly.Xml.domToBlock(xml, workspace);
   newBlock.moveBy(xy.x, xy.y);
@@ -666,11 +669,6 @@ Blockly.Procedures.deleteProcedureDefCallback = function(procCode,
 Blockly.Procedures.USER_CAN_CHANGE_CALL_TYPE = true;
 
 /**
- * If false, a round procedure call reporter can be dropped into any input, including boolean ones.
- */
-Blockly.Procedures.ENFORCE_TYPES = false;
-
-/**
  * If true, the return block will always be available. If false, either create a block that requires
  * returns or call workspace.enableProcedureReturns() to enable return blocks.
  */
@@ -679,21 +677,21 @@ Blockly.Procedures.DEFAULT_ENABLE_RETURNS = false;
 /**
  * @param {string} procCode The procedure code
  * @param {Blockly.Workspace} workspace The workspace
- * @returns {number} The type of the return block
+ * @returns {?number} The output shape of the return block, or null.
  */
-Blockly.Procedures.getProcedureReturnType = function(procCode, workspace) {
+Blockly.Procedures.getProcedureReturnShape = function(procCode, workspace) {
   var defineBlock = Blockly.Procedures.getDefineBlock(procCode, workspace);
   if (!defineBlock) {
-    return Blockly.PROCEDURES_CALL_TYPE_STATEMENT;
+    return null;
   }
-  return Blockly.Procedures.getBlockReturnType(defineBlock);
+  return Blockly.Procedures.getBlockReturnShape(defineBlock);
 };
 
 /**
  * @param {Blockly.Workspace} workspace The workspace
- * @returns {Record<string, number>} The return type of each procedure in the workspace.
+ * @returns {Record<string, ?number>} The return shape of each procedure.
  */
-Blockly.Procedures.getAllProcedureReturnTypes = function(workspace) {
+Blockly.Procedures.getAllProcedureReturnShapes = function(workspace) {
   var result = Object.create(null);
   var blocks = workspace.getTopBlocks(false);
   for (var i = 0; i < blocks.length; i++) {
@@ -703,7 +701,7 @@ Blockly.Procedures.getAllProcedureReturnTypes = function(workspace) {
       // To match behavior of getDefineBlock, if multiple instances of this procedure are
       // defined, only use the first one.
       if (!Object.prototype.hasOwnProperty.call(result, procCode)) {
-        result[procCode] = Blockly.Procedures.getBlockReturnType(block);
+        result[procCode] = Blockly.Procedures.getBlockReturnShape(block);
       }
     }
   }
@@ -712,28 +710,24 @@ Blockly.Procedures.getAllProcedureReturnTypes = function(workspace) {
 
 /**
  * @param {Blockly.Block} block The block
- * @returns {number} The type of the return block
+ * @returns {?number} The output shape of the return block, or null.
  */
-Blockly.Procedures.getBlockReturnType = function(block) {
-  var hasSeenBooleanReturn = false;
+Blockly.Procedures.getBlockReturnShape = function(block) {
+  var returnShape = null;
   /** @type {Blockly.Block[]} */
   var descendants = block.getDescendants();
   for (var i = 0; i < descendants.length; i++) {
     if (descendants[i].type === Blockly.PROCEDURES_RETURN_BLOCK_TYPE) {
-      // The block at i + 1 should be the block inside of the return block.
-      // Even if the return block is missing its input, this will still be fine, because the
-      // next block should a stacked block which won't be hexagon-shaped.
-      if (i + 1 < descendants.length && descendants[i + 1].outputShape_ === Blockly.OUTPUT_SHAPE_HEXAGONAL) {
-        // keep searching, because there may be other, non-boolean returns in this function definition.
-        hasSeenBooleanReturn = true;
-      } else {
-        return Blockly.PROCEDURES_CALL_TYPE_REPORTER;
+      var returnBlock = descendants[i];
+      var returnValue = returnBlock.getInputTargetBlock('VALUE');
+      var outputShape = returnValue ? returnValue.getOutputShape() :
+          returnBlock.getInput('VALUE').connection.getOutputShape();
+      if (returnShape === null) {
+        returnShape = outputShape;
+      } else if (returnShape !== outputShape) {
+        returnShape = Blockly.OUTPUT_SHAPE_SQUARE;
       }
     }
   }
-  if (hasSeenBooleanReturn) {
-    return Blockly.PROCEDURES_CALL_TYPE_BOOLEAN;
-  } else {
-    return Blockly.PROCEDURES_CALL_TYPE_STATEMENT;
-  }
+  return returnShape;
 };
