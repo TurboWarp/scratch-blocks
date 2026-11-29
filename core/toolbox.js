@@ -33,12 +33,8 @@ import '../closure-library/closure/goog/dom/dom.js';
 import '../closure-library/closure/goog/dom/tagname.js';
 import '../closure-library/closure/goog/events/events.js';
 import '../closure-library/closure/goog/events/browserfeature.js';
-import '../closure-library/closure/goog/html/safehtml.js';
-import '../closure-library/closure/goog/html/safestyle.js';
 import '../closure-library/closure/goog/math/rect.js';
 import '../closure-library/closure/goog/style/style.js';
-import '../closure-library/closure/goog/ui/tree/treecontrol.js';
-import '../closure-library/closure/goog/ui/tree/treenode.js';
 import '../closure-library/closure/goog/string/string.js';
 
 /**
