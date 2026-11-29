@@ -1,13 +1,13 @@
 {
   "name": "scratch-blocks",
   "version": "0.1.0",
-  "description": "Scratch Blocks is a library for building creative computing interfaces.",
-  "author": "Massachusetts Institute of Technology",
+  "description": "TurboWarp's fork of scratch-blocks",
+  "author": "TurboWarp",
   "license": "GPL-3.0",
-  "homepage": "https://github.com/LLK/scratch-blocks#readme",
+  "homepage": "https://github.com/TurboWarp/scratch-blocks#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/LLK/scratch-blocks.git"
+    "url": "https://github.com/TurboWarp/scratch-blocks.git"
   },
   "main": "./vertical.js",
   "scripts": {
