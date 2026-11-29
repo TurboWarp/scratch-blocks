@@ -50,9 +50,7 @@ goog.inherits(Blockly.FieldVerticalSeparator, Blockly.Field);
  * @package
  * @nocollapse
  */
-Blockly.FieldVerticalSeparator.fromJson = function(
-    /* eslint-disable no-unused-vars */ _element
-    /* eslint-enable no-unused-vars */) {
+Blockly.FieldVerticalSeparator.fromJson = function(_element) {
   return new Blockly.FieldVerticalSeparator();
 };
 /**
