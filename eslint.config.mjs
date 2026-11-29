@@ -41,6 +41,18 @@ export default [
     }
   },
   {
+    files: ['tests/e2e/**/*.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: {
+        ...globals.mocha,
+        Blockly: 'readonly',
+        E2E: 'writable',
+        assert: 'readonly'
+      }
+    }
+  },
+  {
     files: ['tests/run_tests.mjs'],
     languageOptions: {
       globals: globals.node

@@ -9,7 +9,8 @@ const BROWSERS = ['chromium', 'firefox', 'webkit'];
 const PAGES = [
   'tests/jsunit/vertical_tests.html',
   'tests/jsunit/horizontal_tests.html',
-  'tests/workspace_svg/index.html'
+  'tests/workspace_svg/index.html',
+  'tests/e2e/vertical.html'
 ];
 
 const getFreePort = () => new Promise((resolve, reject) => {
