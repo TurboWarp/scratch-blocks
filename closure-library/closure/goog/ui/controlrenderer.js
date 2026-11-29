@@ -66,88 +66,11 @@ goog.tagUnsealableClass(goog.ui.ControlRenderer);
 
 
 /**
- * Constructs a new renderer and sets the CSS class that the renderer will use
- * as the base CSS class to apply to all elements rendered by that renderer.
- * An example to use this function using a color palette:
- *
- * <pre>
- * var myCustomRenderer = goog.ui.ControlRenderer.getCustomRenderer(
- *     goog.ui.PaletteRenderer, 'my-special-palette');
- * var newColorPalette = new goog.ui.ColorPalette(
- *     colors, myCustomRenderer, opt_domHelper);
- * </pre>
- *
- * Your CSS can look like this now:
- * <pre>
- * .my-special-palette { }
- * .my-special-palette-table { }
- * .my-special-palette-cell { }
- * etc.
- * </pre>
- *
- * <em>instead</em> of
- * <pre>
- * .CSS_MY_SPECIAL_PALETTE .goog-palette { }
- * .CSS_MY_SPECIAL_PALETTE .goog-palette-table { }
- * .CSS_MY_SPECIAL_PALETTE .goog-palette-cell { }
- * etc.
- * </pre>
- *
- * You would want to use this functionality when you want an instance of a
- * component to have specific styles different than the other components of the
- * same type in your application.  This avoids using descendant selectors to
- * apply the specific styles to this component.
- *
- * @param {Function} ctor The constructor of the renderer you are trying to
- *     create.
- * @param {string} cssClassName The name of the CSS class for this renderer.
- * @return {goog.ui.ControlRenderer} An instance of the desired renderer with
- *     its getCssClass() method overridden to return the supplied custom CSS
- *     class name.
- */
-goog.ui.ControlRenderer.getCustomRenderer = function(ctor, cssClassName) {
-  var renderer = new ctor();
-
-  /**
-   * Returns the CSS class to be applied to the root element of components
-   * rendered using this renderer.
-   * @return {string} Renderer-specific CSS class.
-   */
-  renderer.getCssClass = function() { return cssClassName; };
-
-  return renderer;
-};
-
-
-/**
  * Default CSS class to be applied to the root element of components rendered
  * by this renderer.
  * @type {string}
  */
 goog.ui.ControlRenderer.CSS_CLASS = goog.getCssName('goog-control');
-
-
-/**
- * Array of arrays of CSS classes that we want composite classes added and
- * removed for in IE6 and lower as a workaround for lack of multi-class CSS
- * selector support.
- *
- * Subclasses that have accompanying CSS requiring this workaround should define
- * their own static IE6_CLASS_COMBINATIONS constant and override
- * getIe6ClassCombinations to return it.
- *
- * For example, if your stylesheet uses the selector .button.collapse-left
- * (and is compiled to .button_collapse-left for the IE6 version of the
- * stylesheet,) you should include ['button', 'collapse-left'] in this array
- * and the class button_collapse-left will be applied to the root element
- * whenever both button and collapse-left are applied individually.
- *
- * Members of each class name combination will be joined with underscores in the
- * order that they're defined in the array. You should alphabetize them (for
- * compatibility with the CSS compiler) unless you are doing something special.
- * @type {Array<Array<string>>}
- */
-goog.ui.ControlRenderer.IE6_CLASS_COMBINATIONS = [];
 
 
 /**
@@ -643,51 +566,6 @@ goog.ui.ControlRenderer.getAriaStateForAriaRole_ = function(element, attr) {
 goog.ui.ControlRenderer.isAriaState_ = function(attr) {
   return attr == goog.a11y.aria.State.CHECKED ||
       attr == goog.a11y.aria.State.SELECTED;
-};
-
-
-/**
- * Takes a control's root element, and sets its content to the given text
- * caption or DOM structure.  The default implementation replaces the children
- * of the given element.  Renderers that create more complex DOM structures
- * must override this method accordingly.
- * @param {Element} element The control's root element.
- * @param {goog.ui.ControlContent} content Text caption or DOM structure to be
- *     set as the control's content. The DOM nodes will not be cloned, they
- *     will only moved under the content element of the control.
- */
-goog.ui.ControlRenderer.prototype.setContent = function(element, content) {
-  var contentElem = this.getContentElement(element);
-  if (contentElem) {
-    goog.dom.removeChildren(contentElem);
-    if (content) {
-      if (goog.isString(content)) {
-        goog.dom.setTextContent(contentElem, content);
-      } else {
-        var childHandler = function(child) {
-          if (child) {
-            var doc = goog.dom.getOwnerDocument(contentElem);
-            contentElem.appendChild(
-                goog.isString(child) ? doc.createTextNode(child) : child);
-          }
-        };
-        if (goog.isArray(content)) {
-          // Array of nodes.
-          goog.array.forEach(content, childHandler);
-        } else if (goog.isArrayLike(content) && !('nodeType' in content)) {
-          // NodeList. The second condition filters out TextNode which also has
-          // length attribute but is not array like. The nodes have to be cloned
-          // because childHandler removes them from the list during iteration.
-          goog.array.forEach(
-              goog.array.clone(/** @type {!NodeList<?>} */ (content)),
-              childHandler);
-        } else {
-          // Node or string.
-          childHandler(content);
-        }
-      }
-    }
-  }
 };
 
 

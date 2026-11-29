@@ -44,7 +44,6 @@
 import goog from '../base.js';
 import '../dom/tagname.js';
 import '../math/coordinate.js';
-import '../string/string.js';
 import '../style/style.js';
 import './component.js';
 import './container.js';
@@ -157,31 +156,6 @@ goog.ui.Menu.prototype.getCssClass = function() {
 
 
 /**
- * Returns whether the provided element is to be considered inside the menu for
- * purposes such as dismissing the menu on an event.  This is so submenus can
- * make use of elements outside their own DOM.
- * @param {Element} element The element to test for.
- * @return {boolean} Whether the provided element is to be considered inside
- *     the menu.
- */
-goog.ui.Menu.prototype.containsElement = function(element) {
-  if (this.getRenderer().containsElement(this, element)) {
-    return true;
-  }
-
-  for (var i = 0, count = this.getChildCount(); i < count; i++) {
-    var child = this.getChildAt(i);
-    if (typeof child.containsElement == 'function' &&
-        child.containsElement(element)) {
-      return true;
-    }
-  }
-
-  return false;
-};
-
-
-/**
  * Adds a new menu item at the end of the menu.
  * @param {goog.ui.MenuHeader|goog.ui.MenuItem|goog.ui.MenuSeparator} item Menu
  *     item to add to the menu.
@@ -189,19 +163,6 @@ goog.ui.Menu.prototype.containsElement = function(element) {
  */
 goog.ui.Menu.prototype.addItem = function(item) {
   this.addChild(item, true);
-};
-
-
-/**
- * Adds a new menu item at a specific index in the menu.
- * @param {goog.ui.MenuHeader|goog.ui.MenuItem|goog.ui.MenuSeparator} item Menu
- *     item to add to the menu.
- * @param {number} n Index at which to insert the menu item.
- * @deprecated Use {@link #addChildAt} instead, with true for the third
- *     argument.
- */
-goog.ui.Menu.prototype.addItemAt = function(item, n) {
-  this.addChildAt(item, n, true);
 };
 
 
@@ -216,55 +177,6 @@ goog.ui.Menu.prototype.removeItem = function(item) {
   if (removedChild) {
     removedChild.dispose();
   }
-};
-
-
-/**
- * Removes a menu item at a given index in the menu and disposes of it.
- * @param {number} n Index of item.
- * @deprecated Use {@link #removeChildAt} instead.
- */
-goog.ui.Menu.prototype.removeItemAt = function(n) {
-  var removedChild = this.removeChildAt(n, true);
-  if (removedChild) {
-    removedChild.dispose();
-  }
-};
-
-
-/**
- * Returns a reference to the menu item at a given index.
- * @param {number} n Index of menu item.
- * @return {goog.ui.MenuHeader|goog.ui.MenuItem|goog.ui.MenuSeparator|null}
- *     Reference to the menu item.
- * @deprecated Use {@link #getChildAt} instead.
- */
-goog.ui.Menu.prototype.getItemAt = function(n) {
-  return /** @type {goog.ui.MenuItem?} */ (this.getChildAt(n));
-};
-
-
-/**
- * Returns the number of items in the menu (including separators).
- * @return {number} The number of items in the menu.
- * @deprecated Use {@link #getChildCount} instead.
- */
-goog.ui.Menu.prototype.getItemCount = function() {
-  return this.getChildCount();
-};
-
-
-/**
- * Returns an array containing the menu items contained in the menu.
- * @return {!Array<goog.ui.MenuItem>} An array of menu items.
- * @deprecated Use getChildAt, forEachChild, and getChildCount.
- */
-goog.ui.Menu.prototype.getItems = function() {
-  // TODO(user): Remove reference to getItems and instead use getChildAt,
-  // forEachChild, and getChildCount
-  var children = [];
-  this.forEachChild(function(child) { children.push(child); });
-  return children;
 };
 
 
@@ -312,35 +224,6 @@ goog.ui.Menu.prototype.setAllowAutoFocus = function(allow) {
 
 
 /**
- * @return {boolean} Whether the menu can automatically move focus to its key
- *     event target when it is set to visible.
- */
-goog.ui.Menu.prototype.getAllowAutoFocus = function() {
-  return this.allowAutoFocus_;
-};
-
-
-/**
- * Sets whether the menu will highlight disabled menu items or skip to the next
- * active item.
- * @param {boolean} allow Whether the menu will highlight disabled menu items or
- *     skip to the next active item.
- */
-goog.ui.Menu.prototype.setAllowHighlightDisabled = function(allow) {
-  this.allowHighlightDisabled_ = allow;
-};
-
-
-/**
- * @return {boolean} Whether the menu will highlight disabled menu items or skip
- *     to the next active item.
- */
-goog.ui.Menu.prototype.getAllowHighlightDisabled = function() {
-  return this.allowHighlightDisabled_;
-};
-
-
-/**
  * @override
  * @param {boolean} show Whether to show or hide the menu.
  * @param {boolean=} opt_force If true, doesn't check whether the menu
@@ -371,40 +254,6 @@ goog.ui.Menu.prototype.handleEnterItem = function(e) {
   }
 
   return goog.ui.Menu.superClass_.handleEnterItem.call(this, e);
-};
-
-
-/**
- * Highlights the next item that begins with the specified string.  If no
- * (other) item begins with the given string, the selection is unchanged.
- * @param {string} charStr The prefix to match.
- * @return {boolean} Whether a matching prefix was found.
- */
-goog.ui.Menu.prototype.highlightNextPrefix = function(charStr) {
-  var re = new RegExp('^' + goog.string.regExpEscape(charStr), 'i');
-  return this.highlightHelper(function(index, max) {
-    // Index is >= -1 because it is set to -1 when nothing is selected.
-    var start = index < 0 ? 0 : index;
-    var wrapped = false;
-
-    // We always start looking from one after the current, because we
-    // keep the current selection only as a last resort. This makes the
-    // loop a little awkward in the case where there is no current
-    // selection, as we need to stop somewhere but can't just stop
-    // when index == start, which is why we need the 'wrapped' flag.
-    do {
-      ++index;
-      if (index == max) {
-        index = 0;
-        wrapped = true;
-      }
-      var name = this.getChildAt(index).getCaption();
-      if (name && name.match(re)) {
-        return index;
-      }
-    } while (!wrapped || index != start);
-    return this.getHighlightedIndex();
-  }, this.getHighlightedIndex());
 };
 
 

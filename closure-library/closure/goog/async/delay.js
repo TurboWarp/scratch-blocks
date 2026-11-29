@@ -80,15 +80,6 @@ goog.inherits(goog.async.Delay, goog.Disposable);
 
 
 /**
- * A deprecated alias.
- * @deprecated Use goog.async.Delay instead.
- * @constructor
- * @final
- */
-goog.Delay = goog.async.Delay;
-
-
-/**
  * Identifier of the active delay timeout, or 0 when inactive.
  * @type {number}
  * @private
@@ -125,19 +116,6 @@ goog.async.Delay.prototype.start = function(opt_interval) {
 
 
 /**
- * Starts the delay timer if it's not already active.
- * @param {number=} opt_interval If specified and the timer is not already
- *     active, overrides the object's default interval with this one (in
- *     milliseconds).
- */
-goog.async.Delay.prototype.startIfNotActive = function(opt_interval) {
-  if (!this.isActive()) {
-    this.start(opt_interval);
-  }
-};
-
-
-/**
  * Stops the delay timer if it is active. No action is taken if the timer is not
  * in use.
  */
@@ -156,17 +134,6 @@ goog.async.Delay.prototype.stop = function() {
 goog.async.Delay.prototype.fire = function() {
   this.stop();
   this.doAction_();
-};
-
-
-/**
- * Fires delay's action only if timer is currently active. Stops the delay
- * timer.
- */
-goog.async.Delay.prototype.fireIfActive = function() {
-  if (this.isActive()) {
-    this.fire();
-  }
 };
 
 

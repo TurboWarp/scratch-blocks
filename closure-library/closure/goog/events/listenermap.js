@@ -61,18 +61,6 @@ goog.events.ListenerMap.prototype.getTypeCount = function() {
 
 
 /**
- * @return {number} Total number of registered listeners.
- */
-goog.events.ListenerMap.prototype.getListenerCount = function() {
-  var count = 0;
-  for (var type in this.listeners) {
-    count += this.listeners[type].length;
-  }
-  return count;
-};
-
-
-/**
  * Adds an event listener. A listener can only be added once to an
  * object and if it is added again the key for the listener is
  * returned.

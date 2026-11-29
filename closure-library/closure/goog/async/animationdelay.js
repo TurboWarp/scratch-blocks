@@ -160,16 +160,6 @@ goog.async.AnimationDelay.prototype.start = function() {
 
 
 /**
- * Starts the delay timer if it's not already active.
- */
-goog.async.AnimationDelay.prototype.startIfNotActive = function() {
-  if (!this.isActive()) {
-    this.start();
-  }
-};
-
-
-/**
  * Stops the delay timer if it is active. No action is taken if the timer is not
  * in use.
  */
@@ -196,17 +186,6 @@ goog.async.AnimationDelay.prototype.stop = function() {
 goog.async.AnimationDelay.prototype.fire = function() {
   this.stop();
   this.doAction_();
-};
-
-
-/**
- * Fires delay's action only if timer is currently active. Stops the delay
- * timer.
- */
-goog.async.AnimationDelay.prototype.fireIfActive = function() {
-  if (this.isActive()) {
-    this.fire();
-  }
 };
 
 

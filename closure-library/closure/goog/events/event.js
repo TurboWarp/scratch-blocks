@@ -18,7 +18,6 @@
  */
 
 import goog from '../base.js';
-import '../disposable/disposable.js';
 import './eventid.js';
 
 goog.events = goog.events || {};

@@ -214,26 +214,6 @@ goog.ui.MenuItem.prototype.getCaption = function() {
 };
 
 
-/**
- * @return {?string} The keyboard accelerator text, or null if the menu item
- *     doesn't have one.
- */
-goog.ui.MenuItem.prototype.getAccelerator = function() {
-  var dom = this.getDomHelper();
-  var content = this.getContent();
-  if (goog.isArray(content)) {
-    var acceleratorEl = goog.array.find(content, function(e) {
-      return goog.dom.classlist.contains(
-          /** @type {!Element} */ (e), goog.ui.MenuItem.ACCELERATOR_CLASS);
-    });
-    if (acceleratorEl) {
-      return dom.getTextContent(acceleratorEl);
-    }
-  }
-  return null;
-};
-
-
 /** @override */
 goog.ui.MenuItem.prototype.handleMouseUp = function(e) {
   var parentMenu = /** @type {goog.ui.Menu} */ (this.getParent());
@@ -267,16 +247,6 @@ goog.ui.MenuItem.prototype.handleKeyEventInternal = function(e) {
   } else {
     return goog.ui.MenuItem.base(this, 'handleKeyEventInternal', e);
   }
-};
-
-
-/**
- * Sets the mnemonic key code. The mnemonic is the key associated with this
- * action.
- * @param {goog.events.KeyCodes} key The key code.
- */
-goog.ui.MenuItem.prototype.setMnemonic = function(key) {
-  this.mnemonicKey_ = key;
 };
 
 

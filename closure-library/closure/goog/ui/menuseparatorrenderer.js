@@ -89,20 +89,6 @@ goog.ui.MenuSeparatorRenderer.prototype.decorate = function(
 
 
 /**
- * Overrides {@link goog.ui.ControlRenderer#setContent} to do nothing, since
- * separators are empty.
- * @param {Element} separator The separator's root element.
- * @param {goog.ui.ControlContent} content Text caption or DOM structure to be
- *    set as the separators's content (ignored).
- * @override
- */
-goog.ui.MenuSeparatorRenderer.prototype.setContent = function(
-    separator, content) {
-  // Do nothing.  Separators are empty.
-};
-
-
-/**
  * Returns the CSS class to be applied to the root element of components
  * rendered using this renderer.
  * @return {string} Renderer-specific CSS class.
