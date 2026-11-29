@@ -31,7 +31,6 @@ import './core/extensions.js';
 import './core/field.js';
 import './core/field_angle.js';
 import './core/field_checkbox.js';
-import './core/field_colour.js';
 import './core/field_colour_slider.js';
 import './core/field_dropdown.js';
 import './core/field_iconmenu.js';

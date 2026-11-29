@@ -35,7 +35,6 @@ import './dropdowndiv.js';
 import './events.js';
 import './field_angle.js';
 import './field_checkbox.js';
-import './field_colour.js';
 import './field_colour_slider.js';
 import './field_dropdown.js';
 import './field_iconmenu.js';
