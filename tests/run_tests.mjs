@@ -27,13 +27,19 @@ const runPage = async (browser, url) => {
   const page = await browser.newPage();
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.stack || error.message));
+  let timeout;
   try {
     await page.goto(url);
-    await page.waitForFunction(() => window.testResults, null, {timeout: 60000});
-    return await page.evaluate(() => window.testResults);
+    return await Promise.race([
+      page.evaluate(() => window.testResultsPromise),
+      new Promise((resolve, reject) => {
+        timeout = setTimeout(() => reject(new Error('Timed out after 60 seconds')), 60000);
+      })
+    ]);
   } catch (e) {
     return [{title: '(page did not finish)', error: [e.message, ...pageErrors].join('\n')}];
   } finally {
+    clearTimeout(timeout);
     await page.close();
   }
 };

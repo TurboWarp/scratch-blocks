@@ -5,6 +5,13 @@ mocha.setup({
   reporter: 'html'
 });
 
+// The test runner awaits this instead of polling the page, because some tests
+// replace the page's timers and requestAnimationFrame with fakes.
+let resolveTestResults;
+window.testResultsPromise = new Promise(resolve => {
+  resolveTestResults = resolve;
+});
+
 window.addEventListener('load', () => {
   const results = [];
   const runner = mocha.run();
@@ -16,5 +23,6 @@ window.addEventListener('load', () => {
   });
   runner.on('end', () => {
     window.testResults = results;
+    resolveTestResults(results);
   });
 });
