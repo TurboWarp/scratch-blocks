@@ -1,7 +1,0 @@
-/msg/*
-/core/css.js
-/tests/jsunit/*
-/tests/workspace_svg/*
-/closure-library/*
-/dist/*
-/webpack.config.js

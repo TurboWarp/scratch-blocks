@@ -19,8 +19,10 @@
     "version": "json -f package.json -I -e \"this.repository.sha = '$(git log -n1 --pretty=format:%H)'\""
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "chromedriver": "^118.0.1",
-    "eslint": "4.19.1",
+    "eslint": "10.16.0",
+    "globals": "17.14.0",
     "google-closure-library": "20190301.0.0",
     "json": "9.0.6",
     "selenium-webdriver": "4.14.0",
