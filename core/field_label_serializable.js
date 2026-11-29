@@ -23,12 +23,10 @@
  *     always serialized to XML.  It may only be edited programmatically.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-'use strict';
 
-goog.provide('Blockly.FieldLabelSerializable');
-
-goog.require('Blockly.FieldLabel');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './field_label.js';
 
 /**
  * Class for a variable getter field.

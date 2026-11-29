@@ -22,13 +22,11 @@
  * @fileoverview Object representing a zoom icons.
  * @author carloslfu@gmail.com (Carlos Galarza)
  */
-'use strict';
 
-goog.provide('Blockly.ZoomControls');
-
-goog.require('Blockly.Touch');
-goog.require('goog.dom');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './touch.js';
+import '../closure-library/closure/goog/dom/dom.js';
 
 /**
  * Class for a zoom controls.

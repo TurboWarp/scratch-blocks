@@ -24,12 +24,10 @@
  * @author tmickel@mit.edu (Tim Mickel)
  */
 
-'use strict';
-
-goog.provide('Blockly.DropDownDiv');
-
-goog.require('goog.dom');
-goog.require('goog.style');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/style/style.js';
 
 /**
  * Class for drop-down div.

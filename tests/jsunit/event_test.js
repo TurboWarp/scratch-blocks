@@ -24,15 +24,12 @@
  */
 'use strict';
 
-goog.require('goog.testing');
-goog.require('goog.testing.MockControl');
-
 var mockControl_;
 var workspace;
 
 function eventTest_setUp() {
   workspace = new Blockly.Workspace();
-  mockControl_ = new goog.testing.MockControl();
+  mockControl_ = new MockControl();
 }
 
 function eventTest_setUpWithMockBlocks() {
@@ -58,7 +55,7 @@ function eventTest_setUpWithMockBlocks() {
 function eventTest_tearDown() {
   delete Blockly.Blocks['field_variable_test_block'];
   delete Blockly.Blocks['simple_test_block'];
-  mockControl_.$tearDown();
+  mockControl_.restoreAll();
   workspace.dispose();
 }
 
@@ -67,7 +64,7 @@ function eventTest_tearDownWithMockBlocks() {
   delete Blockly.Blocks.field_variable_test_block;
 }
 
-function test_block_base_constructor() {
+test('block_base_constructor', () => {
   eventTest_setUpWithMockBlocks();
   setUpMockMethod(mockControl_, Blockly.utils, 'genUid', null, '1');
   try {
@@ -75,65 +72,65 @@ function test_block_base_constructor() {
 
     // Here's the event we care about.
     var event = new Blockly.Events.BlockBase(block);
-    assertUndefined(event.varId);
+    assert.isUndefined(event.varId);
     checkExactEventValues(event, {'blockId': '1', 'workspaceId': workspace.id,
       'group': '', 'recordUndo': true});
   } finally {
     eventTest_tearDownWithMockBlocks();
   }
-}
+});
 
-function test_var_base_constructor() {
+test('var_base_constructor', () => {
   eventTest_setUpWithMockBlocks();
   setUpMockMethod(mockControl_, Blockly.utils, 'genUid', null, '1');
   try {
     var variable = workspace.createVariable('name1', 'type1', 'id1');
 
     var event = new Blockly.Events.VarBase(variable);
-    assertUndefined(event.blockId);
+    assert.isUndefined(event.blockId);
     checkExactEventValues(event, {'varId': 'id1',
       'workspaceId': workspace.id, 'group': '', 'recordUndo': true});
   } finally {
     eventTest_tearDownWithMockBlocks();
   }
-}
+});
 
-function test_abstract_constructor() {
+test('abstract_constructor', () => {
   eventTest_setUpWithMockBlocks();
   try {
     var event = new Blockly.Events.Abstract();
-    assertUndefined(event.blockId);
-    assertUndefined(event.workspaceId);
-    assertUndefined(event.varId);
+    assert.isUndefined(event.blockId);
+    assert.isUndefined(event.workspaceId);
+    assert.isUndefined(event.varId);
     checkExactEventValues(event, {'group': '', 'recordUndo': true});
   } finally {
     eventTest_tearDownWithMockBlocks();
   }
-}
+});
 
 // Test util
 function checkCreateEventValues(event, block, ids, type) {
   var expected_xml = Blockly.Xml.domToText(Blockly.Xml.blockToDom(block));
   var result_xml = Blockly.Xml.domToText(event.xml);
-  assertEquals(expected_xml, result_xml);
+  assert.strictEqual(result_xml, expected_xml);
   isEqualArrays(ids, event.ids);
-  assertEquals(type, event.type);
+  assert.strictEqual(event.type, type);
 }
 
 // Test util
 function checkDeleteEventValues(event, block, ids, type) {
   var expected_xml = Blockly.Xml.domToText(Blockly.Xml.blockToDom(block));
   var result_xml = Blockly.Xml.domToText(event.oldXml);
-  assertEquals(expected_xml, result_xml);
+  assert.strictEqual(result_xml, expected_xml);
   isEqualArrays(ids, event.ids);
-  assertEquals(type, event.type);
+  assert.strictEqual(event.type, type);
 }
 
 // Test util
 function checkExactEventValues(event, values) {
   var keys = Object.keys(values);
   for (var i = 0, field; field = keys[i]; i++) {
-    assertEquals(values[field], event[field]);
+    assert.strictEqual(event[field], values[field]);
   }
 }
 
@@ -147,7 +144,7 @@ function createSimpleTestBlock(workspace) {
   return block;
 }
 
-function test_create_constructor() {
+test('create_constructor', () => {
   eventTest_setUpWithMockBlocks();
   setUpMockMethod(mockControl_, Blockly.utils, 'genUid', null, ['1']);
   try {
@@ -158,9 +155,9 @@ function test_create_constructor() {
   } finally {
     eventTest_tearDownWithMockBlocks();
   }
-}
+});
 
-function test_blockCreate_constructor() {
+test('blockCreate_constructor', () => {
   // expect that blockCreate behaves the same as create.
   eventTest_setUpWithMockBlocks();
   setUpMockMethod(mockControl_, Blockly.utils, 'genUid', null, ['1']);
@@ -172,9 +169,9 @@ function test_blockCreate_constructor() {
   } finally {
     eventTest_tearDownWithMockBlocks();
   }
-}
+});
 
-function test_delete_constructor() {
+test('delete_constructor', () => {
   eventTest_setUpWithMockBlocks();
   setUpMockMethod(mockControl_, Blockly.utils, 'genUid', null, ['1']);
   try {
@@ -184,9 +181,9 @@ function test_delete_constructor() {
   } finally {
     eventTest_tearDownWithMockBlocks();
   }
-}
+});
 
-function test_blockDelete_constructor() {
+test('blockDelete_constructor', () => {
   eventTest_setUpWithMockBlocks();
   setUpMockMethod(mockControl_, Blockly.utils, 'genUid', null, ['1']);
   try {
@@ -196,9 +193,9 @@ function test_blockDelete_constructor() {
   } finally {
     eventTest_tearDownWithMockBlocks();
   }
-}
+});
 
-function test_change_constructor() {
+test('change_constructor', () => {
   eventTest_setUpWithMockBlocks();
   setUpMockMethod(mockControl_, Blockly.utils, 'genUid', null, ['1']);
   try {
@@ -212,9 +209,9 @@ function test_change_constructor() {
   } finally {
     eventTest_tearDownWithMockBlocks();
   }
-}
+});
 
-function test_blockChange_constructor() {
+test('blockChange_constructor', () => {
   eventTest_setUpWithMockBlocks();
   setUpMockMethod(mockControl_, Blockly.utils, 'genUid', null, ['1']);
   try {
@@ -229,30 +226,30 @@ function test_blockChange_constructor() {
   } finally {
     eventTest_tearDownWithMockBlocks();
   }
-}
+});
 
-function test_move_constructorCoordinate() {
+test('move_constructorCoordinate', () => {
   // Expect the oldCoordinate to be set.
   eventTest_setUpWithMockBlocks();
   setUpMockMethod(mockControl_, Blockly.utils, 'genUid', null, ['1', '2']);
   try {
     var block1 = createSimpleTestBlock(workspace);
-    var coordinate = new goog.math.Coordinate(3,4);
+    var coordinate = createCoordinate(block1, 3, 4);
     block1.xy_ = coordinate;
 
     var event = new Blockly.Events.Move(block1);
     // Need to check for individual equality of the coordinate values since
     // the move event creates a new goog.math.Coordinate object
-    assertEquals(event.oldCoordinate.x, coordinate.x);
-    assertEquals(event.oldCoordinate.y, coordinate.y);
-    assertEquals(event.type, 'move');
+    assert.strictEqual(coordinate.x, event.oldCoordinate.x);
+    assert.strictEqual(coordinate.y, event.oldCoordinate.y);
+    assert.strictEqual('move', event.type);
 
   } finally {
     eventTest_tearDownWithMockBlocks();
   }
-}
+});
 
-function test_move_constructoroldParentId() {
+test('move_constructoroldParentId', () => {
   // Expect the oldParentId to be set but not the oldCoordinate to be set.
   eventTest_setUpWithMockBlocks();
   setUpMockMethod(mockControl_, Blockly.utils, 'genUid', null, ['1', '2']);
@@ -260,7 +257,7 @@ function test_move_constructoroldParentId() {
     var block1 = createSimpleTestBlock(workspace);
     var block2 = createSimpleTestBlock(workspace);
     block1.parentBlock_ = block2;
-    block1.xy_ = new goog.math.Coordinate(3,4);
+    block1.xy_ = createCoordinate(block1, 3, 4);
 
     var event = new Blockly.Events.Move(block1);
     checkExactEventValues(event, {'oldCoordinate': undefined,
@@ -269,29 +266,29 @@ function test_move_constructoroldParentId() {
   } finally {
     eventTest_tearDownWithMockBlocks();
   }
-}
+});
 
-function test_blockMove_constructorCoordinate() {
+test('blockMove_constructorCoordinate', () => {
   // Expect the oldCoordinate to be set.
   eventTest_setUpWithMockBlocks();
   setUpMockMethod(mockControl_, Blockly.utils, 'genUid', null, ['1', '2']);
   try {
     var block1 = createSimpleTestBlock(workspace);
-    var coordinate = new goog.math.Coordinate(3,4);
+    var coordinate = createCoordinate(block1, 3, 4);
     block1.xy_ = coordinate;
 
     var event = new Blockly.Events.BlockMove(block1);
     // Need to check for individual equality of the coordinate values since
     // the move event creates a new goog.math.Coordinate object
-    assertEquals(event.oldCoordinate.x, coordinate.x);
-    assertEquals(event.oldCoordinate.y, coordinate.y);
-    assertEquals(event.type, 'move');
+    assert.strictEqual(coordinate.x, event.oldCoordinate.x);
+    assert.strictEqual(coordinate.y, event.oldCoordinate.y);
+    assert.strictEqual('move', event.type);
   } finally {
     eventTest_tearDownWithMockBlocks();
   }
-}
+});
 
-function test_blockMove_constructoroldParentId() {
+test('blockMove_constructoroldParentId', () => {
   // Expect the oldParentId to be set but not the oldCoordinate to be set.
   eventTest_setUpWithMockBlocks();
   setUpMockMethod(mockControl_, Blockly.utils, 'genUid', null, ['1', '2']);
@@ -299,7 +296,7 @@ function test_blockMove_constructoroldParentId() {
     var block1 = createSimpleTestBlock(workspace);
     var block2 = createSimpleTestBlock(workspace);
     block1.parentBlock_ = block2;
-    block1.xy_ = new goog.math.Coordinate(3,4);
+    block1.xy_ = createCoordinate(block1, 3, 4);
 
     var event = new Blockly.Events.BlockMove(block1);
     checkExactEventValues(event, {'oldCoordinate': undefined,
@@ -308,9 +305,9 @@ function test_blockMove_constructoroldParentId() {
   } finally {
     eventTest_tearDownWithMockBlocks();
   }
-}
+});
 
-function test_uiEvent_constructor_null() {
+test('uiEvent_constructor_null', () => {
   try {
     Blockly.Events.setGroup('testGroup');
     var event = new Blockly.Events.Ui(null, 'foo', 'bar', 'baz');
@@ -329,9 +326,9 @@ function test_uiEvent_constructor_null() {
   } finally {
     Blockly.Events.setGroup(false);
   }
-}
+});
 
-function test_uiEvent_constructor_block() {
+test('uiEvent_constructor_block', () => {
   eventTest_setUpWithMockBlocks();
   setUpMockMethod(mockControl_, Blockly.utils, 'genUid', null, ['1']);
   try {
@@ -354,9 +351,9 @@ function test_uiEvent_constructor_block() {
     Blockly.Events.setGroup(false);
     eventTest_tearDownWithMockBlocks();
   }
-}
+});
 
-function test_varCreate_constructor() {
+test('varCreate_constructor', () => {
   eventTest_setUp();
   try {
     var variable = workspace.createVariable('name1', 'type1', 'id1');
@@ -366,9 +363,9 @@ function test_varCreate_constructor() {
   } finally {
     eventTest_tearDown();
   }
-}
+});
 
-function test_varCreate_toJson() {
+test('varCreate_toJson', () => {
   eventTest_setUp();
   try {
     var variable = workspace.createVariable('name1', 'type1', 'id1');
@@ -377,7 +374,7 @@ function test_varCreate_toJson() {
     var expectedJson = ({type: "var_create", varId: "id1", varType: "type1",
       varName: "name1", isLocal: false, isCloud: false});
 
-    assertEquals(JSON.stringify(expectedJson), JSON.stringify(json));
+    assert.strictEqual(JSON.stringify(json), JSON.stringify(expectedJson));
 
     var localVariable = workspace.createVariable('name2', 'type2', 'id2', true);
     var event2 = new Blockly.Events.VarCreate(localVariable);
@@ -385,7 +382,7 @@ function test_varCreate_toJson() {
     var expectedJson2 = ({type: "var_create", varId: "id2", varType: "type2",
       varName: "name2", isLocal: true, isCloud: false});
 
-    assertEquals(JSON.stringify(expectedJson2), JSON.stringify(json2));
+    assert.strictEqual(JSON.stringify(json2), JSON.stringify(expectedJson2));
 
     var cloudVariable = workspace.createVariable('name3', 'type3', 'id3', false, true);
     var event3 = new Blockly.Events.VarCreate(cloudVariable);
@@ -393,14 +390,14 @@ function test_varCreate_toJson() {
     var expectedJson3 = ({type: "var_create", varId: "id3", varType: "type3",
       varName: "name3", isLocal: false, isCloud: true});
 
-    assertEquals(JSON.stringify(expectedJson3), JSON.stringify(json3));
+    assert.strictEqual(JSON.stringify(json3), JSON.stringify(expectedJson3));
 
   } finally {
     eventTest_tearDown();
   }
-}
+});
 
-function test_varCreate_fromJson() {
+test('varCreate_fromJson', () => {
   eventTest_setUp();
   try {
     var variable = workspace.createVariable('name1', 'type1', 'id1');
@@ -409,43 +406,43 @@ function test_varCreate_fromJson() {
     var json = event.toJson();
     event2.fromJson(json);
 
-    assertEquals(JSON.stringify(json), JSON.stringify(event2.toJson()));
+    assert.strictEqual(JSON.stringify(event2.toJson()), JSON.stringify(json));
   } finally {
     eventTest_tearDown();
   }
-}
+});
 
-function test_varCreate_runForward() {
+test('varCreate_runForward', () => {
   eventTest_setUp();
   var json = {type: "var_create", varId: "id1", varType: "type1",
     varName: "name1"};
   var event = Blockly.Events.fromJson(json, workspace);
-  assertNull(workspace.getVariableById('id1'));
+  assert.isNull(workspace.getVariableById('id1'));
   event.run(true);
   checkVariableValues(workspace, 'name1', 'type1', 'id1');
   eventTest_tearDown();
-}
+});
 
-function test_varCreate_runBackwards() {
+test('varCreate_runBackwards', () => {
   eventTest_setUp();
   var variable = workspace.createVariable('name1', 'type1', 'id1');
   var event = new Blockly.Events.VarCreate(variable);
-  assertNotNull(workspace.getVariableById('id1'));
+  assert.isNotNull(workspace.getVariableById('id1'));
   event.run(false);
-  assertNull(workspace.getVariableById('id1'));
+  assert.isNull(workspace.getVariableById('id1'));
   eventTest_tearDown();
-}
+});
 
-function test_varDelete_constructor() {
+test('varDelete_constructor', () => {
   eventTest_setUp();
   var variable = workspace.createVariable('name1', 'type1', 'id1');
   var event = new Blockly.Events.VarDelete(variable);
   checkExactEventValues(event, {'varName': 'name1', 'varType': 'type1',
     'varId':'id1', 'type': 'var_delete'});
   eventTest_tearDown();
-}
+});
 
-function test_varDelete_toJson() {
+test('varDelete_toJson', () => {
   eventTest_setUp();
   var variable = workspace.createVariable('name1', 'type1', 'id1');
   var event = new Blockly.Events.VarDelete(variable);
@@ -453,7 +450,7 @@ function test_varDelete_toJson() {
   var expectedJson = ({type: "var_delete", varId: "id1", varType: "type1",
     varName: "name1", isLocal: false, isCloud: false});
 
-  assertEquals(JSON.stringify(expectedJson), JSON.stringify(json));
+  assert.strictEqual(JSON.stringify(json), JSON.stringify(expectedJson));
 
   var localVariable = workspace.createVariable('name2', 'type2', 'id2', true);
   var event2 = new Blockly.Events.VarDelete(localVariable);
@@ -461,7 +458,7 @@ function test_varDelete_toJson() {
   var expectedJson2 = ({type: "var_delete", varId: "id2", varType: "type2",
     varName: "name2", isLocal: true, isCloud: false});
 
-  assertEquals(JSON.stringify(expectedJson2), JSON.stringify(json2));
+  assert.strictEqual(JSON.stringify(json2), JSON.stringify(expectedJson2));
 
   var cloudVariable = workspace.createVariable('name3', 'type3', 'id3', false, true);
   var event3 = new Blockly.Events.VarDelete(cloudVariable);
@@ -469,11 +466,11 @@ function test_varDelete_toJson() {
   var expectedJson3 = ({type: "var_delete", varId: "id3", varType: "type3",
     varName: "name3", isLocal: false, isCloud: true});
 
-  assertEquals(JSON.stringify(expectedJson2), JSON.stringify(json2));
+  assert.strictEqual(JSON.stringify(json2), JSON.stringify(expectedJson2));
   eventTest_tearDown();
-}
+});
 
-function test_varDelete_fromJson() {
+test('varDelete_fromJson', () => {
   eventTest_setUp();
   var variable = workspace.createVariable('name1', 'type1', 'id1');
   var event = new Blockly.Events.VarDelete(variable);
@@ -481,41 +478,41 @@ function test_varDelete_fromJson() {
   var json = event.toJson();
   event2.fromJson(json);
 
-  assertEquals(JSON.stringify(json), JSON.stringify(event2.toJson()));
+  assert.strictEqual(JSON.stringify(event2.toJson()), JSON.stringify(json));
   eventTest_tearDown();
-}
+});
 
-function test_varDelete_runForwards() {
+test('varDelete_runForwards', () => {
   eventTest_setUp();
   var variable = workspace.createVariable('name1', 'type1', 'id1');
   var event = new Blockly.Events.VarDelete(variable);
-  assertNotNull(workspace.getVariableById('id1'));
+  assert.isNotNull(workspace.getVariableById('id1'));
   event.run(true);
-  assertNull(workspace.getVariableById('id1'));
+  assert.isNull(workspace.getVariableById('id1'));
   eventTest_tearDown();
-}
+});
 
-function test_varDelete_runBackwards() {
+test('varDelete_runBackwards', () => {
   eventTest_setUp();
   var json = {type: "var_delete", varId: "id1", varType: "type1",
     varName: "name1"};
   var event = Blockly.Events.fromJson(json, workspace);
-  assertNull(workspace.getVariableById('id1'));
+  assert.isNull(workspace.getVariableById('id1'));
   event.run(false);
   checkVariableValues(workspace, 'name1', 'type1', 'id1');
   eventTest_tearDown();
-}
+});
 
-function test_varRename_constructor() {
+test('varRename_constructor', () => {
   eventTest_setUp();
   var variable = workspace.createVariable('name1', 'type1', 'id1');
   var event = new Blockly.Events.VarRename(variable, 'name2');
   checkExactEventValues(event, {'varId': 'id1', 'oldName': 'name1',
     'newName': 'name2', 'type': 'var_rename'});
   eventTest_tearDown();
-}
+});
 
-function test_varRename_toJson() {
+test('varRename_toJson', () => {
   eventTest_setUp();
   var variable = workspace.createVariable('name1', 'type1', 'id1');
   var event = new Blockly.Events.VarRename(variable, 'name2');
@@ -523,11 +520,11 @@ function test_varRename_toJson() {
   var expectedJson = ({type: "var_rename", varId: "id1", oldName: "name1",
     newName: "name2"});
 
-  assertEquals(JSON.stringify(expectedJson), JSON.stringify(json));
+  assert.strictEqual(JSON.stringify(json), JSON.stringify(expectedJson));
   eventTest_tearDown();
-}
+});
 
-function test_varRename_fromJson() {
+test('varRename_fromJson', () => {
   eventTest_setUp();
   var variable = workspace.createVariable('name1', 'type1', 'id1');
   var event = new Blockly.Events.VarRename(variable, '');
@@ -535,31 +532,31 @@ function test_varRename_fromJson() {
   var json = event.toJson();
   event2.fromJson(json);
 
-  assertEquals(JSON.stringify(json), JSON.stringify(event2.toJson()));
+  assert.strictEqual(JSON.stringify(event2.toJson()), JSON.stringify(json));
   eventTest_tearDown();
-}
+});
 
-function test_varRename_runForward() {
+test('varRename_runForward', () => {
   eventTest_setUp();
   var variable = workspace.createVariable('name1', 'type1', 'id1');
   var event = new Blockly.Events.VarRename(variable, 'name2');
   event.run(true);
-  assertNull(workspace.getVariable('name1'));
+  assert.isNull(workspace.getVariable('name1'));
   checkVariableValues(workspace, 'name2', 'type1', 'id1');
   eventTest_tearDown();
-}
+});
 
-function test_varBackard_runForward() {
+test('varBackard_runForward', () => {
   eventTest_setUp();
   var variable = workspace.createVariable('name1', 'type1', 'id1');
   var event = new Blockly.Events.VarRename(variable, 'name2');
   event.run(false);
-  assertNull(workspace.getVariable('name2'));
+  assert.isNull(workspace.getVariable('name2'));
   checkVariableValues(workspace, 'name1', 'type1', 'id1');
   eventTest_tearDown();
-}
+});
 
-function test_events_filter() {
+test('events_filter', () => {
   eventTest_setUpWithMockBlocks();
   try {
     var block1 = workspace.newBlock('field_variable_test_block', '1');
@@ -570,18 +567,18 @@ function test_events_filter() {
       new Blockly.Events.Ui(block1, 'click')
     ];
     var filteredEvents = Blockly.Events.filter(events, true);
-    assertEquals(4, filteredEvents.length);  // no event should have been removed.
+    assert.strictEqual(filteredEvents.length, 4);  // no event should have been removed.
     // test that the order hasn't changed
-    assertTrue(filteredEvents[0] instanceof Blockly.Events.BlockCreate);
-    assertTrue(filteredEvents[1] instanceof Blockly.Events.BlockMove);
-    assertTrue(filteredEvents[2] instanceof Blockly.Events.BlockChange);
-    assertTrue(filteredEvents[3] instanceof Blockly.Events.Ui);
+    assert.isTrue(filteredEvents[0] instanceof Blockly.Events.BlockCreate);
+    assert.isTrue(filteredEvents[1] instanceof Blockly.Events.BlockMove);
+    assert.isTrue(filteredEvents[2] instanceof Blockly.Events.BlockChange);
+    assert.isTrue(filteredEvents[3] instanceof Blockly.Events.Ui);
   } finally {
     eventTest_tearDownWithMockBlocks();
   }
-}
+});
 
-function test_events_filterForward() {
+test('events_filterForward', () => {
   eventTest_setUpWithMockBlocks();
   try {
     var block1 = workspace.newBlock('field_variable_test_block', '1');
@@ -592,18 +589,18 @@ function test_events_filterForward() {
     helper_addMoveEvent(events, block1, 2, 2);
     helper_addMoveEvent(events, block1, 3, 3);
     var filteredEvents = Blockly.Events.filter(events, true);
-    assertEquals(2, filteredEvents.length);  // duplicate moves should have been removed.
+    assert.strictEqual(filteredEvents.length, 2);  // duplicate moves should have been removed.
     // test that the order hasn't changed
-    assertTrue(filteredEvents[0] instanceof Blockly.Events.BlockCreate);
-    assertTrue(filteredEvents[1] instanceof Blockly.Events.BlockMove);
-    assertEquals(3, filteredEvents[1].newCoordinate.x);
-    assertEquals(3, filteredEvents[1].newCoordinate.y);
+    assert.isTrue(filteredEvents[0] instanceof Blockly.Events.BlockCreate);
+    assert.isTrue(filteredEvents[1] instanceof Blockly.Events.BlockMove);
+    assert.strictEqual(filteredEvents[1].newCoordinate.x, 3);
+    assert.strictEqual(filteredEvents[1].newCoordinate.y, 3);
   } finally {
     eventTest_tearDownWithMockBlocks();
   }
-}
+});
 
-function test_events_filterBackward() {
+test('events_filterBackward', () => {
   eventTest_setUpWithMockBlocks();
   try {
     var block1 = workspace.newBlock('field_variable_test_block', '1');
@@ -614,18 +611,18 @@ function test_events_filterBackward() {
     helper_addMoveEvent(events, block1, 2, 2);
     helper_addMoveEvent(events, block1, 3, 3);
     var filteredEvents = Blockly.Events.filter(events, false);
-    assertEquals(2, filteredEvents.length);  // duplicate event should have been removed.
+    assert.strictEqual(filteredEvents.length, 2);  // duplicate event should have been removed.
     // test that the order hasn't changed
-    assertTrue(filteredEvents[0] instanceof Blockly.Events.BlockCreate);
-    assertTrue(filteredEvents[1] instanceof Blockly.Events.BlockMove);
-    assertEquals(1, filteredEvents[1].newCoordinate.x);
-    assertEquals(1, filteredEvents[1].newCoordinate.y);
+    assert.isTrue(filteredEvents[0] instanceof Blockly.Events.BlockCreate);
+    assert.isTrue(filteredEvents[1] instanceof Blockly.Events.BlockMove);
+    assert.strictEqual(filteredEvents[1].newCoordinate.x, 1);
+    assert.strictEqual(filteredEvents[1].newCoordinate.y, 1);
   } finally {
     eventTest_tearDownWithMockBlocks();
   }
-}
+});
 
-function test_events_filterDifferentBlocks() {
+test('events_filterDifferentBlocks', () => {
   eventTest_setUpWithMockBlocks();
   var block1 = workspace.newBlock('field_variable_test_block', '1');
   var block2 = workspace.newBlock('field_variable_test_block', '2');
@@ -636,24 +633,24 @@ function test_events_filterDifferentBlocks() {
     new Blockly.Events.BlockMove(block2)
   ];
   var filteredEvents = Blockly.Events.filter(events, true);
-  assertEquals(4, filteredEvents.length);  // no event should have been removed.
+  assert.strictEqual(filteredEvents.length, 4);  // no event should have been removed.
   eventTest_tearDownWithMockBlocks();
-}
+});
 
-function test_events_mergeMove() {
+test('events_mergeMove', () => {
   eventTest_setUpWithMockBlocks();
   var block1 = workspace.newBlock('field_variable_test_block', '1');
   var events = [];
   helper_addMoveEvent(events, block1, 0, 0);
   helper_addMoveEvent(events, block1, 1, 1);
   var filteredEvents = Blockly.Events.filter(events, true);
-  assertEquals(1, filteredEvents.length);  // second move event merged into first
-  assertEquals(1, filteredEvents[0].newCoordinate.x);
-  assertEquals(1, filteredEvents[0].newCoordinate.y);
+  assert.strictEqual(filteredEvents.length, 1);  // second move event merged into first
+  assert.strictEqual(filteredEvents[0].newCoordinate.x, 1);
+  assert.strictEqual(filteredEvents[0].newCoordinate.y, 1);
   eventTest_tearDownWithMockBlocks();
-}
+});
 
-function test_events_mergeChange() {
+test('events_mergeChange', () => {
   eventTest_setUpWithMockBlocks();
   var block1 = workspace.newBlock('field_variable_test_block', '1');
   var events = [
@@ -661,13 +658,13 @@ function test_events_mergeChange() {
     new Blockly.Events.Change(block1, 'field', 'VAR', 'item1', 'item2')
   ];
   var filteredEvents = Blockly.Events.filter(events, true);
-  assertEquals(1, filteredEvents.length);  // second change event merged into first
-  assertEquals('item', filteredEvents[0].oldValue);
-  assertEquals('item2', filteredEvents[0].newValue);
+  assert.strictEqual(filteredEvents.length, 1);  // second change event merged into first
+  assert.strictEqual(filteredEvents[0].oldValue, 'item');
+  assert.strictEqual(filteredEvents[0].newValue, 'item2');
   eventTest_tearDownWithMockBlocks();
-}
+});
 
-function test_events_mergeUi() {
+test('events_mergeUi', () => {
   eventTest_setUpWithMockBlocks();
   var block1 = workspace.newBlock('field_variable_test_block', '1');
   var block2 = workspace.newBlock('field_variable_test_block', '2');
@@ -681,18 +678,18 @@ function test_events_mergeUi() {
     new Blockly.Events.Ui(block3, 'click', 'false', 'true')
   ];
   var filteredEvents = Blockly.Events.filter(events, true);
-  assertEquals(3, filteredEvents.length);  // click event merged into corresponding *Open event
-  assertEquals('commentOpen', filteredEvents[0].element);
-  assertEquals('mutatorOpen', filteredEvents[1].element);
-  assertEquals('warningOpen', filteredEvents[2].element);
+  assert.strictEqual(filteredEvents.length, 3);  // click event merged into corresponding *Open event
+  assert.strictEqual(filteredEvents[0].element, 'commentOpen');
+  assert.strictEqual(filteredEvents[1].element, 'mutatorOpen');
+  assert.strictEqual(filteredEvents[2].element, 'warningOpen');
   eventTest_tearDownWithMockBlocks();
-}
+});
 
 /**
  * Tests that events that collide on a (event, block, workspace) tuple
  * but cannot be merged do not get dropped during filtering.
  */
-function test_events_stackclick() {
+test('events_stackclick', () => {
   eventTest_setUpWithMockBlocks();
   var block = workspace.newBlock('field_variable_test_block', '1');
   var events = [
@@ -701,11 +698,11 @@ function test_events_stackclick() {
   ];
   var filteredEvents = Blockly.Events.filter(events, true);
   // click and stackclick should both exist
-  assertEquals(2, filteredEvents.length);
-  assertEquals('click', filteredEvents[0].element);
-  assertEquals('stackclick', filteredEvents[1].element);
+  assert.strictEqual(filteredEvents.length, 2);
+  assert.strictEqual(filteredEvents[0].element, 'click');
+  assert.strictEqual(filteredEvents[1].element, 'stackclick');
   eventTest_tearDownWithMockBlocks();
-}
+});
 
 /**
  * Mutator composition could result in move events for blocks
@@ -716,7 +713,7 @@ function test_events_stackclick() {
  * reconnecting a block in response to a mutator change) are filtered
  * from the queue.
  */
-function test_events_filteraftermerge() {
+test('events_filteraftermerge', () => {
   eventTest_setUpWithMockBlocks();
   var block = workspace.newBlock('field_variable_test_block', '1');
   block.setParent(null);
@@ -726,9 +723,9 @@ function test_events_filteraftermerge() {
   var filteredEvents = Blockly.Events.filter(events, true);
   // The two events should be merged, but because nothing has changed
   // they will be filtered out.
-  assertEquals(0, filteredEvents.length);
+  assert.strictEqual(filteredEvents.length, 0);
   eventTest_tearDownWithMockBlocks();
-}
+});
 
 /**
  * Helper function to simulate block move events.
@@ -740,7 +737,7 @@ function test_events_filteraftermerge() {
  */
 function helper_addMoveEvent(events, block, newX, newY) {
   events.push(new Blockly.Events.BlockMove(block));
-  block.xy_ = new goog.math.Coordinate(newX, newY);
+  block.xy_ = createCoordinate(block, newX, newY);
   events[events.length-1].recordNew();
 }
 
@@ -750,7 +747,7 @@ function helper_addMoveEventParent(events, block, parent) {
   events[events.length-1].recordNew();
 }
 
-function test_events_newblock_newvar() {
+test('events_newblock_newvar', () => {
   eventTest_setUpWithMockBlocks();
 
   Blockly.Events.fire = temporary_fireEvent;
@@ -763,31 +760,31 @@ function test_events_newblock_newvar() {
 
     var firedEvents = workspace.undoStack_;
     // Expect two events: varCreate and block create.
-    assertEquals(2, firedEvents.length);
+    assert.strictEqual(firedEvents.length, 2);
 
     var event0 = firedEvents[0];
     var event1 = firedEvents[1];
-    assertEquals('var_create', event0.type);
-    assertEquals('create', event1.type);
+    assert.strictEqual(event0.type, 'var_create');
+    assert.strictEqual(event1.type, 'create');
 
     // Expect the events to have the same group ID.
-    assertEquals(event0.group, event1.group);
+    assert.strictEqual(event1.group, event0.group);
 
     // Expect the group ID to be the result of the second call to genUid.
-    assertEquals('2', event0.group);
+    assert.strictEqual(event0.group, '2');
 
     // Expect the workspace to have a variable with ID '3'.
-    assertNotNull(workspace.getVariableById('3'));
-    assertEquals('3', event0.varId);
+    assert.isNotNull(workspace.getVariableById('3'));
+    assert.strictEqual(event0.varId, '3');
   } finally {
     eventTest_tearDownWithMockBlocks();
     Blockly.Events.fire = savedFireFunc;
   }
-}
+});
 
 // The sequence of events should be the same whether the block was created from
 // XML or directly.
-function test_events_newblock_newvar_xml() {
+test('events_newblock_newvar_xml', () => {
   eventTest_setUpWithMockBlocks();
 
   Blockly.Events.fire = temporary_fireEvent;
@@ -808,22 +805,22 @@ function test_events_newblock_newvar_xml() {
 
     var event0 = firedEvents[0];
     var event1 = firedEvents[1];
-    assertEquals('var_create', event0.type);
-    assertEquals('create', event1.type);
+    assert.strictEqual(event0.type, 'var_create');
+    assert.strictEqual(event1.type, 'create');
 
     // Expect the events to have the same group ID.
-    assertEquals(event0.group, event1.group);
+    assert.strictEqual(event1.group, event0.group);
 
     // Expect the workspace to have a variable with ID 'id1'.
-    assertNotNull(workspace.getVariableById('id1'));
-    assertEquals('id1', event0.varId);
+    assert.isNotNull(workspace.getVariableById('id1'));
+    assert.strictEqual(event0.varId, 'id1');
   } finally {
     eventTest_tearDownWithMockBlocks();
     Blockly.Events.fire = savedFireFunc;
   }
-}
+});
 
-function test_events_filter_nomerge_move() {
+test('events_filter_nomerge_move', () => {
   // Move events should only merge if they refer to the same block and are
   // consecutive.
   // See github.com/google/blockly/pull/1892 for a worked example showing
@@ -842,13 +839,13 @@ function test_events_filter_nomerge_move() {
 
     var filteredEvents = Blockly.Events.filter(events, true);
     // Nothing should have merged.
-    assertEquals(4, filteredEvents.length);
+    assert.strictEqual(filteredEvents.length, 4);
     // test that the order hasn't changed
-    assertTrue(filteredEvents[0] instanceof Blockly.Events.BlockMove);
-    assertTrue(filteredEvents[1] instanceof Blockly.Events.BlockMove);
-    assertTrue(filteredEvents[2] instanceof Blockly.Events.BlockDelete);
-    assertTrue(filteredEvents[3] instanceof Blockly.Events.BlockMove);
+    assert.isTrue(filteredEvents[0] instanceof Blockly.Events.BlockMove);
+    assert.isTrue(filteredEvents[1] instanceof Blockly.Events.BlockMove);
+    assert.isTrue(filteredEvents[2] instanceof Blockly.Events.BlockDelete);
+    assert.isTrue(filteredEvents[3] instanceof Blockly.Events.BlockMove);
   } finally {
     eventTest_tearDownWithMockBlocks();
   }
-}
+});

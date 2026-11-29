@@ -22,17 +22,16 @@
  * @fileoverview Colour input field.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.FieldColourSlider');
-
-goog.require('Blockly.Field');
-goog.require('Blockly.DropDownDiv');
-goog.require('goog.dom');
-goog.require('goog.events');
-goog.require('goog.style');
-goog.require('goog.color');
-goog.require('goog.ui.Slider');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './field.js';
+import './dropdowndiv.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/events/events.js';
+import '../closure-library/closure/goog/style/style.js';
+import '../closure-library/closure/goog/color/color.js';
+import '../closure-library/closure/goog/ui/slider.js';
 
 /**
  * Class for a slider-based colour input field.

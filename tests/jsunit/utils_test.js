@@ -19,147 +19,147 @@
  */
 'use strict';
 
-function test_genUid() {
+test('genUid', () => {
   var uuids = {};
   for (var i = 0; i < 1000; i++) {
     var uuid = Blockly.utils.genUid();
-    assertFalse('UUID different: ' + uuid, uuid in uuids);
+    assert.isFalse(uuid in uuids, 'UUID different: ' + uuid);
     uuids[uuid] = true;
   }
-}
+});
 
-function test_addClass() {
+test('addClass', () => {
   var p = document.createElement('p');
   Blockly.utils.addClass(p, 'one');
-  assertEquals('Adding "one"', 'one', p.className);
+  assert.strictEqual(p.className, 'one', 'Adding "one"');
   Blockly.utils.addClass(p, 'one');
-  assertEquals('Adding duplicate "one"', 'one', p.className);
+  assert.strictEqual(p.className, 'one', 'Adding duplicate "one"');
   Blockly.utils.addClass(p, 'two');
-  assertEquals('Adding "two"', 'one two', p.className);
+  assert.strictEqual(p.className, 'one two', 'Adding "two"');
   Blockly.utils.addClass(p, 'two');
-  assertEquals('Adding duplicate "two"', 'one two', p.className);
+  assert.strictEqual(p.className, 'one two', 'Adding duplicate "two"');
   Blockly.utils.addClass(p, 'three');
-  assertEquals('Adding "three"', 'one two three', p.className);
-}
+  assert.strictEqual(p.className, 'one two three', 'Adding "three"');
+});
 
-function test_hasClass() {   
+test('hasClass', () => {   
    var p = document.createElement('p');    
    p.className = ' one three  two three  ';    
-   assertTrue('Has "one"', Blockly.utils.hasClass(p, 'one'));   
-   assertTrue('Has "two"', Blockly.utils.hasClass(p, 'two'));   
-   assertTrue('Has "three"', Blockly.utils.hasClass(p, 'three'));   
-   assertFalse('Has no "four"', Blockly.utils.hasClass(p, 'four'));   
-   assertFalse('Has no "t"', Blockly.utils.hasClass(p, 't'));   
- }
+   assert.isTrue(Blockly.utils.hasClass(p, 'one'), 'Has "one"');   
+   assert.isTrue(Blockly.utils.hasClass(p, 'two'), 'Has "two"');   
+   assert.isTrue(Blockly.utils.hasClass(p, 'three'), 'Has "three"');   
+   assert.isFalse(Blockly.utils.hasClass(p, 'four'), 'Has no "four"');   
+   assert.isFalse(Blockly.utils.hasClass(p, 't'), 'Has no "t"');   
+ });
 
-function test_removeClass() {
+test('removeClass', () => {
   var p = document.createElement('p');
   p.className = ' one three  two three  ';
   Blockly.utils.removeClass(p, 'two');
-  assertEquals('Removing "two"', 'one three three', p.className);
+  assert.strictEqual(p.className, 'one three three', 'Removing "two"');
   Blockly.utils.removeClass(p, 'four');
-  assertEquals('Removing "four"', 'one three three', p.className);
+  assert.strictEqual(p.className, 'one three three', 'Removing "four"');
   Blockly.utils.removeClass(p, 'three');
-  assertEquals('Removing "three"', 'one', p.className);
+  assert.strictEqual(p.className, 'one', 'Removing "three"');
   Blockly.utils.removeClass(p, 'ne');
-  assertEquals('Removing "ne"', 'one', p.className);
+  assert.strictEqual(p.className, 'one', 'Removing "ne"');
   Blockly.utils.removeClass(p, 'one');
-  assertEquals('Removing "one"', '', p.className);
+  assert.strictEqual(p.className, '', 'Removing "one"');
   Blockly.utils.removeClass(p, 'zero');
-  assertEquals('Removing "zero"', '', p.className);
-}
+  assert.strictEqual(p.className, '', 'Removing "zero"');
+});
 
-function test_tokenizeInterpolation() {
+test('tokenizeInterpolation', () => {
   var tokens = Blockly.utils.tokenizeInterpolation('');
-  assertArrayEquals('Null interpolation', [], tokens);
+  assert.deepEqual(tokens, [], 'Null interpolation');
 
   tokens = Blockly.utils.tokenizeInterpolation('Hello');
-  assertArrayEquals('No interpolation', ['Hello'], tokens);
+  assert.deepEqual(tokens, ['Hello'], 'No interpolation');
   
   tokens = Blockly.utils.tokenizeInterpolation('Hello%World');
-  assertArrayEquals('Unescaped %.', ['Hello%World'], tokens);
+  assert.deepEqual(tokens, ['Hello%World'], 'Unescaped %.');
   
   tokens = Blockly.utils.tokenizeInterpolation('Hello%%World');
-  assertArrayEquals('Escaped %.', ['Hello%World'], tokens);
+  assert.deepEqual(tokens, ['Hello%World'], 'Escaped %.');
   
   tokens = Blockly.utils.tokenizeInterpolation('Hello %1 World');
-  assertArrayEquals('Interpolation.', ['Hello ', 1, ' World'], tokens);
+  assert.deepEqual(tokens, ['Hello ', 1, ' World'], 'Interpolation.');
   
   tokens = Blockly.utils.tokenizeInterpolation('%123Hello%456World%789');
-  assertArrayEquals('Interpolations.', [123, 'Hello', 456, 'World', 789], tokens);
+  assert.deepEqual(tokens, [123, 'Hello', 456, 'World', 789], 'Interpolations.');
   
   tokens = Blockly.utils.tokenizeInterpolation('%%%x%%0%00%01%');
-  assertArrayEquals('Torture interpolations.', ['%%x%0', 0, 1, '%'], tokens);
+  assert.deepEqual(tokens, ['%%x%0', 0, 1, '%'], 'Torture interpolations.');
 
   Blockly.Msg = Blockly.Msg || {};
 
   Blockly.Msg.STRING_REF = 'test string';
   tokens = Blockly.utils.tokenizeInterpolation('%{bky_string_ref}');
-  assertArrayEquals('String table reference, lowercase', ['test string'], tokens);
+  assert.deepEqual(tokens, ['test string'], 'String table reference, lowercase');
   tokens = Blockly.utils.tokenizeInterpolation('%{BKY_STRING_REF}');
-  assertArrayEquals('String table reference, uppercase', ['test string'], tokens);
+  assert.deepEqual(tokens, ['test string'], 'String table reference, uppercase');
 
   Blockly.Msg.WITH_PARAM = 'before %1 after';
   tokens = Blockly.utils.tokenizeInterpolation('%{bky_with_param}');
-  assertArrayEquals('String table reference, with parameter', ['before ', 1, ' after'], tokens);
+  assert.deepEqual(tokens, ['before ', 1, ' after'], 'String table reference, with parameter');
 
   Blockly.Msg.RECURSE = 'before %{bky_string_ref} after';
   tokens = Blockly.utils.tokenizeInterpolation('%{bky_recurse}');
-  assertArrayEquals('String table reference, with subreference', ['before test string after'], tokens);
+  assert.deepEqual(tokens, ['before test string after'], 'String table reference, with subreference');
 
   // Error cases...
   tokens = Blockly.utils.tokenizeInterpolation('%{bky_undefined}');
-  assertArrayEquals('Undefined string table reference', ['%{bky_undefined}'], tokens);
+  assert.deepEqual(tokens, ['%{bky_undefined}'], 'Undefined string table reference');
 
   Blockly.Msg['1'] = 'Will not match';
   tokens = Blockly.utils.tokenizeInterpolation('before %{1} after');
-  assertArrayEquals('Invalid initial digit in string table reference', ['before %{1} after'], tokens);
+  assert.deepEqual(tokens, ['before %{1} after'], 'Invalid initial digit in string table reference');
 
   Blockly.Msg['TWO WORDS'] = 'Will not match';
   tokens = Blockly.utils.tokenizeInterpolation('before %{two words} after');
-  assertArrayEquals('Invalid character in string table reference: space', ['before %{two words} after'], tokens);
+  assert.deepEqual(tokens, ['before %{two words} after'], 'Invalid character in string table reference: space');
 
   Blockly.Msg['TWO-WORDS'] = 'Will not match';
   tokens = Blockly.utils.tokenizeInterpolation('before %{two-words} after');
-  assertArrayEquals('Invalid character in string table reference: dash', ['before %{two-words} after'], tokens);
+  assert.deepEqual(tokens, ['before %{two-words} after'], 'Invalid character in string table reference: dash');
 
   Blockly.Msg['TWO.WORDS'] = 'Will not match';
   tokens = Blockly.utils.tokenizeInterpolation('before %{two.words} after');
-  assertArrayEquals('Invalid character in string table reference: period', ['before %{two.words} after'], tokens);
+  assert.deepEqual(tokens, ['before %{two.words} after'], 'Invalid character in string table reference: period');
 
   Blockly.Msg['AB&C'] = 'Will not match';
   tokens = Blockly.utils.tokenizeInterpolation('before %{ab&c} after');
-  assertArrayEquals('Invalid character in string table reference: &', ['before %{ab&c} after'], tokens);
+  assert.deepEqual(tokens, ['before %{ab&c} after'], 'Invalid character in string table reference: &');
 
   Blockly.Msg['UNCLOSED'] = 'Will not match';
   tokens = Blockly.utils.tokenizeInterpolation('before %{unclosed');
-  assertArrayEquals('String table reference, with parameter', ['before %{unclosed'], tokens);
-}
+  assert.deepEqual(tokens, ['before %{unclosed'], 'String table reference, with parameter');
+});
 
-function test_replaceMessageReferences() {
+test('replaceMessageReferences', () => {
   Blockly.Msg = Blockly.Msg || {};
   Blockly.Msg.STRING_REF = 'test string';
 
   var resultString = Blockly.utils.replaceMessageReferences('');
-  assertEquals('Empty string produces empty string', '', resultString);
+  assert.strictEqual(resultString, '', 'Empty string produces empty string');
 
   resultString = Blockly.utils.replaceMessageReferences('%{bky_string_ref}');
-  assertEquals('Message ref dereferenced.', 'test string', resultString);
+  assert.strictEqual(resultString, 'test string', 'Message ref dereferenced.');
   resultString = Blockly.utils.replaceMessageReferences('before %{bky_string_ref} after');
-  assertEquals('Message ref dereferenced.', 'before test string after', resultString);
+  assert.strictEqual(resultString, 'before test string after', 'Message ref dereferenced.');
 
   resultString = Blockly.utils.replaceMessageReferences('%1');
-  assertEquals('Interpolation tokens ignored.', '%1', resultString);
+  assert.strictEqual(resultString, '%1', 'Interpolation tokens ignored.');
   resultString = Blockly.utils.replaceMessageReferences('%1 %2');
-  assertEquals('Interpolation tokens ignored.', '%1 %2', resultString);
+  assert.strictEqual(resultString, '%1 %2', 'Interpolation tokens ignored.');
   resultString = Blockly.utils.replaceMessageReferences('before %1 after');
-  assertEquals('Interpolation tokens ignored.', 'before %1 after', resultString);
+  assert.strictEqual(resultString, 'before %1 after', 'Interpolation tokens ignored.');
 
   resultString = Blockly.utils.replaceMessageReferences('%%');
-  assertEquals('Escaped %', '%', resultString);
+  assert.strictEqual(resultString, '%', 'Escaped %');
   resultString = Blockly.utils.replaceMessageReferences('%%{bky_string_ref}');
-  assertEquals('Escaped %', '%{bky_string_ref}', resultString);
+  assert.strictEqual(resultString, '%{bky_string_ref}', 'Escaped %');
 
   resultString = Blockly.utils.replaceMessageReferences('%a');
-  assertEquals('Unrecognized % escape code treated as literal', '%a', resultString);
-}
+  assert.strictEqual(resultString, '%a', 'Unrecognized % escape code treated as literal');
+});

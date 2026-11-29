@@ -18,14 +18,12 @@
  * limitations under the License.
  */
 
-'use strict';
+import Blockly from '../core/blockly_namespace.js';
+import '../core/blocks.js';
+import '../core/colours.js';
+import './vertical_extensions.js';
 
-goog.provide('Blockly.Blocks.control');
-
-goog.require('Blockly.Blocks');
-goog.require('Blockly.Colours');
-goog.require('Blockly.ScratchBlocks.VerticalExtensions');
-
+Blockly.Blocks.control = Blockly.Blocks.control || {};
 
 Blockly.Blocks['control_forever'] = {
   /**

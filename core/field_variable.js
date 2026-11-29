@@ -22,17 +22,15 @@
  * @fileoverview Variable input field.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.FieldVariable');
-
-goog.require('Blockly.FieldDropdown');
-goog.require('Blockly.Msg');
-goog.require('Blockly.VariableModel');
-goog.require('Blockly.Variables');
-goog.require('goog.asserts');
-goog.require('goog.string');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './field_dropdown.js';
+import './msg.js';
+import './variable_model.js';
+import './variables.js';
+import '../closure-library/closure/goog/asserts/asserts.js';
+import '../closure-library/closure/goog/string/string.js';
 
 /**
  * Class for a variable's dropdown field.

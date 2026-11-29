@@ -25,11 +25,10 @@
  * the icon (image field) in the original block.
  * @author tmickel@mit.edu (Tim Mickel)
  */
-'use strict';
 
-goog.provide('Blockly.FieldIconMenu');
-
-goog.require('Blockly.DropDownDiv');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './dropdowndiv.js';
 
 /**
  * Class for an icon menu field.

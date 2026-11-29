@@ -23,16 +23,13 @@
  * editor that are not fired in Blockly.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-'use strict';
 
-goog.provide('Blockly.Events.DragBlockOutside');
-goog.provide('Blockly.Events.EndBlockDrag');
-
-goog.require('Blockly.Events');
-goog.require('Blockly.Events.BlockBase');
-
-goog.require('goog.array');
-goog.require('goog.math.Coordinate');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './events.js';
+import './block_events.js';
+import '../closure-library/closure/goog/array/array.js';
+import '../closure-library/closure/goog/math/coordinate.js';
 
 /**
  * Class for a block drag event. Fired when block dragged into or out of

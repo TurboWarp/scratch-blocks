@@ -22,14 +22,10 @@
  * @fileoverview Object representing a map of variables and their types.
  * @author marisaleung@google.com (Marisa Leung)
  */
-'use strict';
 
-goog.provide('Blockly.VariableMap');
-
-goog.require('Blockly.Events.VarDelete');
-goog.require('Blockly.Events.VarRename');
-goog.require('Blockly.VariableModel');
-
+import Blockly from './blockly_namespace.js';
+import './variable_events.js';
+import './variable_model.js';
 
 /**
  * Class for a variable map.  This contains a dictionary data structure with

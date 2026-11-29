@@ -19,8 +19,6 @@
  */
 'use strict';
 
-goog.require('goog.testing');
-
 var block;
 var workspace;
 var originalCreateIcon = Blockly.ScratchBlockComment.createIcon;
@@ -50,73 +48,73 @@ function scratchBlockCommentTest_tearDown() {
   Blockly.ScratchBlockComment.prototype.createIcon = originalCreateIcon;
 }
 
-function test_blockWithNoBlockComments() {
+test('blockWithNoBlockComments', () => {
   scratchBlockCommentTest_setUp();
   try {
-    assertEquals('Workspace has a block.', 1, workspace.getTopBlocks(false).length);
-    assertEquals('Workspace does not have a comment.', 0, workspace.getTopComments(false).length);
-    assertEquals('Block does not have a comment', null, block.comment);
-    assertEquals('Block does not have comment text', '', block.getCommentText());
+    assert.strictEqual(workspace.getTopBlocks(false).length, 1, 'Workspace has a block.');
+    assert.strictEqual(workspace.getTopComments(false).length, 0, 'Workspace does not have a comment.');
+    assert.strictEqual(block.comment, null, 'Block does not have a comment');
+    assert.strictEqual(block.getCommentText(), '', 'Block does not have comment text');
   } finally {
     scratchBlockCommentTest_tearDown();
   }
-}
+});
 
-function test_createBlockCommentMinimalArguments() {
+test('createBlockCommentMinimalArguments', () => {
   scratchBlockCommentTest_setUp();
   try {
     var comment = new Blockly.ScratchBlockComment(block, 'Some comment text');
-    assertEquals('Workspace has a block.', 1, workspace.getTopBlocks(false).length);
-    assertEquals('Workspace has a comment.', 1, workspace.getTopComments(false).length);
-    assertEquals('Comment knows about workspace.', workspace, comment.workspace);
+    assert.strictEqual(workspace.getTopBlocks(false).length, 1, 'Workspace has a block.');
+    assert.strictEqual(workspace.getTopComments(false).length, 1, 'Workspace has a comment.');
+    assert.strictEqual(comment.workspace, workspace, 'Comment knows about workspace.');
   } finally {
     scratchBlockCommentTest_tearDown();
   }
-}
+});
 
-function test_createBlockCommentAllArguments() {
+test('createBlockCommentAllArguments', () => {
   scratchBlockCommentTest_setUp();
   try {
     var comment = new Blockly.ScratchBlockComment(block, 'Some comment text', 'aMockComment', 10, 20, true);
-    assertEquals('Workspace has a block.', 1, workspace.getTopBlocks(false).length);
-    assertEquals('Workspace has a comment.', 1, workspace.getTopComments(false).length);
-    assertEquals('Comment knows about workspace.', workspace, comment.workspace);
+    assert.strictEqual(workspace.getTopBlocks(false).length, 1, 'Workspace has a block.');
+    assert.strictEqual(workspace.getTopComments(false).length, 1, 'Workspace has a comment.');
+    assert.strictEqual(comment.workspace, workspace, 'Comment knows about workspace.');
   } finally {
     scratchBlockCommentTest_tearDown();
   }
-}
+});
 
-function test_addCommentToBlock() {
+test('addCommentToBlock', () => {
   scratchBlockCommentTest_setUp();
   try {
     block.setCommentText('Some comment text', 'aMockComment');
-    assertEquals('Workspace has a block.', 1, workspace.getTopBlocks(false).length);
-    assertEquals('Workspace has a comment.', 1, workspace.getTopComments(false).length);
-    assertNotEquals('Block has a comment', null, block.comment);
-    assertEquals('Block has comment text', 'Some comment text', block.getCommentText());
+    assert.strictEqual(workspace.getTopBlocks(false).length, 1, 'Workspace has a block.');
+    assert.strictEqual(workspace.getTopComments(false).length, 1, 'Workspace has a comment.');
+    assert.notStrictEqual(block.comment, null, 'Block has a comment');
+    assert.strictEqual(block.getCommentText(), 'Some comment text', 'Block has comment text');
   } finally {
     scratchBlockCommentTest_tearDown();
   }
-}
+});
 
-function test_blockCommentXYWhenPositionProvided() {
+test('blockCommentXYWhenPositionProvided', () => {
   scratchBlockCommentTest_setUp();
   try {
     var comment = new Blockly.ScratchBlockComment(block, 'Some comment text', 'aMockComment', 10, 20);
     var commentXY = comment.getXY();
     var commentX = commentXY.x;
     var commentY = commentXY.y;
-    assertEquals('Comment x position is type number', 'number', typeof commentX);
-    assertEquals('Comment y position is type number', 'number', typeof commentY);
+    assert.strictEqual(typeof commentX, 'number', 'Comment x position is type number');
+    assert.strictEqual(typeof commentY, 'number', 'Comment y position is type number');
 
-    assertEquals('Comment x position is what was provided', 10, commentX);
-    assertEquals('Comment y position is what was provided', 20, commentY);
+    assert.strictEqual(commentX, 10, 'Comment x position is what was provided');
+    assert.strictEqual(commentY, 20, 'Comment y position is what was provided');
   } finally {
     scratchBlockCommentTest_tearDown();
   }
-}
+});
 
-function test_blockCommentXYWhenPositionNotProvided() {
+test('blockCommentXYWhenPositionNotProvided', () => {
   scratchBlockCommentTest_setUp();
   try {
     var comment = new Blockly.ScratchBlockComment(
@@ -128,17 +126,17 @@ function test_blockCommentXYWhenPositionNotProvided() {
     console.log("COMMENT X: " + commentX);
     console.log("COMMENT Y: " + commentY);
 
-    assertEquals('Comment x position is type number', 'number', typeof commentX);
-    assertEquals('Comment y position is type number', 'number', typeof commentY);
+    assert.strictEqual(typeof commentX, 'number', 'Comment x position is type number');
+    assert.strictEqual(typeof commentY, 'number', 'Comment y position is type number');
 
-    assertFalse('Comment x position is not NaN', isNaN(commentX));
-    assertFalse('Comment y position is not NaN', isNaN(commentY));
+    assert.isFalse(isNaN(commentX), 'Comment x position is not NaN');
+    assert.isFalse(isNaN(commentY), 'Comment y position is not NaN');
   } finally {
     scratchBlockCommentTest_tearDown();
   }
-}
+});
 
-function test_blockCommentXYNaNPositionProvided() {
+test('blockCommentXYNaNPositionProvided', () => {
   scratchBlockCommentTest_setUp();
   try {
     var comment = new Blockly.ScratchBlockComment(
@@ -147,17 +145,17 @@ function test_blockCommentXYNaNPositionProvided() {
     var commentX = commentXY.x;
     var commentY = commentXY.y;
 
-    assertEquals('Comment x position is type number', 'number', typeof commentX);
-    assertEquals('Comment y position is type number', 'number', typeof commentY);
+    assert.strictEqual(typeof commentX, 'number', 'Comment x position is type number');
+    assert.strictEqual(typeof commentY, 'number', 'Comment y position is type number');
 
-    assertFalse('Comment x position is not NaN', isNaN(commentX));
-    assertFalse('Comment y position is not NaN', isNaN(commentY));
+    assert.isFalse(isNaN(commentX), 'Comment x position is not NaN');
+    assert.isFalse(isNaN(commentY), 'Comment y position is not NaN');
   } finally {
     scratchBlockCommentTest_tearDown();
   }
-}
+});
 
-function test_blockCommentXYNullPositionProvided() {
+test('blockCommentXYNullPositionProvided', () => {
   scratchBlockCommentTest_setUp();
   try {
     var comment = new Blockly.ScratchBlockComment(
@@ -166,12 +164,12 @@ function test_blockCommentXYNullPositionProvided() {
     var commentX = commentXY.x;
     var commentY = commentXY.y;
 
-    assertEquals('Comment x position is type number', 'number', typeof commentX);
-    assertEquals('Comment y position is type number', 'number', typeof commentY);
+    assert.strictEqual(typeof commentX, 'number', 'Comment x position is type number');
+    assert.strictEqual(typeof commentY, 'number', 'Comment y position is type number');
 
-    assertFalse('Comment x position is not NaN', isNaN(commentX));
-    assertFalse('Comment y position is not NaN', isNaN(commentY));
+    assert.isFalse(isNaN(commentX), 'Comment x position is not NaN');
+    assert.isFalse(isNaN(commentY), 'Comment y position is not NaN');
   } finally {
     scratchBlockCommentTest_tearDown();
   }
-}
+});

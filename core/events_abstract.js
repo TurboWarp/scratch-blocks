@@ -23,13 +23,11 @@
  *     Blockly's editor.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.Events.Abstract');
-
-goog.require('Blockly.Events');
-goog.require('goog.array');
-goog.require('goog.math.Coordinate');
+import Blockly from './blockly_namespace.js';
+import './events.js';
+import '../closure-library/closure/goog/array/array.js';
+import '../closure-library/closure/goog/math/coordinate.js';
 
 /**
  * Abstract class for an event.

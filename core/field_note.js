@@ -22,14 +22,13 @@
  * @fileoverview Note input field, for selecting a musical note on a piano.
  * @author ericr@media.mit.edu (Eric Rosenbaum)
  */
-'use strict';
 
-goog.provide('Blockly.FieldNote');
-
-goog.require('Blockly.DropDownDiv');
-goog.require('Blockly.FieldTextInput');
-goog.require('goog.math');
-goog.require('goog.userAgent');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './dropdowndiv.js';
+import './field_textinput.js';
+import '../closure-library/closure/goog/math/math.js';
+import '../closure-library/closure/goog/useragent/useragent.js';
 
 /**
  * Class for a note input field, for selecting a musical note on a piano.

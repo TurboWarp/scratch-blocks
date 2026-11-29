@@ -22,20 +22,20 @@
  * @fileoverview XML reader and writer.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
 /**
  * @name Blockly.Xml
  * @namespace
  **/
-goog.provide('Blockly.Xml');
 
-goog.require('Blockly.Events.BlockCreate');
-goog.require('Blockly.Events.VarCreate');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './block_events.js';
+import './variable_events.js';
+import '../closure-library/closure/goog/asserts/asserts.js';
+import '../closure-library/closure/goog/dom/dom.js';
 
-goog.require('goog.asserts');
-goog.require('goog.dom');
-
+Blockly.Xml = Blockly.Xml || {};
 
 /**
  * Encode a block tree as XML.
@@ -653,7 +653,7 @@ Blockly.Xml.domToVariables = function(xmlVariables, workspace) {
     var isCloud = xmlChild.getAttribute('iscloud') == 'true';
     var name = xmlChild.textContent;
 
-    if (typeof(type) === undefined || type === null) {
+    if (type === null) {
       throw Error('Variable with id, ' + id + ' is without a type');
     }
     workspace.createVariable(name, type, id, isLocal, isCloud);

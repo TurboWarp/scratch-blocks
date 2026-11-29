@@ -22,12 +22,11 @@
  * @fileoverview Methods for graphically rendering a block as SVG.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.BlockSvg.render');
+import Blockly from './blockly_namespace.js';
+import './block_svg.js';
 
-goog.require('Blockly.BlockSvg');
-
+Blockly.BlockSvg.render = Blockly.BlockSvg.render || {};
 
 // UI constants for rendering blocks.
 /**

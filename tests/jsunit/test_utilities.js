@@ -24,9 +24,6 @@
  */
 'use strict';
 
-goog.require('goog.testing');
-
-
 /**
  * The normal blockly event fire function.  We sometimes override this.  This
  * handle lets us reset after an override.
@@ -50,45 +47,122 @@ function temporary_fireEvent(event) {
  * @param {!Array.<string>} array2 The second array.
  */
 function isEqualArrays(array1, array2) {
-  assertEquals(array1.length, array2.length);
+  assert.strictEqual(array2.length, array1.length);
   for (var i = 0; i < array1.length; i++) {
-    assertEquals(array1[i], array2[i]);
+    assert.strictEqual(array2[i], array1[i]);
   }
 }
 
 /**
- * Creates a controlled MethodMock. Sets the expected return values and
- *     the parameters if any exist. Sets the method to replay.
- * @param {!goog.testing.MockControl} mockControl Object that holds a set
- *    of mocks for this test.
- * @param {!Object} scope The scope of the method to be mocked out.
- * @param {!string} funcName The name of the function we're going to mock.
- * @param {Array<Object>} parameters The parameters to call the mock with.
- * @param {Array<!Object>} return_values The values to return when called.
- * @return {!goog.testing.MockInterface} The mocked method.
+ * Replaces methods with mocks for a test, and puts them back afterwards.
+ */
+class MockControl {
+  constructor() {
+    this.mocks_ = [];
+  }
+
+  /**
+   * Replaces scope[funcName] with a mock. Every call to the mock must have
+   * the same arguments as the next of expectedCalls, and returns its returns.
+   * @param {!Object} scope The object that has the method.
+   * @param {string} funcName The method's name.
+   * @param {!Array<{args: !Array, returns: *}>} expectedCalls The calls the
+   *     method should get, in order.
+   */
+  mockMethod(scope, funcName, expectedCalls) {
+    if (!(funcName in scope)) {
+      throw new Error(funcName + ' is not a property of the given scope.');
+    }
+    const remaining = expectedCalls.slice();
+    const mock = (...args) => {
+      const expected = remaining.shift();
+      if (!expected) {
+        assert.fail('Unexpected call to ' + funcName);
+      }
+      assert.strictEqual(args.length, expected.args.length,
+          'Wrong number of arguments to ' + funcName);
+      args.forEach((arg, i) => {
+        if (arg !== expected.args[i]) {
+          assert.deepEqual(arg, expected.args[i],
+              'Wrong argument ' + i + ' to ' + funcName);
+        }
+      });
+      return expected.returns;
+    };
+    this.mocks_.push({
+      scope: scope,
+      funcName: funcName,
+      hadOwnProperty: Object.prototype.hasOwnProperty.call(scope, funcName),
+      original: scope[funcName],
+      remaining: remaining
+    });
+    scope[funcName] = mock;
+  }
+
+  /**
+   * Checks that every mocked method got all of its expected calls.
+   */
+  verifyAll() {
+    for (const mock of this.mocks_) {
+      assert.isEmpty(mock.remaining,
+          'Missing calls to ' + mock.funcName);
+    }
+  }
+
+  /**
+   * Puts back the methods that were replaced with mocks.
+   */
+  restoreAll() {
+    for (const mock of this.mocks_.reverse()) {
+      if (mock.hadOwnProperty) {
+        mock.scope[mock.funcName] = mock.original;
+      } else {
+        delete mock.scope[mock.funcName];
+      }
+    }
+    this.mocks_ = [];
+  }
+}
+
+/**
+ * Mocks a method that takes zero or one argument.
+ * @param {!MockControl} mockControl The MockControl for this test.
+ * @param {!Object} scope The object that has the method.
+ * @param {string} funcName The method's name.
+ * @param {Array} parameters The argument of each call, or null if the method
+ *     gets no arguments.
+ * @param {Array} returnValues The value each call returns. The calls end at
+ *     the first falsy value. If this is null, the mock expects one call per
+ *     entry in parameters.
  */
 function setUpMockMethod(mockControl, scope, funcName, parameters,
-	return_values) {
-  var mockMethod = mockControl.createMethodMock(scope, funcName);
-  if (return_values) {
-    for (var i = 0, return_value; return_value = return_values[i]; i++) {
-      if (parameters && i < parameters.length) {
-        mockMethod(parameters[i]).$returns(return_value);
-      }
-      else {
-        mockMethod().$returns(return_value);
-      }
+    returnValues) {
+  const calls = [];
+  if (returnValues) {
+    for (let i = 0; returnValues[i]; i++) {
+      calls.push({
+        args: parameters && i < parameters.length ? [parameters[i]] : [],
+        returns: returnValues[i]
+      });
+    }
+  } else if (parameters) {
+    for (const parameter of parameters) {
+      calls.push({args: [parameter], returns: undefined});
     }
   }
-  // If there are no return values but there are parameters, we are only
-  // recording specific method calls.
-  else if (parameters) {
-    for (var i = 0; i < parameters.length; i++) {
-      mockMethod(parameters[i]);
-    }
-  }
-  mockMethod.$replay();
-  return mockMethod;
+  mockControl.mockMethod(scope, funcName, calls);
+}
+
+/**
+ * Creates a goog.math.Coordinate, which is what Blockly uses for positions.
+ * Blockly doesn't expose goog, so this gets the class from a block.
+ * @param {!Blockly.Block} block Any block.
+ * @param {number} x
+ * @param {number} y
+ * @return {!Object}
+ */
+function createCoordinate(block, x, y) {
+  return new block.xy_.constructor(x, y);
 }
 
 /**
@@ -101,10 +175,10 @@ function setUpMockMethod(mockControl, scope, funcName, parameters,
  */
 function checkVariableValues(container, name, type, id) {
   var variable = container.getVariableById(id);
-  assertNotUndefined(variable);
-  assertEquals(name, variable.name);
-  assertEquals(type, variable.type);
-  assertEquals(id, variable.getId());
+  assert.isDefined(variable);
+  assert.strictEqual(variable.name, name);
+  assert.strictEqual(variable.type, type);
+  assert.strictEqual(variable.getId(), id);
 }
 
 /**
@@ -116,7 +190,7 @@ function checkVariableValues(container, name, type, id) {
  */
 function createMockBlock(variable_id) {
   if (!Blockly.Blocks['get_var_block']) {
-    fail();
+    assert.fail();
   }
   // Turn off events to avoid testing XML at the same time.
   Blockly.Events.disable();

@@ -24,19 +24,16 @@
  * instances would be Blockly.FieldTextInput, Blockly.FieldDropdown, etc.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.Field');
-
-goog.require('Blockly.Events.BlockChange');
-goog.require('Blockly.Gesture');
-
-goog.require('goog.asserts');
-goog.require('goog.dom');
-goog.require('goog.math.Size');
-goog.require('goog.style');
-goog.require('goog.userAgent');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './block_events.js';
+import './gesture.js';
+import '../closure-library/closure/goog/asserts/asserts.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/math/size.js';
+import '../closure-library/closure/goog/style/style.js';
+import '../closure-library/closure/goog/useragent/useragent.js';
 
 /**
  * Abstract class for an editable field.

@@ -24,20 +24,21 @@
  * a JavaScript framework such as Closure.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
 /**
  * @name Blockly.utils
  * @namespace
  **/
-goog.provide('Blockly.utils');
 
-goog.require('Blockly.Touch');
-goog.require('goog.dom');
-goog.require('goog.events.BrowserFeature');
-goog.require('goog.math.Coordinate');
-goog.require('goog.userAgent');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './touch.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/events/browserfeature.js';
+import '../closure-library/closure/goog/math/coordinate.js';
+import '../closure-library/closure/goog/useragent/useragent.js';
 
+Blockly.utils = Blockly.utils || {};
 
 /**
  * To allow ADVANCED_OPTIMIZATIONS, combining variable.name and variable['name']

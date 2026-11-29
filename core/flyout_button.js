@@ -22,13 +22,11 @@
  * @fileoverview Class for a button in the flyout.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-'use strict';
 
-goog.provide('Blockly.FlyoutButton');
-
-goog.require('goog.dom');
-goog.require('goog.math.Coordinate');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/math/coordinate.js';
 
 /**
  * Class for a button or label in the flyout. Labels behave the same as buttons,

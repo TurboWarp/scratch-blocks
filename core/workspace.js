@@ -22,15 +22,13 @@
  * @fileoverview Object representing a workspace.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.Workspace');
-
-goog.require('Blockly.VariableMap');
-goog.require('Blockly.WorkspaceComment');
-goog.require('goog.array');
-goog.require('goog.math');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './variable_map.js';
+import './workspace_comment.js';
+import '../closure-library/closure/goog/array/array.js';
+import '../closure-library/closure/goog/math/math.js';
 
 /**
  * Class for a workspace.  This is a data structure that contains blocks.
@@ -649,6 +647,11 @@ Blockly.Workspace.prototype.getVariableMap = function() {
 };
 
 /**
+ * Call *before* modifying scripts. WorkspaceSvg overrides this.
+ */
+Blockly.Workspace.prototype.procedureReturnsWillChange = function() {};
+
+/**
  * Database of all workspaces.
  * @private
  */
@@ -662,12 +665,3 @@ Blockly.Workspace.WorkspaceDB_ = Object.create(null);
 Blockly.Workspace.getById = function(id) {
   return Blockly.Workspace.WorkspaceDB_[id] || null;
 };
-
-// Export symbols that would otherwise be renamed by Closure compiler.
-Blockly.Workspace.prototype['clear'] = Blockly.Workspace.prototype.clear;
-Blockly.Workspace.prototype['clearUndo'] =
-    Blockly.Workspace.prototype.clearUndo;
-Blockly.Workspace.prototype['addChangeListener'] =
-    Blockly.Workspace.prototype.addChangeListener;
-Blockly.Workspace.prototype['removeChangeListener'] =
-    Blockly.Workspace.prototype.removeChangeListener;

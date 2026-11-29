@@ -39,53 +39,53 @@ function variableModelTest_tearDown() {
 /**
  * These tests check the constructor of the variable model.
  */
-function testInit_Trivial() {
+test('Init_Trivial', () => {
   variableModelTest_setUp();
   variable = new Blockly.VariableModel(workspace, 'test', 'test_type',
     'test_id');
-  assertEquals('test', variable.name);
-  assertEquals('test_type', variable.type);
-  assertEquals('test_id', variable.id_);
+  assert.strictEqual(variable.name, 'test');
+  assert.strictEqual(variable.type, 'test_type');
+  assert.strictEqual(variable.id_, 'test_id');
   variableModelTest_tearDown();
-}
+});
 
-function testInit_NullType() {
+test('Init_NullType', () => {
   variableModelTest_setUp();
   variable = new Blockly.VariableModel(workspace, 'test', null, 'test_id');
-  assertEquals('', variable.type);
+  assert.strictEqual(variable.type, '');
   variableModelTest_tearDown();
-}
+});
 
-function testInit_UndefinedType() {
+test('Init_UndefinedType', () => {
   variableModelTest_setUp();
   variable = new Blockly.VariableModel(workspace, 'test', undefined, 'test_id');
-  assertEquals('', variable.type);
+  assert.strictEqual(variable.type, '');
   variableModelTest_tearDown();
-}
+});
 
-function testInit_NullId() {
+test('Init_NullId', () => {
   variableModelTest_setUp();
   variable = new Blockly.VariableModel(workspace, 'test', 'test_type', null);
-  assertEquals('test', variable.name);
-  assertEquals('test_type', variable.type);
-  assertNotNull(variable.id_);
+  assert.strictEqual(variable.name, 'test');
+  assert.strictEqual(variable.type, 'test_type');
+  assert.isNotNull(variable.id_);
   variableModelTest_tearDown();
-}
+});
 
-function testInit_UndefinedId() {
+test('Init_UndefinedId', () => {
   variableModelTest_setUp();
   variable = new Blockly.VariableModel(workspace, 'test', 'test_type', undefined);
-  assertEquals('test', variable.name);
-  assertEquals('test_type', variable.type);
-  assertNotNull(variable.id_);
+  assert.strictEqual(variable.name, 'test');
+  assert.strictEqual(variable.type, 'test_type');
+  assert.isNotNull(variable.id_);
   variableModelTest_tearDown();
-}
+});
 
-function testInit_OnlyNameProvided() {
+test('Init_OnlyNameProvided', () => {
   variableModelTest_setUp();
   variable = new Blockly.VariableModel(workspace, 'test');
-  assertEquals('test', variable.name);
-  assertEquals('', variable.type);
-  assertNotNull(variable.id_);
+  assert.strictEqual(variable.name, 'test');
+  assert.strictEqual(variable.type, '');
+  assert.isNotNull(variable.id_);
   variableModelTest_tearDown();
-}
+});

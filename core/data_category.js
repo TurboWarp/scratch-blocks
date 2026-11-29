@@ -22,18 +22,18 @@
  * @fileoverview Data Flyout components including variable and list blocks.
  * @author marisaleung@google.com (Marisa Leung)
  */
-'use strict';
 
 /**
  * @name Blockly.DataCategory
  * @namespace
  **/
-goog.provide('Blockly.DataCategory');
 
-goog.require('Blockly.Blocks');
-goog.require('Blockly.VariableModel');
-goog.require('Blockly.Variables');
-goog.require('Blockly.Workspace');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './blocks.js';
+import './variable_model.js';
+import './variables.js';
+import './workspace.js';
 
 /**
  * Construct the blocks required by the flyout for the variable category.

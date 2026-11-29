@@ -23,7 +23,7 @@
  */
 'use strict';
 
-function test_appendField_simple() {
+test('appendField_simple', () => {
   var ws = new Blockly.Workspace();
   var block = new Blockly.Block(ws);
   var input = new Blockly.Input(Blockly.DUMMY_INPUT, 'INPUT', block);
@@ -31,40 +31,40 @@ function test_appendField_simple() {
   var field2 = new Blockly.FieldLabel('#2');
 
   // Preconditions
-  assertEquals(0, input.fieldRow.length);
+  assert.strictEqual(input.fieldRow.length, 0);
 
   // Actual Tests
   input.appendField(field1, 'first');
-  assertEquals(1, input.fieldRow.length);
-  assertEquals(field1, input.fieldRow[0]);
-  assertEquals('first', input.fieldRow[0].name);
-  assertEquals(block, field1.sourceBlock_);
+  assert.strictEqual(input.fieldRow.length, 1);
+  assert.strictEqual(input.fieldRow[0], field1);
+  assert.strictEqual(input.fieldRow[0].name, 'first');
+  assert.strictEqual(field1.sourceBlock_, block);
 
   input.appendField(field2, 'second');
-  assertEquals(2, input.fieldRow.length);
-  assertEquals(field2, input.fieldRow[1]);
-  assertEquals('second', input.fieldRow[1].name);
-  assertEquals(block, field2.sourceBlock_);
-}
+  assert.strictEqual(input.fieldRow.length, 2);
+  assert.strictEqual(input.fieldRow[1], field2);
+  assert.strictEqual(input.fieldRow[1].name, 'second');
+  assert.strictEqual(field2.sourceBlock_, block);
+});
 
-function test_appendField_string() {
+test('appendField_string', () => {
   var ws = new Blockly.Workspace();
   var block = new Blockly.Block(ws);
   var input = new Blockly.Input(Blockly.DUMMY_INPUT, 'INPUT', block);
   var labelText = 'label';
 
   // Preconditions
-  assertEquals(0, input.fieldRow.length);
+  assert.strictEqual(input.fieldRow.length, 0);
 
   // Actual Tests
   input.appendField(labelText, 'name');
-  assertEquals(1, input.fieldRow.length);
-  assertEquals(Blockly.FieldLabel, input.fieldRow[0].constructor);
-  assertEquals(labelText, input.fieldRow[0].getValue());
-  assertEquals('name', input.fieldRow[0].name);
-}
+  assert.strictEqual(input.fieldRow.length, 1);
+  assert.strictEqual(input.fieldRow[0].constructor, Blockly.FieldLabel);
+  assert.strictEqual(input.fieldRow[0].getValue(), labelText);
+  assert.strictEqual(input.fieldRow[0].name, 'name');
+});
 
-function test_appendField_prefix() {
+test('appendField_prefix', () => {
   var ws = new Blockly.Workspace();
   var block = new Blockly.Block(ws);
   var input = new Blockly.Input(Blockly.DUMMY_INPUT, 'INPUT', block);
@@ -73,16 +73,16 @@ function test_appendField_prefix() {
   field.prefixField = prefix;
 
   // Preconditions
-  assertEquals(0, input.fieldRow.length);
+  assert.strictEqual(input.fieldRow.length, 0);
 
   // Actual Tests
   input.appendField(field);
-  assertEquals(2, input.fieldRow.length);
-  assertEquals(prefix, input.fieldRow[0]);
-  assertEquals(field, input.fieldRow[1]);
-}
+  assert.strictEqual(input.fieldRow.length, 2);
+  assert.strictEqual(input.fieldRow[0], prefix);
+  assert.strictEqual(input.fieldRow[1], field);
+});
 
-function test_appendField_suffix() {
+test('appendField_suffix', () => {
   var ws = new Blockly.Workspace();
   var block = new Blockly.Block(ws);
   var input = new Blockly.Input(Blockly.DUMMY_INPUT, 'INPUT', block);
@@ -91,16 +91,16 @@ function test_appendField_suffix() {
   field.suffixField = suffix;
 
   // Preconditions
-  assertEquals(0, input.fieldRow.length);
+  assert.strictEqual(input.fieldRow.length, 0);
 
   // Actual Tests
   input.appendField(field);
-  assertEquals(2, input.fieldRow.length);
-  assertEquals(field, input.fieldRow[0]);
-  assertEquals(suffix, input.fieldRow[1]);
-}
+  assert.strictEqual(input.fieldRow.length, 2);
+  assert.strictEqual(input.fieldRow[0], field);
+  assert.strictEqual(input.fieldRow[1], suffix);
+});
 
-function test_insertFieldAt_simple() {
+test('insertFieldAt_simple', () => {
   var ws = new Blockly.Workspace();
   var block = new Blockly.Block(ws);
   var input = new Blockly.Input(Blockly.DUMMY_INPUT, 'INPUT', block);
@@ -111,20 +111,20 @@ function test_insertFieldAt_simple() {
   input.appendField(after);
 
   // Preconditions
-  assertEquals(2, input.fieldRow.length);
-  assertEquals(before, input.fieldRow[0]);
-  assertEquals(after, input.fieldRow[1]);
+  assert.strictEqual(input.fieldRow.length, 2);
+  assert.strictEqual(input.fieldRow[0], before);
+  assert.strictEqual(input.fieldRow[1], after);
 
   // Actual Tests
   input.insertFieldAt(1, between, 'name');
-  assertEquals(3, input.fieldRow.length);
-  assertEquals(before, input.fieldRow[0]);
-  assertEquals(between, input.fieldRow[1]);
-  assertEquals('name', input.fieldRow[1].name);
-  assertEquals(after, input.fieldRow[2]);
-}
+  assert.strictEqual(input.fieldRow.length, 3);
+  assert.strictEqual(input.fieldRow[0], before);
+  assert.strictEqual(input.fieldRow[1], between);
+  assert.strictEqual(input.fieldRow[1].name, 'name');
+  assert.strictEqual(input.fieldRow[2], after);
+});
 
-function test_insertFieldAt_string() {
+test('insertFieldAt_string', () => {
   var ws = new Blockly.Workspace();
   var block = new Blockly.Block(ws);
   var input = new Blockly.Input(Blockly.DUMMY_INPUT, 'INPUT', block);
@@ -135,21 +135,21 @@ function test_insertFieldAt_string() {
   input.appendField(after);
 
   // Preconditions
-  assertEquals(2, input.fieldRow.length);
-  assertEquals(before, input.fieldRow[0]);
-  assertEquals(after, input.fieldRow[1]);
+  assert.strictEqual(input.fieldRow.length, 2);
+  assert.strictEqual(input.fieldRow[0], before);
+  assert.strictEqual(input.fieldRow[1], after);
 
   // Actual Tests
   input.insertFieldAt(1, labelText, 'name');
-  assertEquals(3, input.fieldRow.length);
-  assertEquals(before, input.fieldRow[0]);
-  assertEquals(Blockly.FieldLabel, input.fieldRow[1].constructor);
-  assertEquals(labelText, input.fieldRow[1].getValue());
-  assertEquals('name', input.fieldRow[1].name);
-  assertEquals(after, input.fieldRow[2]);
-}
+  assert.strictEqual(input.fieldRow.length, 3);
+  assert.strictEqual(input.fieldRow[0], before);
+  assert.strictEqual(input.fieldRow[1].constructor, Blockly.FieldLabel);
+  assert.strictEqual(input.fieldRow[1].getValue(), labelText);
+  assert.strictEqual(input.fieldRow[1].name, 'name');
+  assert.strictEqual(input.fieldRow[2], after);
+});
 
-function test_insertFieldAt_prefix() {
+test('insertFieldAt_prefix', () => {
   var ws = new Blockly.Workspace();
   var block = new Blockly.Block(ws);
   var input = new Blockly.Input(Blockly.DUMMY_INPUT, 'INPUT', block);
@@ -162,20 +162,20 @@ function test_insertFieldAt_prefix() {
   input.appendField(after);
 
   // Preconditions
-  assertEquals(2, input.fieldRow.length);
-  assertEquals(before, input.fieldRow[0]);
-  assertEquals(after, input.fieldRow[1]);
+  assert.strictEqual(input.fieldRow.length, 2);
+  assert.strictEqual(input.fieldRow[0], before);
+  assert.strictEqual(input.fieldRow[1], after);
 
   // Actual Tests
   input.insertFieldAt(1, between);
-  assertEquals(4, input.fieldRow.length);
-  assertEquals(before, input.fieldRow[0]);
-  assertEquals(prefix, input.fieldRow[1]);
-  assertEquals(between, input.fieldRow[2]);
-  assertEquals(after, input.fieldRow[3]);
-}
+  assert.strictEqual(input.fieldRow.length, 4);
+  assert.strictEqual(input.fieldRow[0], before);
+  assert.strictEqual(input.fieldRow[1], prefix);
+  assert.strictEqual(input.fieldRow[2], between);
+  assert.strictEqual(input.fieldRow[3], after);
+});
 
-function test_insertFieldAt_prefix() {
+test('insertFieldAt_prefix', () => {
   var ws = new Blockly.Workspace();
   var block = new Blockly.Block(ws);
   var input = new Blockly.Input(Blockly.DUMMY_INPUT, 'INPUT', block);
@@ -188,15 +188,15 @@ function test_insertFieldAt_prefix() {
   input.appendField(after);
 
   // Preconditions
-  assertEquals(2, input.fieldRow.length);
-  assertEquals(before, input.fieldRow[0]);
-  assertEquals(after, input.fieldRow[1]);
+  assert.strictEqual(input.fieldRow.length, 2);
+  assert.strictEqual(input.fieldRow[0], before);
+  assert.strictEqual(input.fieldRow[1], after);
 
   // Actual Tests
   input.insertFieldAt(1, between);
-  assertEquals(4, input.fieldRow.length);
-  assertEquals(before, input.fieldRow[0]);
-  assertEquals(between, input.fieldRow[1]);
-  assertEquals(suffix, input.fieldRow[2]);
-  assertEquals(after, input.fieldRow[3]);
-}
+  assert.strictEqual(input.fieldRow.length, 4);
+  assert.strictEqual(input.fieldRow[0], before);
+  assert.strictEqual(input.fieldRow[1], between);
+  assert.strictEqual(input.fieldRow[2], suffix);
+  assert.strictEqual(input.fieldRow[3], after);
+});

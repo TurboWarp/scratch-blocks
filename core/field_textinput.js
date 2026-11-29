@@ -22,22 +22,18 @@
  * @fileoverview Text input field.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.FieldTextInput');
-
-goog.require('Blockly.BlockSvg.render');
-goog.require('Blockly.Colours');
-goog.require('Blockly.Field');
-goog.require('Blockly.Msg');
-goog.require('Blockly.scratchBlocksUtils');
-goog.require('Blockly.utils');
-
-goog.require('goog.asserts');
-goog.require('goog.dom');
-goog.require('goog.dom.TagName');
-goog.require('goog.userAgent');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './colours.js';
+import './field.js';
+import './msg.js';
+import './scratch_blocks_utils.js';
+import './utils.js';
+import '../closure-library/closure/goog/asserts/asserts.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/dom/tagname.js';
+import '../closure-library/closure/goog/useragent/useragent.js';
 
 /**
  * Class for an editable text field.

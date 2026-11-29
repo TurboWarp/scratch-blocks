@@ -24,19 +24,17 @@
  * properties with the context menu.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.FieldDropdown');
-
-goog.require('Blockly.Field');
-goog.require('Blockly.DropDownDiv');
-goog.require('goog.dom');
-goog.require('goog.events');
-goog.require('goog.style');
-goog.require('goog.ui.Menu');
-goog.require('goog.ui.MenuItem');
-goog.require('goog.userAgent');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './field.js';
+import './dropdowndiv.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/events/events.js';
+import '../closure-library/closure/goog/style/style.js';
+import '../closure-library/closure/goog/ui/menu.js';
+import '../closure-library/closure/goog/ui/menuitem.js';
+import '../closure-library/closure/goog/useragent/useragent.js';
 
 /**
  * Class for an editable dropdown field.

@@ -22,14 +22,16 @@
  * @fileoverview Empty name space for the Message singleton.
  * @author scr@google.com (Sheridan Rawlins)
  */
-'use strict';
 
 /**
  * Name space for the Msg singleton.
  * Msg gets populated in the message files.
  */
-goog.provide('Blockly.Msg');
 
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+
+Blockly.Msg = Blockly.Msg || {};
 
 /**
  * Back up original getMsg function.

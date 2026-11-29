@@ -22,13 +22,11 @@
  * @fileoverview Methods for dragging a workspace visually.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-'use strict';
 
-goog.provide('Blockly.WorkspaceDragger');
-
-goog.require('goog.math.Coordinate');
-goog.require('goog.asserts');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import '../closure-library/closure/goog/math/coordinate.js';
+import '../closure-library/closure/goog/asserts/asserts.js';
 
 /**
  * Class for a workspace dragger.  It moves the workspace around when it is

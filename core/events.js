@@ -22,17 +22,18 @@
  * @fileoverview Events fired as a result of actions in Blockly's editor.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
 /**
  * Events fired as a result of actions in Blockly's editor.
  * @namespace Blockly.Events
  */
-goog.provide('Blockly.Events');
 
-goog.require('goog.array');
-goog.require('goog.math.Coordinate');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import '../closure-library/closure/goog/array/array.js';
+import '../closure-library/closure/goog/math/coordinate.js';
 
+Blockly.Events = Blockly.Events || {};
 
 /**
  * Group ID for new events.  Grouped events are indivisible.

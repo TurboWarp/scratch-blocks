@@ -22,18 +22,15 @@
  * @fileoverview Colour input field.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.FieldColour');
-
-goog.require('Blockly.Field');
-goog.require('Blockly.utils');
-
-goog.require('goog.dom');
-goog.require('goog.events');
-goog.require('goog.style');
-goog.require('goog.ui.ColorPicker');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './field.js';
+import './utils.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/events/events.js';
+import '../closure-library/closure/goog/style/style.js';
+import '../closure-library/closure/goog/ui/colorpicker.js';
 
 /**
  * Class for a colour input field.
