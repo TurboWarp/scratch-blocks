@@ -647,6 +647,11 @@ Blockly.Workspace.prototype.getVariableMap = function() {
 };
 
 /**
+ * Call *before* modifying scripts. WorkspaceSvg overrides this.
+ */
+Blockly.Workspace.prototype.procedureReturnsWillChange = function() {};
+
+/**
  * Database of all workspaces.
  * @private
  */
