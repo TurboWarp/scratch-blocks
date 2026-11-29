@@ -19,8 +19,6 @@
  */
 
 import goog from '../base.js';
-import '../color/color.js';
-import '../events/events.js';
 import './animation.js';
 import './transition.js';
 import '../style/style.js';
@@ -628,45 +626,6 @@ goog.fx.dom.BgColorTransform.prototype.setColor = function() {
 goog.fx.dom.BgColorTransform.prototype.updateStyle = function() {
   this.setColor();
 };
-
-
-/**
- * Fade elements background color from start color to the element's current
- * background color.
- *
- * Start should be a 3D array representing R,G,B
- *
- * @param {Element} element Dom Node to be used in the animation.
- * @param {Array<number>} start 3D Array for RGB of start color.
- * @param {number} time Length of animation in milliseconds.
- * @param {goog.events.EventHandler=} opt_eventHandler Optional event handler
- *     to use when listening for events.
- */
-goog.fx.dom.bgColorFadeIn = function(element, start, time, opt_eventHandler) {
-  var initialBgColor = element.style.backgroundColor || '';
-  var computedBgColor = goog.style.getBackgroundColor(element);
-  var end;
-
-  if (computedBgColor && computedBgColor != 'transparent' &&
-      computedBgColor != 'rgba(0, 0, 0, 0)') {
-    end = goog.color.hexToRgb(goog.color.parse(computedBgColor).hex);
-  } else {
-    end = [255, 255, 255];
-  }
-
-  var anim = new goog.fx.dom.BgColorTransform(element, start, end, time);
-
-  function setBgColor() { element.style.backgroundColor = initialBgColor; }
-
-  if (opt_eventHandler) {
-    opt_eventHandler.listen(anim, goog.fx.Transition.EventType.END, setBgColor);
-  } else {
-    goog.events.listen(anim, goog.fx.Transition.EventType.END, setBgColor);
-  }
-
-  anim.play();
-};
-
 
 
 /**

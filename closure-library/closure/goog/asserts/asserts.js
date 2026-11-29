@@ -155,19 +155,6 @@ goog.asserts.doAssertFailure_ = function(
 
 
 /**
- * Sets a custom error handler that can be used to customize the behavior of
- * assertion failures, for example by turning all assertion failures into log
- * messages.
- * @param {function(!goog.asserts.AssertionError)} errorHandler
- */
-goog.asserts.setErrorHandler = function(errorHandler) {
-  if (goog.asserts.ENABLE_ASSERTS) {
-    goog.asserts.errorHandler_ = errorHandler;
-  }
-};
-
-
-/**
  * Checks if the condition evaluates to true if goog.asserts.ENABLE_ASSERTS is
  * true.
  * @template T
@@ -306,25 +293,6 @@ goog.asserts.assertArray = function(value, opt_message, var_args) {
 
 
 /**
- * Checks if the value is a boolean if goog.asserts.ENABLE_ASSERTS is true.
- * @param {*} value The value to check.
- * @param {string=} opt_message Error message in case of failure.
- * @param {...*} var_args The items to substitute into the failure message.
- * @return {boolean} The value, guaranteed to be a boolean when asserts are
- *     enabled.
- * @throws {goog.asserts.AssertionError} When the value is not a boolean.
- */
-goog.asserts.assertBoolean = function(value, opt_message, var_args) {
-  if (goog.asserts.ENABLE_ASSERTS && !goog.isBoolean(value)) {
-    goog.asserts.doAssertFailure_(
-        'Expected boolean but got %s: %s.', [goog.typeOf(value), value],
-        opt_message, Array.prototype.slice.call(arguments, 2));
-  }
-  return /** @type {boolean} */ (value);
-};
-
-
-/**
  * Checks if the value is a DOM Element if goog.asserts.ENABLE_ASSERTS is true.
  * @param {*} value The value to check.
  * @param {string=} opt_message Error message in case of failure.
@@ -367,38 +335,6 @@ goog.asserts.assertInstanceof = function(value, type, opt_message, var_args) {
         opt_message, Array.prototype.slice.call(arguments, 3));
   }
   return value;
-};
-
-
-/**
- * Checks whether the value is a finite number, if goog.asserts.ENABLE_ASSERTS
- * is true.
- *
- * @param {*} value The value to check.
- * @param {string=} opt_message Error message in case of failure.
- * @param {...*} var_args The items to substitute into the failure message.
- * @throws {goog.asserts.AssertionError} When the value is not a number, or is
- *     a non-finite number such as NaN, Infinity or -Infinity.
- * @return {number} The value initially passed in.
- */
-goog.asserts.assertFinite = function(value, opt_message, var_args) {
-  if (goog.asserts.ENABLE_ASSERTS &&
-      (typeof value != 'number' || !isFinite(value))) {
-    goog.asserts.doAssertFailure_(
-        'Expected %s to be a finite number but it is not.', [value],
-        opt_message, Array.prototype.slice.call(arguments, 2));
-  }
-  return /** @type {number} */ (value);
-};
-
-/**
- * Checks that no enumerable keys are present in Object.prototype. Such keys
- * would break most code that use {@code for (var ... in ...)} loops.
- */
-goog.asserts.assertObjectPrototypeIsIntact = function() {
-  for (var key in Object.prototype) {
-    goog.asserts.fail(key + ' should not be enumerable in Object.prototype.');
-  }
 };
 
 

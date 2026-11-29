@@ -361,28 +361,6 @@ goog.events.PointerFallbackEventType = {
 
 
 /**
- * Constants for pointer event names that fall back to corresponding touch event
- * names on unsupported platforms. These are intended to be drop-in replacements
- * for corresponding values in `goog.events.EventType`.
- * @enum {string}
- */
-goog.events.PointerTouchFallbackEventType = {
-  POINTERDOWN: goog.events.getPointerFallbackEventName_(
-      goog.events.EventType.POINTERDOWN, goog.events.EventType.MSPOINTERDOWN,
-      goog.events.EventType.TOUCHSTART),
-  POINTERUP: goog.events.getPointerFallbackEventName_(
-      goog.events.EventType.POINTERUP, goog.events.EventType.MSPOINTERUP,
-      goog.events.EventType.TOUCHEND),
-  POINTERCANCEL: goog.events.getPointerFallbackEventName_(
-      goog.events.EventType.POINTERCANCEL,
-      goog.events.EventType.MSPOINTERCANCEL, goog.events.EventType.TOUCHCANCEL),
-  POINTERMOVE: goog.events.getPointerFallbackEventName_(
-      goog.events.EventType.POINTERMOVE, goog.events.EventType.MSPOINTERMOVE,
-      goog.events.EventType.TOUCHMOVE)
-};
-
-
-/**
  * Mapping of mouse event names to underlying browser event names.
  * @typedef {{
  *     MOUSEDOWN: string,
@@ -432,14 +410,3 @@ goog.events.MouseAsMouseEventType = {
 };
 
 
-/**
- * An alias for `goog.events.EventType.TOUCH*` event types that is overridden by
- * corresponding `POINTER*` event types.
- * @enum {string}
- */
-goog.events.PointerAsTouchEventType = {
-  TOUCHCANCEL: goog.events.PointerTouchFallbackEventType.POINTERCANCEL,
-  TOUCHEND: goog.events.PointerTouchFallbackEventType.POINTERUP,
-  TOUCHMOVE: goog.events.PointerTouchFallbackEventType.POINTERMOVE,
-  TOUCHSTART: goog.events.PointerTouchFallbackEventType.POINTERDOWN
-};

@@ -19,8 +19,6 @@
  */
 
 import goog from '../base.js';
-import './idisposable.js';
-
 goog.dispose = goog.dispose || {};
 
 /**
@@ -102,21 +100,6 @@ goog.Disposable.instances_ = {};
 
 
 /**
- * @return {!Array<!goog.Disposable>} All `goog.Disposable` objects that
- *     haven't been disposed of.
- */
-goog.Disposable.getUndisposedObjects = function() {
-  var ret = [];
-  for (var id in goog.Disposable.instances_) {
-    if (goog.Disposable.instances_.hasOwnProperty(id)) {
-      ret.push(goog.Disposable.instances_[Number(id)]);
-    }
-  }
-  return ret;
-};
-
-
-/**
  * Clears the registry of undisposed objects but doesn't dispose of them.
  */
 goog.Disposable.clearUndisposedObjects = function() {
@@ -147,13 +130,6 @@ goog.Disposable.prototype.onDisposeCallbacks_;
 goog.Disposable.prototype.isDisposed = function() {
   return this.disposed_;
 };
-
-
-/**
- * @return {boolean} Whether the object has been disposed of.
- * @deprecated Use {@link #isDisposed} instead.
- */
-goog.Disposable.prototype.getDisposed = goog.Disposable.prototype.isDisposed;
 
 
 /**

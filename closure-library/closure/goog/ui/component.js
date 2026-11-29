@@ -508,46 +508,6 @@ goog.ui.Component.prototype.setElementInternal = function(element) {
 
 
 /**
- * Returns an array of all the elements in this component's DOM with the
- * provided className.
- * @param {string} className The name of the class to look for.
- * @return {!IArrayLike<!Element>} The items found with the class name provided.
- */
-goog.ui.Component.prototype.getElementsByClass = function(className) {
-  return this.element_ ?
-      this.dom_.getElementsByClass(className, this.element_) :
-      [];
-};
-
-
-/**
- * Returns the first element in this component's DOM with the provided
- * className.
- * @param {string} className The name of the class to look for.
- * @return {Element} The first item with the class name provided.
- */
-goog.ui.Component.prototype.getElementByClass = function(className) {
-  return this.element_ ? this.dom_.getElementByClass(className, this.element_) :
-                         null;
-};
-
-
-/**
- * Similar to `getElementByClass` except that it expects the
- * element to be present in the dom thus returning a required value. Otherwise,
- * will assert.
- * @param {string} className The name of the class to look for.
- * @return {!Element} The first item with the class name provided.
- */
-goog.ui.Component.prototype.getRequiredElementByClass = function(className) {
-  var el = this.getElementByClass(className);
-  goog.asserts.assert(
-      el, 'Expected element in component with class: %s', className);
-  return el;
-};
-
-
-/**
  * Returns the event handler for this component, lazily created the first time
  * this method is called.
  * @return {!goog.events.EventHandler<T>} Event handler for this component.
@@ -664,19 +624,6 @@ goog.ui.Component.prototype.render = function(opt_parentElement) {
 
 
 /**
- * Renders the component before another element. The other element should be in
- * the document already.
- *
- * Throws an Error if the component is already rendered.
- *
- * @param {Node} sibling Node to render the component before.
- */
-goog.ui.Component.prototype.renderBefore = function(sibling) {
-  this.render_(/** @type {Element} */ (sibling.parentNode), sibling);
-};
-
-
-/**
  * Renders the component.  If a parent element is supplied, the component's
  * element will be appended to it.  If there is no optional parent element and
  * the element doesn't have a parentNode then it will be appended to the
@@ -764,14 +711,6 @@ goog.ui.Component.prototype.decorate = function(element) {
  */
 goog.ui.Component.prototype.canDecorate = function(element) {
   return true;
-};
-
-
-/**
- * @return {boolean} Whether the component was decorated.
- */
-goog.ui.Component.prototype.wasDecorated = function() {
-  return this.wasDecorated_;
 };
 
 
@@ -874,34 +813,6 @@ goog.ui.Component.prototype.disposeInternal = function() {
 
 
 /**
- * Helper function for subclasses that gets a unique id for a given fragment,
- * this can be used by components to generate unique string ids for DOM
- * elements.
- * @param {string} idFragment A partial id.
- * @return {string} Unique element id.
- */
-goog.ui.Component.prototype.makeId = function(idFragment) {
-  return this.getId() + '.' + idFragment;
-};
-
-
-/**
- * Makes a collection of ids.  This is a convenience method for makeId.  The
- * object's values are the id fragments and the new values are the generated
- * ids.  The key will remain the same.
- * @param {Object} object The object that will be used to create the ids.
- * @return {!Object<string, string>} An object of id keys to generated ids.
- */
-goog.ui.Component.prototype.makeIds = function(object) {
-  var ids = {};
-  for (var key in object) {
-    ids[key] = this.makeId(object[key]);
-  }
-  return ids;
-};
-
-
-/**
  * Returns the model associated with the UI component.
  * @return {*} The model.
  */
@@ -916,32 +827,6 @@ goog.ui.Component.prototype.getModel = function() {
  */
 goog.ui.Component.prototype.setModel = function(obj) {
   this.model_ = obj;
-};
-
-
-/**
- * Helper function for returning the fragment portion of an id generated using
- * makeId().
- * @param {string} id Id generated with makeId().
- * @return {string} Fragment.
- */
-goog.ui.Component.prototype.getFragmentFromId = function(id) {
-  return id.substring(this.getId().length + 1);
-};
-
-
-/**
- * Helper function for returning an element in the document with a unique id
- * generated using makeId().
- * @param {string} idFragment The partial id.
- * @return {Element} The element with the unique id, or null if it cannot be
- *     found.
- */
-goog.ui.Component.prototype.getElementByFragment = function(idFragment) {
-  if (!this.inDocument_) {
-    throw new Error(goog.ui.Component.Error.NOT_IN_DOCUMENT);
-  }
-  return this.dom_.getElement(this.makeId(idFragment));
 };
 
 
@@ -1145,25 +1030,6 @@ goog.ui.Component.prototype.getChildCount = function() {
 
 
 /**
- * Returns an array containing the IDs of the children of this component, or an
- * empty array if the component has no children.
- * @return {!Array<string>} Child component IDs.
- */
-goog.ui.Component.prototype.getChildIds = function() {
-  var ids = [];
-
-  // We don't use goog.object.getKeys(this.childIndex_) because we want to
-  // return the IDs in the correct order as determined by this.children_.
-  this.forEachChild(function(child) {
-    // addChild()/addChildAt() guarantee that the child array isn't sparse.
-    ids.push(child.getId());
-  });
-
-  return ids;
-};
-
-
-/**
  * Returns the child with the given ID, or null if no such child exists.
  * @param {string} id Child component ID.
  * @return {goog.ui.Component?} The child with the given ID; null if none.
@@ -1316,16 +1182,3 @@ goog.ui.Component.prototype.pointerEventsEnabled = function() {
 };
 
 
-/**
- * Indicates whether this component should listen for PointerEvent types rather
- * than MouseEvent types. This allows supporting drag gestures for touch/stylus
- * input. Must be called before enterDocument to listen for the correct event
- * types.
- * @param {boolean} enable
- */
-goog.ui.Component.prototype.setPointerEventsEnabled = function(enable) {
-  if (this.inDocument_) {
-    throw new Error(goog.ui.Component.Error.ALREADY_RENDERED);
-  }
-  this.pointerEventsEnabled_ = enable;
-};

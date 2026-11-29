@@ -310,17 +310,6 @@ goog.events.EventTarget.prototype.hasListener = function(
 
 
 /**
- * Sets the target to be used for `event.target` when firing
- * event. Mainly used for testing. For example, see
- * `goog.testing.events.mixinListenable`.
- * @param {!Object} target The target.
- */
-goog.events.EventTarget.prototype.setTargetForTesting = function(target) {
-  this.actualEventTarget_ = target;
-};
-
-
-/**
  * Asserts that the event target instance is initialized properly.
  * @private
  */

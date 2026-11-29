@@ -36,8 +36,6 @@ import './browserfeature.js';
 import './nodetype.js';
 import './tagname.js';
 import './safe.js';
-import '../html/safehtml.js';
-import '../html/uncheckedconversions.js';
 import '../math/coordinate.js';
 import '../math/size.js';
 import '../object/object.js';
@@ -102,19 +100,6 @@ goog.dom.getDocument = function() {
 
 
 /**
- * Gets an element from the current document by element id.
- *
- * If an Element is passed in, it is returned.
- *
- * @param {string|Element} element Element ID or a DOM node.
- * @return {Element} The element with the given ID, or the node passed in.
- */
-goog.dom.getElement = function(element) {
-  return goog.dom.getElementHelper_(document, element);
-};
-
-
-/**
  * Gets an element by id from the given document (if present).
  * If an element is given, it is returned.
  * @param {!Document} doc
@@ -125,47 +110,6 @@ goog.dom.getElement = function(element) {
 goog.dom.getElementHelper_ = function(doc, element) {
   return goog.isString(element) ? doc.getElementById(element) : element;
 };
-
-
-/**
- * Gets an element by id, asserting that the element is found.
- *
- * This is used when an element is expected to exist, and should fail with
- * an assertion error if it does not (if assertions are enabled).
- *
- * @param {string} id Element ID.
- * @return {!Element} The element with the given ID, if it exists.
- */
-goog.dom.getRequiredElement = function(id) {
-  return goog.dom.getRequiredElementHelper_(document, id);
-};
-
-
-/**
- * Helper function for getRequiredElementHelper functions, both static and
- * on DomHelper.  Asserts the element with the given id exists.
- * @param {!Document} doc
- * @param {string} id
- * @return {!Element} The element with the given ID, if it exists.
- * @private
- */
-goog.dom.getRequiredElementHelper_ = function(doc, id) {
-  // To prevent users passing in Elements as is permitted in getElement().
-  goog.asserts.assertString(id);
-  var element = goog.dom.getElementHelper_(doc, id);
-  element =
-      goog.asserts.assertElement(element, 'No element found with id: ' + id);
-  return element;
-};
-
-
-/**
- * Alias for getElement.
- * @param {string|Element} element Element ID or a DOM node.
- * @return {Element} The element with the given ID, or the node passed in.
- * @deprecated Use {@link goog.dom.getElement} instead.
- */
-goog.dom.$ = goog.dom.getElement;
 
 
 /**
@@ -219,79 +163,6 @@ goog.dom.getElementsByTagName = function(tagName, opt_parent) {
 goog.dom.getElementsByTagNameAndClass = function(opt_tag, opt_class, opt_el) {
   return goog.dom.getElementsByTagNameAndClass_(
       document, opt_tag, opt_class, opt_el);
-};
-
-
-/**
- * Gets the first element matching the tag and the class.
- *
- * @param {(string|?goog.dom.TagName<T>)=} opt_tag Element tag name.
- * @param {?string=} opt_class Optional class name.
- * @param {(Document|Element)=} opt_el Optional element to look in.
- * @return {?R} Reference to a DOM node. The return type is {?Element} if
- *     tagName is a string or a more specific type if it is a member of
- *     goog.dom.TagName (e.g. {?HTMLAnchorElement} for goog.dom.TagName.A).
- * @template T
- * @template R := cond(isUnknown(T), 'Element', T) =:
- */
-goog.dom.getElementByTagNameAndClass = function(opt_tag, opt_class, opt_el) {
-  return goog.dom.getElementByTagNameAndClass_(
-      document, opt_tag, opt_class, opt_el);
-};
-
-
-/**
- * Returns a static, array-like list of the elements with the provided
- * className.
- * @see {goog.dom.query}
- * @param {string} className the name of the class to look for.
- * @param {(Document|Element)=} opt_el Optional element to look in.
- * @return {!IArrayLike<!Element>} The items found with the class name provided.
- */
-goog.dom.getElementsByClass = function(className, opt_el) {
-  var parent = opt_el || document;
-  if (goog.dom.canUseQuerySelector_(parent)) {
-    return parent.querySelectorAll('.' + className);
-  }
-  return goog.dom.getElementsByTagNameAndClass_(
-      document, '*', className, opt_el);
-};
-
-
-/**
- * Returns the first element with the provided className.
- * @see {goog.dom.query}
- * @param {string} className the name of the class to look for.
- * @param {Element|Document=} opt_el Optional element to look in.
- * @return {Element} The first item with the class name provided.
- */
-goog.dom.getElementByClass = function(className, opt_el) {
-  var parent = opt_el || document;
-  var retVal = null;
-  if (parent.getElementsByClassName) {
-    retVal = parent.getElementsByClassName(className)[0];
-  } else {
-    retVal =
-        goog.dom.getElementByTagNameAndClass_(document, '*', className, opt_el);
-  }
-  return retVal || null;
-};
-
-
-/**
- * Ensures an element with the given className exists, and then returns the
- * first element with the provided className.
- * @see {goog.dom.query}
- * @param {string} className the name of the class to look for.
- * @param {!Element|!Document=} opt_root Optional element or document to look
- *     in.
- * @return {!Element} The first item with the class name provided.
- * @throws {goog.asserts.AssertionError} Thrown if no element is found.
- */
-goog.dom.getRequiredElementByClass = function(className, opt_root) {
-  var retValue = goog.dom.getElementByClass(className, opt_root);
-  return goog.asserts.assert(
-      retValue, 'No element found with className: ' + className);
 };
 
 
@@ -376,51 +247,6 @@ goog.dom.getElementsByTagNameAndClass_ = function(
     return els;
   }
 };
-
-
-/**
- * Helper for goog.dom.getElementByTagNameAndClass.
- *
- * @param {!Document} doc The document to get the elements in.
- * @param {(string|?goog.dom.TagName<T>)=} opt_tag Element tag name.
- * @param {?string=} opt_class Optional class name.
- * @param {(Document|Element)=} opt_el Optional element to look in.
- * @return {?R} Reference to a DOM node. The return type is {?Element} if
- *     tagName is a string or a more specific type if it is a member of
- *     goog.dom.TagName (e.g. {?HTMLAnchorElement} for goog.dom.TagName.A).
- * @template T
- * @template R := cond(isUnknown(T), 'Element', T) =:
- * @private
- */
-goog.dom.getElementByTagNameAndClass_ = function(
-    doc, opt_tag, opt_class, opt_el) {
-  var parent = opt_el || doc;
-  var tag = (opt_tag && opt_tag != '*') ? String(opt_tag).toUpperCase() : '';
-  if (goog.dom.canUseQuerySelector_(parent) && (tag || opt_class)) {
-    return parent.querySelector(tag + (opt_class ? '.' + opt_class : ''));
-  }
-  var elements =
-      goog.dom.getElementsByTagNameAndClass_(doc, opt_tag, opt_class, opt_el);
-  return elements[0] || null;
-};
-
-
-
-/**
- * Alias for `getElementsByTagNameAndClass`.
- * @param {(string|?goog.dom.TagName<T>)=} opt_tag Element tag name.
- * @param {?string=} opt_class Optional class name.
- * @param {Element=} opt_el Optional element to look in.
- * @return {!IArrayLike<R>} Array-like list of elements (only a length property
- *     and numerical indices are guaranteed to exist). The members of the array
- *     are {!Element} if opt_tag is not a member of goog.dom.TagName or more
- *     specific types if it is (e.g. {!HTMLAnchorElement} for
- *     goog.dom.TagName.A).
- * @template T
- * @template R := cond(isUnknown(T), 'Element', T) =:
- * @deprecated Use {@link goog.dom.getElementsByTagNameAndClass} instead.
- */
-goog.dom.$$ = goog.dom.getElementsByTagNameAndClass;
 
 
 /**
@@ -578,115 +404,6 @@ goog.dom.getViewportSize_ = function(win) {
   var doc = win.document;
   var el = goog.dom.isCss1CompatMode_(doc) ? doc.documentElement : doc.body;
   return new goog.math.Size(el.clientWidth, el.clientHeight);
-};
-
-
-/**
- * Calculates the height of the document.
- *
- * @return {number} The height of the current document.
- */
-goog.dom.getDocumentHeight = function() {
-  return goog.dom.getDocumentHeight_(window);
-};
-
-/**
- * Calculates the height of the document of the given window.
- *
- * @param {!Window} win The window whose document height to retrieve.
- * @return {number} The height of the document of the given window.
- */
-goog.dom.getDocumentHeightForWindow = function(win) {
-  return goog.dom.getDocumentHeight_(win);
-};
-
-/**
- * Calculates the height of the document of the given window.
- *
- * Function code copied from the opensocial gadget api:
- *   gadgets.window.adjustHeight(opt_height)
- *
- * @private
- * @param {!Window} win The window whose document height to retrieve.
- * @return {number} The height of the document of the given window.
- */
-goog.dom.getDocumentHeight_ = function(win) {
-  // NOTE(eae): This method will return the window size rather than the document
-  // size in webkit quirks mode.
-  var doc = win.document;
-  var height = 0;
-
-  if (doc) {
-    // Calculating inner content height is hard and different between
-    // browsers rendering in Strict vs. Quirks mode.  We use a combination of
-    // three properties within document.body and document.documentElement:
-    // - scrollHeight
-    // - offsetHeight
-    // - clientHeight
-    // These values differ significantly between browsers and rendering modes.
-    // But there are patterns.  It just takes a lot of time and persistence
-    // to figure out.
-
-    var body = doc.body;
-    var docEl = /** @type {!HTMLElement} */ (doc.documentElement);
-    if (!(docEl && body)) {
-      return 0;
-    }
-
-    // Get the height of the viewport
-    var vh = goog.dom.getViewportSize_(win).height;
-    if (goog.dom.isCss1CompatMode_(doc) && docEl.scrollHeight) {
-      // In Strict mode:
-      // The inner content height is contained in either:
-      //    document.documentElement.scrollHeight
-      //    document.documentElement.offsetHeight
-      // Based on studying the values output by different browsers,
-      // use the value that's NOT equal to the viewport height found above.
-      height =
-          docEl.scrollHeight != vh ? docEl.scrollHeight : docEl.offsetHeight;
-    } else {
-      // In Quirks mode:
-      // documentElement.clientHeight is equal to documentElement.offsetHeight
-      // except in IE.  In most browsers, document.documentElement can be used
-      // to calculate the inner content height.
-      // However, in other browsers (e.g. IE), document.body must be used
-      // instead.  How do we know which one to use?
-      // If document.documentElement.clientHeight does NOT equal
-      // document.documentElement.offsetHeight, then use document.body.
-      var sh = docEl.scrollHeight;
-      var oh = docEl.offsetHeight;
-      if (docEl.clientHeight != oh) {
-        sh = body.scrollHeight;
-        oh = body.offsetHeight;
-      }
-
-      // Detect whether the inner content height is bigger or smaller
-      // than the bounding box (viewport).  If bigger, take the larger
-      // value.  If smaller, take the smaller value.
-      if (sh > vh) {
-        // Content is larger
-        height = sh > oh ? sh : oh;
-      } else {
-        // Content is smaller
-        height = sh < oh ? sh : oh;
-      }
-    }
-  }
-
-  return height;
-};
-
-
-/**
- * Gets the page scroll distance as a coordinate object.
- *
- * @param {Window=} opt_window Optional window element to test.
- * @return {!goog.math.Coordinate} Object with values 'x' and 'y'.
- * @deprecated Use {@link goog.dom.getDocumentScroll} instead.
- */
-goog.dom.getPageScroll = function(opt_window) {
-  var win = opt_window || goog.global || window;
-  return goog.dom.getDomHelper(win.document).getDocumentScroll();
 };
 
 
@@ -903,26 +620,6 @@ goog.dom.append_ = function(doc, parent, args, startIndex) {
 
 
 /**
- * Alias for `createDom`.
- * @param {string|!goog.dom.TagName<T>} tagName Tag to create.
- * @param {?Object|?Array<string>|string=} opt_attributes If object, then a map
- *     of name-value pairs for attributes. If a string, then this is the
- *     className of the new element. If an array, the elements will be joined
- *     together as the className of the new element.
- * @param {...(Object|string|Array|NodeList|null|undefined)} var_args Further
- *     DOM nodes or strings for text nodes. If one of the var_args is an array,
- *     its children will be added as childNodes instead.
- * @return {R} Reference to a DOM node. The return type is {!Element} if tagName
- *     is a string or a more specific type if it is a member of
- *     goog.dom.TagName (e.g. {!HTMLAnchorElement} for goog.dom.TagName.A).
- * @template T
- * @template R := cond(isUnknown(T), 'Element', T) =:
- * @deprecated Use {@link goog.dom.createDom} instead.
- */
-goog.dom.$dom = goog.dom.createDom;
-
-
-/**
  * Creates a new element.
  * @param {string|!goog.dom.TagName<T>} name Tag to create.
  * @return {R} The new element. The return type is {!Element} if name is
@@ -949,144 +646,6 @@ goog.dom.createElement = function(name) {
  */
 goog.dom.createElement_ = function(doc, name) {
   return doc.createElement(String(name));
-};
-
-
-/**
- * Creates a new text node.
- * @param {number|string} content Content.
- * @return {!Text} The new text node.
- */
-goog.dom.createTextNode = function(content) {
-  return document.createTextNode(String(content));
-};
-
-
-/**
- * Create a table.
- * @param {number} rows The number of rows in the table.  Must be >= 1.
- * @param {number} columns The number of columns in the table.  Must be >= 1.
- * @param {boolean=} opt_fillWithNbsp If true, fills table entries with
- *     `goog.string.Unicode.NBSP` characters.
- * @return {!Element} The created table.
- */
-goog.dom.createTable = function(rows, columns, opt_fillWithNbsp) {
-  // TODO(mlourenco): Return HTMLTableElement, also in prototype function.
-  // Callers need to be updated to e.g. not assign numbers to table.cellSpacing.
-  return goog.dom.createTable_(document, rows, columns, !!opt_fillWithNbsp);
-};
-
-
-/**
- * Create a table.
- * @param {!Document} doc Document object to use to create the table.
- * @param {number} rows The number of rows in the table.  Must be >= 1.
- * @param {number} columns The number of columns in the table.  Must be >= 1.
- * @param {boolean} fillWithNbsp If true, fills table entries with
- *     `goog.string.Unicode.NBSP` characters.
- * @return {!HTMLTableElement} The created table.
- * @private
- */
-goog.dom.createTable_ = function(doc, rows, columns, fillWithNbsp) {
-  var table = goog.dom.createElement_(doc, goog.dom.TagName.TABLE);
-  var tbody =
-      table.appendChild(goog.dom.createElement_(doc, goog.dom.TagName.TBODY));
-  for (var i = 0; i < rows; i++) {
-    var tr = goog.dom.createElement_(doc, goog.dom.TagName.TR);
-    for (var j = 0; j < columns; j++) {
-      var td = goog.dom.createElement_(doc, goog.dom.TagName.TD);
-      // IE <= 9 will create a text node if we set text content to the empty
-      // string, so we avoid doing it unless necessary. This ensures that the
-      // same DOM tree is returned on all browsers.
-      if (fillWithNbsp) {
-        goog.dom.setTextContent(td, goog.string.Unicode.NBSP);
-      }
-      tr.appendChild(td);
-    }
-    tbody.appendChild(tr);
-  }
-  return table;
-};
-
-
-
-/**
- * Creates a new Node from constant strings of HTML markup.
- * @param {...!goog.string.Const} var_args The HTML strings to concatenate then
- *     convert into a node.
- * @return {!Node}
- */
-goog.dom.constHtmlToNode = function(var_args) {
-  var stringArray = goog.array.map(arguments, goog.string.Const.unwrap);
-  var safeHtml =
-      goog.html.uncheckedconversions
-          .safeHtmlFromStringKnownToSatisfyTypeContract(
-              goog.string.Const.from(
-                  'Constant HTML string, that gets turned into a ' +
-                  'Node later, so it will be automatically balanced.'),
-              stringArray.join(''));
-  return goog.dom.safeHtmlToNode(safeHtml);
-};
-
-
-/**
- * Converts HTML markup into a node. This is a safe version of
- * `goog.dom.htmlToDocumentFragment` which is now deleted.
- * @param {!goog.html.SafeHtml} html The HTML markup to convert.
- * @return {!Node} The resulting node.
- */
-goog.dom.safeHtmlToNode = function(html) {
-  return goog.dom.safeHtmlToNode_(document, html);
-};
-
-
-/**
- * Helper for `safeHtmlToNode`.
- * @param {!Document} doc The document.
- * @param {!goog.html.SafeHtml} html The HTML markup to convert.
- * @return {!Node} The resulting node.
- * @private
- */
-goog.dom.safeHtmlToNode_ = function(doc, html) {
-  var tempDiv = goog.dom.createElement_(doc, goog.dom.TagName.DIV);
-  if (goog.dom.BrowserFeature.INNER_HTML_NEEDS_SCOPED_ELEMENT) {
-    goog.dom.safe.setInnerHtml(
-        tempDiv, goog.html.SafeHtml.concat(goog.html.SafeHtml.BR, html));
-    tempDiv.removeChild(goog.asserts.assert(tempDiv.firstChild));
-  } else {
-    goog.dom.safe.setInnerHtml(tempDiv, html);
-  }
-  return goog.dom.childrenToNode_(doc, tempDiv);
-};
-
-
-/**
- * Helper for `safeHtmlToNode_`.
- * @param {!Document} doc The document.
- * @param {!Node} tempDiv The input node.
- * @return {!Node} The resulting node.
- * @private
- */
-goog.dom.childrenToNode_ = function(doc, tempDiv) {
-  if (tempDiv.childNodes.length == 1) {
-    return tempDiv.removeChild(goog.asserts.assert(tempDiv.firstChild));
-  } else {
-    var fragment = doc.createDocumentFragment();
-    while (tempDiv.firstChild) {
-      fragment.appendChild(tempDiv.firstChild);
-    }
-    return fragment;
-  }
-};
-
-
-/**
- * Returns true if the browser is in "CSS1-compatible" (standards-compliant)
- * mode, false otherwise.
- * @return {boolean} True if in CSS1-compatible mode.
- */
-goog.dom.isCss1CompatMode = function() {
-  return goog.dom.isCss1CompatMode_(document);
 };
 
 
@@ -2315,81 +1874,6 @@ goog.dom.getAncestor = function(
 
 
 /**
- * Determines the active element in the given document.
- * @param {Document} doc The document to look in.
- * @return {Element} The active element.
- */
-goog.dom.getActiveElement = function(doc) {
-  // While in an iframe, IE9 will throw "Unspecified error" when accessing
-  // activeElement.
-  try {
-    var activeElement = doc && doc.activeElement;
-    // While not in an iframe, IE9-11 sometimes gives null.
-    // While in an iframe, IE11 sometimes returns an empty object.
-    return activeElement && activeElement.nodeName ? activeElement : null;
-  } catch (e) {
-    return null;
-  }
-};
-
-
-/**
- * Gives the current devicePixelRatio.
- *
- * By default, this is the value of window.devicePixelRatio (which should be
- * preferred if present).
- *
- * If window.devicePixelRatio is not present, the ratio is calculated with
- * window.matchMedia, if present. Otherwise, gives 1.0.
- *
- * Some browsers (including Chrome) consider the browser zoom level in the pixel
- * ratio, so the value may change across multiple calls.
- *
- * @return {number} The number of actual pixels per virtual pixel.
- */
-goog.dom.getPixelRatio = function() {
-  var win = goog.dom.getWindow();
-  if (goog.isDef(win.devicePixelRatio)) {
-    return win.devicePixelRatio;
-  } else if (win.matchMedia) {
-    // Should be for IE10 and FF6-17 (this basically clamps to lower)
-    // Note that the order of these statements is important
-    return goog.dom.matchesPixelRatio_(3) || goog.dom.matchesPixelRatio_(2) ||
-           goog.dom.matchesPixelRatio_(1.5) || goog.dom.matchesPixelRatio_(1) ||
-           .75;
-  }
-  return 1;
-};
-
-
-/**
- * Calculates a mediaQuery to check if the current device supports the
- * given actual to virtual pixel ratio.
- * @param {number} pixelRatio The ratio of actual pixels to virtual pixels.
- * @return {number} pixelRatio if applicable, otherwise 0.
- * @private
- */
-goog.dom.matchesPixelRatio_ = function(pixelRatio) {
-  var win = goog.dom.getWindow();
-  /**
-   * Due to the 1:96 fixed ratio of CSS in to CSS px, 1dppx is equivalent to
-   * 96dpi.
-   * @const {number}
-   */
-  var dpiPerDppx = 96;
-  var query =
-      // FF16-17
-      '(min-resolution: ' + pixelRatio + 'dppx),' +
-      // FF6-15
-      '(min--moz-device-pixel-ratio: ' + pixelRatio + '),' +
-      // IE10 (this works for the two browsers above too but I don't want to
-      // trust the 1:96 fixed ratio magic)
-      '(min-resolution: ' + (pixelRatio * dpiPerDppx) + 'dpi)';
-  return win.matchMedia(query).matches ? pixelRatio : 0;
-};
-
-
-/**
  * Gets '2d' context of a canvas. Shortcut for canvas.getContext('2d') with a
  * type information.
  * @param {!HTMLCanvasElement} canvas
@@ -2426,15 +1910,6 @@ goog.dom.DomHelper.prototype.getDomHelper = goog.dom.getDomHelper;
 
 
 /**
- * Sets the document object.
- * @param {!Document} document Document object.
- */
-goog.dom.DomHelper.prototype.setDocument = function(document) {
-  this.document_ = document;
-};
-
-
-/**
  * Gets the document object being used by the dom library.
  * @return {!Document} Document object.
  */
@@ -2451,20 +1926,6 @@ goog.dom.DomHelper.prototype.getDocument = function() {
  */
 goog.dom.DomHelper.prototype.getElement = function(element) {
   return goog.dom.getElementHelper_(this.document_, element);
-};
-
-
-/**
- * Gets an element by id, asserting that the element is found.
- *
- * This is used when an element is expected to exist, and should fail with
- * an assertion error if it does not (if assertions are enabled).
- *
- * @param {string} id Element ID.
- * @return {!Element} The element with the given ID, if it exists.
- */
-goog.dom.DomHelper.prototype.getRequiredElement = function(id) {
-  return goog.dom.getRequiredElementHelper_(this.document_, id);
 };
 
 
@@ -2524,88 +1985,6 @@ goog.dom.DomHelper.prototype.getElementsByTagNameAndClass = function(
 
 
 /**
- * Gets the first element matching the tag and the class.
- *
- * @param {(string|?goog.dom.TagName<T>)=} opt_tag Element tag name.
- * @param {?string=} opt_class Optional class name.
- * @param {(Document|Element)=} opt_el Optional element to look in.
- * @return {?R} Reference to a DOM node. The return type is {?Element} if
- *     tagName is a string or a more specific type if it is a member of
- *     goog.dom.TagName (e.g. {?HTMLAnchorElement} for goog.dom.TagName.A).
- * @template T
- * @template R := cond(isUnknown(T), 'Element', T) =:
- */
-goog.dom.DomHelper.prototype.getElementByTagNameAndClass = function(
-    opt_tag, opt_class, opt_el) {
-  return goog.dom.getElementByTagNameAndClass_(
-      this.document_, opt_tag, opt_class, opt_el);
-};
-
-
-/**
- * Returns an array of all the elements with the provided className.
- * @see {goog.dom.query}
- * @param {string} className the name of the class to look for.
- * @param {Element|Document=} opt_el Optional element to look in.
- * @return {!IArrayLike<!Element>} The items found with the class name provided.
- */
-goog.dom.DomHelper.prototype.getElementsByClass = function(className, opt_el) {
-  var doc = opt_el || this.document_;
-  return goog.dom.getElementsByClass(className, doc);
-};
-
-
-/**
- * Returns the first element we find matching the provided class name.
- * @see {goog.dom.query}
- * @param {string} className the name of the class to look for.
- * @param {(Element|Document)=} opt_el Optional element to look in.
- * @return {Element} The first item found with the class name provided.
- */
-goog.dom.DomHelper.prototype.getElementByClass = function(className, opt_el) {
-  var doc = opt_el || this.document_;
-  return goog.dom.getElementByClass(className, doc);
-};
-
-
-/**
- * Ensures an element with the given className exists, and then returns the
- * first element with the provided className.
- * @see {goog.dom.query}
- * @param {string} className the name of the class to look for.
- * @param {(!Element|!Document)=} opt_root Optional element or document to look
- *     in.
- * @return {!Element} The first item found with the class name provided.
- * @throws {goog.asserts.AssertionError} Thrown if no element is found.
- */
-goog.dom.DomHelper.prototype.getRequiredElementByClass = function(
-    className, opt_root) {
-  var root = opt_root || this.document_;
-  return goog.dom.getRequiredElementByClass(className, root);
-};
-
-
-/**
- * Alias for `getElementsByTagNameAndClass`.
- * @deprecated Use DomHelper getElementsByTagNameAndClass.
- * @see goog.dom.query
- *
- * @param {(string|?goog.dom.TagName<T>)=} opt_tag Element tag name.
- * @param {?string=} opt_class Optional class name.
- * @param {Element=} opt_el Optional element to look in.
- * @return {!IArrayLike<R>} Array-like list of elements (only a length property
- *     and numerical indices are guaranteed to exist). The members of the array
- *     are {!Element} if opt_tag is a string or more specific types if it is
- *     a member of goog.dom.TagName (e.g. {!HTMLAnchorElement} for
- *     goog.dom.TagName.A).
- * @template T
- * @template R := cond(isUnknown(T), 'Element', T) =:
- */
-goog.dom.DomHelper.prototype.$$ =
-    goog.dom.DomHelper.prototype.getElementsByTagNameAndClass;
-
-
-/**
  * Sets a number of properties on a node.
  * @param {Element} element DOM node to set properties on.
  * @param {Object} properties Hash of property:value pairs.
@@ -2623,16 +2002,6 @@ goog.dom.DomHelper.prototype.getViewportSize = function(opt_window) {
   // TODO(arv): This should not take an argument. That breaks the rule of a
   // a DomHelper representing a single frame/window/document.
   return goog.dom.getViewportSize(opt_window || this.getWindow());
-};
-
-
-/**
- * Calculates the height of the document.
- *
- * @return {number} The height of the document.
- */
-goog.dom.DomHelper.prototype.getDocumentHeight = function() {
-  return goog.dom.getDocumentHeight_(this.getWindow());
 };
 
 
@@ -2680,26 +2049,6 @@ goog.dom.DomHelper.prototype.createDom = function(
 
 
 /**
- * Alias for `createDom`.
- * @param {string|!goog.dom.TagName<T>} tagName Tag to create.
- * @param {?Object|?Array<string>|string=} opt_attributes If object, then a map
- *     of name-value pairs for attributes. If a string, then this is the
- *     className of the new element. If an array, the elements will be joined
- *     together as the className of the new element.
- * @param {...(goog.dom.Appendable|undefined)} var_args Further DOM nodes or
- *     strings for text nodes.  If one of the var_args is an array, its children
- *     will be added as childNodes instead.
- * @return {R} Reference to a DOM node. The return type is {!Element} if tagName
- *     is a string or a more specific type if it is a member of
- *     goog.dom.TagName (e.g. {!HTMLAnchorElement} for goog.dom.TagName.A).
- * @template T
- * @template R := cond(isUnknown(T), 'Element', T) =:
- * @deprecated Use {@link goog.dom.DomHelper.prototype.createDom} instead.
- */
-goog.dom.DomHelper.prototype.$dom = goog.dom.DomHelper.prototype.createDom;
-
-
-/**
  * Creates a new element.
  * @param {string|!goog.dom.TagName<T>} name Tag to create.
  * @return {R} The new element. The return type is {!Element} if name is
@@ -2720,35 +2069,6 @@ goog.dom.DomHelper.prototype.createElement = function(name) {
  */
 goog.dom.DomHelper.prototype.createTextNode = function(content) {
   return this.document_.createTextNode(String(content));
-};
-
-
-/**
- * Create a table.
- * @param {number} rows The number of rows in the table.  Must be >= 1.
- * @param {number} columns The number of columns in the table.  Must be >= 1.
- * @param {boolean=} opt_fillWithNbsp If true, fills table entries with
- *     `goog.string.Unicode.NBSP` characters.
- * @return {!HTMLElement} The created table.
- */
-goog.dom.DomHelper.prototype.createTable = function(
-    rows, columns, opt_fillWithNbsp) {
-  return goog.dom.createTable_(
-      this.document_, rows, columns, !!opt_fillWithNbsp);
-};
-
-
-/**
- * Converts an HTML into a node or a document fragment. A single Node is used if
- * `html` only generates a single node. If `html` generates multiple
- * nodes then these are put inside a `DocumentFragment`. This is a safe
- * version of `goog.dom.DomHelper#htmlToDocumentFragment` which is now
- * deleted.
- * @param {!goog.html.SafeHtml} html The HTML markup to convert.
- * @return {!Node} The resulting node.
- */
-goog.dom.DomHelper.prototype.safeHtmlToNode = function(html) {
-  return goog.dom.safeHtmlToNode_(this.document_, html);
 };
 
 
@@ -2786,16 +2106,6 @@ goog.dom.DomHelper.prototype.getDocumentScrollElement = function() {
  */
 goog.dom.DomHelper.prototype.getDocumentScroll = function() {
   return goog.dom.getDocumentScroll_(this.document_);
-};
-
-
-/**
- * Determines the active element in the given document.
- * @param {Document=} opt_doc The document to look in.
- * @return {Element} The active element.
- */
-goog.dom.DomHelper.prototype.getActiveElement = function(opt_doc) {
-  return goog.dom.getActiveElement(opt_doc || this.document_);
 };
 
 

@@ -21,7 +21,6 @@
  */
 
 import goog from '../base.js';
-import '../array/array.js';
 import '../asserts/asserts.js';
 import '../events/event.js';
 import './transition.js';
@@ -119,14 +118,6 @@ goog.fx.Animation = function(start, end, duration, opt_acc) {
   this.lastFrame = null;
 };
 goog.inherits(goog.fx.Animation, goog.fx.TransitionBase);
-
-
-/**
- * @return {number} The duration of this animation in milliseconds.
- */
-goog.fx.Animation.prototype.getDuration = function() {
-  return this.duration;
-};
 
 
 /**
@@ -232,15 +223,6 @@ goog.fx.Animation.State = goog.fx.TransitionBase.State;
 
 
 /**
- * @deprecated Use goog.fx.anim.setAnimationWindow.
- * @param {Window} animationWindow The window in which to animate elements.
- */
-goog.fx.Animation.setAnimationWindow = function(animationWindow) {
-  goog.fx.anim.setAnimationWindow(animationWindow);
-};
-
-
-/**
  * Starts or resumes an animation.
  * @param {boolean=} opt_restart Whether to restart the
  *     animation from the beginning if it has been paused.
@@ -326,23 +308,6 @@ goog.fx.Animation.prototype.pause = function() {
  */
 goog.fx.Animation.prototype.getProgress = function() {
   return this.progress;
-};
-
-
-/**
- * Sets the progress of the animation.
- * @param {number} progress The new progress of the animation.
- */
-goog.fx.Animation.prototype.setProgress = function(progress) {
-  this.progress = progress;
-  if (this.isPlaying()) {
-    var now = goog.now();
-    // If the animation is already playing, we recompute startTime and endTime
-    // such that the animation plays consistently, that is:
-    // now = startTime + progress * duration.
-    this.startTime = now - this.duration * this.progress;
-    this.endTime = this.startTime + this.duration;
-  }
 };
 
 
@@ -529,11 +494,3 @@ goog.fx.AnimationEvent = function(type, anim) {
 goog.inherits(goog.fx.AnimationEvent, goog.events.Event);
 
 
-/**
- * Returns the coordinates as integers (rounded to nearest integer).
- * @return {!Array<number>} An array of the coordinates rounded to
- *     the nearest integer.
- */
-goog.fx.AnimationEvent.prototype.coordsAsInts = function() {
-  return goog.array.map(this.coords, Math.round);
-};
