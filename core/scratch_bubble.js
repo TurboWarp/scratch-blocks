@@ -22,17 +22,15 @@
  * @fileoverview Object representing a UI bubble.
  * @author kchadha@scratch.mit.edu (Karishma Chadha)
  */
-'use strict';
 
-goog.provide('Blockly.ScratchBubble');
-
-goog.require('Blockly.Touch');
-goog.require('Blockly.Workspace');
-goog.require('goog.dom');
-goog.require('goog.math');
-goog.require('goog.math.Coordinate');
-goog.require('goog.userAgent');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './touch.js';
+import './workspace.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/math/math.js';
+import '../closure-library/closure/goog/math/coordinate.js';
+import '../closure-library/closure/goog/useragent/useragent.js';
 
 /**
  * Class for Scratch comment UI bubble.

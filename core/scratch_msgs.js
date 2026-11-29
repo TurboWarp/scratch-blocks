@@ -22,16 +22,16 @@
  * @fileoverview Scratch Messages singleton, with function to override Blockly.Msg values.
  * @author chrisg@media.mit.edu (Chris Garrity)
  */
-'use strict';
 
 /**
  * Name space for the ScratchMsgs singleton.
  * Msg gets populated in the message files.
  */
-goog.provide('Blockly.ScratchMsgs');
 
-goog.require('Blockly.Msg');
+import Blockly from './blockly_namespace.js';
+import './msg.js';
 
+Blockly.ScratchMsgs = Blockly.ScratchMsgs || {};
 
 /**
  * The object containing messages for all locales - loaded from msg/scratch_msgs.

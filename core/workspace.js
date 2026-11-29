@@ -22,15 +22,13 @@
  * @fileoverview Object representing a workspace.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.Workspace');
-
-goog.require('Blockly.VariableMap');
-goog.require('Blockly.WorkspaceComment');
-goog.require('goog.array');
-goog.require('goog.math');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './variable_map.js';
+import './workspace_comment.js';
+import '../closure-library/closure/goog/array/array.js';
+import '../closure-library/closure/goog/math/math.js';
 
 /**
  * Class for a workspace.  This is a data structure that contains blocks.

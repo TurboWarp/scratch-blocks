@@ -22,14 +22,10 @@
  * @fileoverview Components for the variable model.
  * @author marisaleung@google.com (Marisa Leung)
  */
-'use strict';
 
-goog.provide('Blockly.VariableModel');
-
-goog.require('Blockly.Events.VarCreate');
-
-goog.require('goog.string');
-
+import Blockly from './blockly_namespace.js';
+import './variable_events.js';
+import '../closure-library/closure/goog/string/string.js';
 
 /**
  * Class for a variable model.

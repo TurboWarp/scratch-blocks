@@ -22,26 +22,24 @@
  * @fileoverview Flyout tray containing blocks which may be created.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.Flyout');
-
-goog.require('Blockly.Block');
-goog.require('Blockly.Comment');
-goog.require('Blockly.Events');
-goog.require('Blockly.Events.BlockCreate');
-goog.require('Blockly.Events.VarCreate');
-goog.require('Blockly.FlyoutButton');
-goog.require('Blockly.FlyoutExtensionCategoryHeader');
-goog.require('Blockly.Gesture');
-goog.require('Blockly.scratchBlocksUtils');
-goog.require('Blockly.Touch');
-goog.require('Blockly.WorkspaceSvg');
-goog.require('goog.dom');
-goog.require('goog.events');
-goog.require('goog.math.Rect');
-goog.require('goog.userAgent');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './block.js';
+import './comment.js';
+import './events.js';
+import './block_events.js';
+import './variable_events.js';
+import './flyout_button.js';
+import './flyout_extension_category_header.js';
+import './gesture.js';
+import './scratch_blocks_utils.js';
+import './touch.js';
+import './workspace_svg.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/events/events.js';
+import '../closure-library/closure/goog/math/rect.js';
+import '../closure-library/closure/goog/useragent/useragent.js';
 
 /**
  * Class for a flyout.

@@ -23,13 +23,11 @@
  * Blockly code.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.Generator');
-
-goog.require('Blockly.Block');
-goog.require('goog.asserts');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './block.js';
+import '../closure-library/closure/goog/asserts/asserts.js';
 
 /**
  * Class for a code generator that translates the blocks into a language.

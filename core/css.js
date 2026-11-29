@@ -22,17 +22,17 @@
  * @fileoverview Inject Blockly's CSS synchronously.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
 /**
  * @name Blockly.Css
  * @namespace
  */
-goog.provide('Blockly.Css');
 
-goog.require('Blockly.Colours');
+import Blockly from './blockly_namespace.js';
+import './colours.js';
+import '../closure-library/closure/goog/useragent/useragent.js';
 
-goog.require('goog.userAgent');
+Blockly.Css = Blockly.Css || {};
 
 /**
  * List of cursors.

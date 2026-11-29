@@ -22,15 +22,12 @@
  * @fileoverview Methods for dragging a flyout visually.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-'use strict';
 
-goog.provide('Blockly.FlyoutDragger');
-
-goog.require('Blockly.WorkspaceDragger');
-
-goog.require('goog.asserts');
-goog.require('goog.math.Coordinate');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './workspace_dragger.js';
+import '../closure-library/closure/goog/asserts/asserts.js';
+import '../closure-library/closure/goog/math/coordinate.js';
 
 /**
  * Class for a flyout dragger.  It moves a flyout workspace around when it is

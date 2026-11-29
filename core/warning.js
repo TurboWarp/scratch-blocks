@@ -22,14 +22,12 @@
  * @fileoverview Object representing a warning.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.Warning');
-
-goog.require('Blockly.Bubble');
-goog.require('Blockly.Events.Ui');
-goog.require('Blockly.Icon');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './bubble.js';
+import './ui_events.js';
+import './icon.js';
 
 /**
  * Class for a warning.

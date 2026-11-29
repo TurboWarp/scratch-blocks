@@ -22,16 +22,14 @@
  * @fileoverview Non-editable text field.  Used for titles, labels, etc.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.FieldLabel');
-
-goog.require('Blockly.Field');
-goog.require('Blockly.Tooltip');
-goog.require('goog.dom');
-goog.require('goog.math.Size');
-goog.require('goog.userAgent');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './field.js';
+import './tooltip.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/math/size.js';
+import '../closure-library/closure/goog/useragent/useragent.js';
 
 /**
  * Class for a non-editable field.

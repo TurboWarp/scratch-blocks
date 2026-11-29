@@ -18,11 +18,8 @@
  * limitations under the License.
  */
 
-'use strict';
-
-goog.provide('Blockly.Blocks.defaultToolbox');
-
-goog.require('Blockly.Blocks');
+import Blockly from '../core/blockly_namespace.js';
+import '../core/blocks.js';
 
 /**
  * @fileoverview Provide a default toolbox XML.

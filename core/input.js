@@ -22,14 +22,12 @@
  * @fileoverview Object representing an input (value, statement, or dummy).
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.Input');
-
-goog.require('Blockly.Connection');
-goog.require('Blockly.FieldLabel');
-goog.require('goog.asserts');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './connection.js';
+import './field_label.js';
+import '../closure-library/closure/goog/asserts/asserts.js';
 
 /**
  * Class for an input with an optional field.

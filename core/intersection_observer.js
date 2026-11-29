@@ -1,6 +1,4 @@
-'use strict';
-
-goog.provide('Blockly.IntersectionObserver');
+import Blockly from './blockly_namespace.js';
 
 Blockly.IntersectionObserver = function(workspace) {
   this.workspace = workspace;

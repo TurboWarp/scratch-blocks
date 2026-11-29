@@ -25,19 +25,19 @@
  *      array attribute.
  * @author Anm@anm.me (Andrew n marshall)
  */
-'use strict';
 
 /**
  * @name Blockly.Extensions
  * @namespace
  **/
-goog.provide('Blockly.Extensions');
 
-goog.require('Blockly.Mutator');
-goog.require('Blockly.utils');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './mutator.js';
+import './utils.js';
+import '../closure-library/closure/goog/string/string.js';
 
-goog.require('goog.string');
-
+Blockly.Extensions = Blockly.Extensions || {};
 
 /**
  * The set of all registered extensions, keyed by extension name/id.

@@ -22,15 +22,11 @@
  * @fileoverview Class that controls updates to connections during drags.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-'use strict';
 
-goog.provide('Blockly.DraggedConnectionManager');
-
-goog.require('Blockly.BlockAnimations');
-goog.require('Blockly.RenderedConnection');
-
-goog.require('goog.math.Coordinate');
-
+import Blockly from './blockly_namespace.js';
+import './block_animations.js';
+import './rendered_connection.js';
+import '../closure-library/closure/goog/math/coordinate.js';
 
 /**
  * Class that controls updates to connections during drags.  It is primarily

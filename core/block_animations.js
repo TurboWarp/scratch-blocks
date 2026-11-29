@@ -22,10 +22,11 @@
  * @fileoverview Methods animating a block on connection and disconnection.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-'use strict';
 
-goog.provide('Blockly.BlockAnimations');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
 
+Blockly.BlockAnimations = Blockly.BlockAnimations || {};
 
 /**
  * Play some UI effects (sound, animation) when disposing of a block.

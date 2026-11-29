@@ -22,13 +22,12 @@
  * @fileoverview Wedo blocks for Scratch (Horizontal)
  * @author ascii@media.mit.edu <Andrew Sliwinski>
  */
-'use strict';
 
-goog.provide('Blockly.Blocks.wedo');
+import Blockly from '../core/blockly_namespace.js';
+import '../core/blocks.js';
+import '../core/colours.js';
 
-goog.require('Blockly.Blocks');
-
-goog.require('Blockly.Colours');
+Blockly.Blocks.wedo = Blockly.Blocks.wedo || {};
 
 Blockly.Blocks['dropdown_wedo_setcolor'] = {
   /**

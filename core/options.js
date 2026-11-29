@@ -22,11 +22,9 @@
  * @fileoverview Object that controls settings for the workspace.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-'use strict';
 
-goog.provide('Blockly.Options');
-goog.require('Blockly.Colours');
-
+import Blockly from './blockly_namespace.js';
+import './colours.js';
 
 /**
  * Parse the user-specified options, using reasonable defaults where behaviour

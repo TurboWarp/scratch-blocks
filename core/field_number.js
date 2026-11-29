@@ -22,14 +22,13 @@
  * @fileoverview Field for numbers. Includes validator and numpad on touch.
  * @author tmickel@mit.edu (Tim Mickel)
  */
-'use strict';
 
-goog.provide('Blockly.FieldNumber');
-
-goog.require('Blockly.FieldTextInput');
-goog.require('Blockly.Touch');
-goog.require('goog.math');
-goog.require('goog.userAgent');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './field_textinput.js';
+import './touch.js';
+import '../closure-library/closure/goog/math/math.js';
+import '../closure-library/closure/goog/useragent/useragent.js';
 
 /**
  * Class for an editable number field.

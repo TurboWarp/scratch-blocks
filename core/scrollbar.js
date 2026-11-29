@@ -22,14 +22,13 @@
  * @fileoverview Library for creating scrollbars.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.Scrollbar');
-goog.provide('Blockly.ScrollbarPair');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/events/events.js';
 
-goog.require('goog.dom');
-goog.require('goog.events');
-
+Blockly.Scrollbar = Blockly.Scrollbar || {};
 
 /**
  * A note on units: most of the numbers that are in CSS pixels are scaled if the

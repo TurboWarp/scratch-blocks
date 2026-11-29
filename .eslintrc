@@ -52,9 +52,9 @@
     "env": {
         "browser": true
     },
-    "globals": {
-        "Blockly": true, # Blockly global
-        "goog": true, # goog closure libraries/includes
+    "parserOptions": {
+        "ecmaVersion": 2018,
+        "sourceType": "module"
     },
     "extends": "eslint:recommended"
 }

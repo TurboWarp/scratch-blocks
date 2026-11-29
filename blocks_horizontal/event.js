@@ -22,13 +22,12 @@
  * @fileoverview Control blocks for Scratch (Horizontal)
  * @author ascii@media.mit.edu <Andrew Sliwinski>
  */
-'use strict';
 
-goog.provide('Blockly.Blocks.event');
+import Blockly from '../core/blockly_namespace.js';
+import '../core/blocks.js';
+import '../core/colours.js';
 
-goog.require('Blockly.Blocks');
-
-goog.require('Blockly.Colours');
+Blockly.Blocks.event = Blockly.Blocks.event || {};
 
 Blockly.Blocks['event_whenflagclicked'] = {
   /**

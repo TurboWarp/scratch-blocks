@@ -22,32 +22,27 @@
  * @fileoverview The class representing one block.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.Block');
-
-goog.require('Blockly.Blocks');
-goog.require('Blockly.Colours');
-goog.require('Blockly.Comment');
-goog.require('Blockly.ScratchBlockComment');
-goog.require('Blockly.Connection');
-goog.require('Blockly.Events.BlockChange');
-goog.require('Blockly.Events.BlockCreate');
-goog.require('Blockly.Events.BlockDelete');
-goog.require('Blockly.Events.BlockMove');
-goog.require('Blockly.Extensions');
-goog.require('Blockly.FieldLabelSerializable');
-goog.require('Blockly.FieldVariableGetter');
-goog.require('Blockly.Input');
-goog.require('Blockly.Mutator');
-goog.require('Blockly.Warning');
-goog.require('Blockly.Workspace');
-goog.require('Blockly.Xml');
-goog.require('goog.array');
-goog.require('goog.asserts');
-goog.require('goog.math.Coordinate');
-goog.require('goog.string');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './blocks.js';
+import './colours.js';
+import './comment.js';
+import './scratch_block_comment.js';
+import './connection.js';
+import './block_events.js';
+import './extensions.js';
+import './field_label_serializable.js';
+import './field_variable_getter.js';
+import './input.js';
+import './mutator.js';
+import './warning.js';
+import './workspace.js';
+import './xml.js';
+import '../closure-library/closure/goog/array/array.js';
+import '../closure-library/closure/goog/asserts/asserts.js';
+import '../closure-library/closure/goog/math/coordinate.js';
+import '../closure-library/closure/goog/string/string.js';
 
 /**
  * Class for one block.

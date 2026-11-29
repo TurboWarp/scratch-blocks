@@ -22,18 +22,19 @@
  * @fileoverview Touch handling for Blockly.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-'use strict';
 
 /**
  * @name Blockly.Touch
  * @namespace
  **/
-goog.provide('Blockly.Touch');
 
-goog.require('goog.events');
-goog.require('goog.events.BrowserFeature');
-goog.require('goog.string');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import '../closure-library/closure/goog/events/events.js';
+import '../closure-library/closure/goog/events/browserfeature.js';
+import '../closure-library/closure/goog/string/string.js';
 
+Blockly.Touch = Blockly.Touch || {};
 
 /**
  * Which touch events are we currently paying attention to?

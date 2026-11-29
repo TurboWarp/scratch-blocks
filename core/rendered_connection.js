@@ -22,12 +22,10 @@
  * @fileoverview Components for creating connections between blocks.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-'use strict';
 
-goog.provide('Blockly.RenderedConnection');
-
-goog.require('Blockly.Connection');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './connection.js';
 
 /**
  * Class for a connection between blocks that may be rendered on screen.

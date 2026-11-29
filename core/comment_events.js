@@ -22,19 +22,12 @@
  * @fileoverview Classes for all comment events.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-'use strict';
 
-goog.provide('Blockly.Events.CommentBase');
-goog.provide('Blockly.Events.CommentChange');
-goog.provide('Blockly.Events.CommentCreate');
-goog.provide('Blockly.Events.CommentDelete');
-goog.provide('Blockly.Events.CommentMove');
-
-goog.require('Blockly.Events');
-goog.require('Blockly.Events.Abstract');
-
-goog.require('goog.math.Coordinate');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './events.js';
+import './events_abstract.js';
+import '../closure-library/closure/goog/math/coordinate.js';
 
 /**
  * Abstract class for a comment event.

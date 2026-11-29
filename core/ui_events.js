@@ -22,15 +22,13 @@
  * @fileoverview Events fired as a result of UI actions in Blockly's editor.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.Events.Ui');
-
-goog.require('Blockly.Events');
-goog.require('Blockly.Events.Abstract');
-
-goog.require('goog.array');
-goog.require('goog.math.Coordinate');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './events.js';
+import './events_abstract.js';
+import '../closure-library/closure/goog/array/array.js';
+import '../closure-library/closure/goog/math/coordinate.js';
 
 /**
  * Class for a UI event.

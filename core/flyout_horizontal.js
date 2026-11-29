@@ -22,22 +22,20 @@
  * @fileoverview Flyout tray containing blocks which may be created.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.HorizontalFlyout');
-
-goog.require('Blockly.Block');
-goog.require('Blockly.Comment');
-goog.require('Blockly.Events');
-goog.require('Blockly.FlyoutButton');
-goog.require('Blockly.Flyout');
-goog.require('Blockly.WorkspaceSvg');
-goog.require('goog.dom');
-goog.require('goog.dom.animationFrame.polyfill');
-goog.require('goog.events');
-goog.require('goog.math.Rect');
-goog.require('goog.userAgent');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './block.js';
+import './comment.js';
+import './events.js';
+import './flyout_button.js';
+import './flyout_base.js';
+import './workspace_svg.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/dom/animationframe/polyfill.js';
+import '../closure-library/closure/goog/events/events.js';
+import '../closure-library/closure/goog/math/rect.js';
+import '../closure-library/closure/goog/useragent/useragent.js';
 
 /**
  * Class for a flyout.
