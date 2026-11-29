@@ -19,3 +19,5 @@ jobs:
     - run: npm ci
     - run: npm run build
     - run: npm run test:lint
+    - run: npx playwright install --with-deps
+    - run: npm test
