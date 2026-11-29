@@ -323,7 +323,10 @@ Blockly.BlockDragger.prototype.fireEndDragEvent_ = function(isOutside) {
  */
 Blockly.BlockDragger.prototype.fireMoveEvent_ = function() {
   var event = new Blockly.Events.BlockMove(this.draggingBlock_);
-  event.oldCoordinate = this.startXY_;
+  var ws = this.workspace_;
+  event.oldCoordinate = ws.RTL ?
+      new goog.math.Coordinate(ws.getWidth() - this.startXY_.x, this.startXY_.y) :
+      this.startXY_;
   event.recordNew();
   Blockly.Events.fire(event);
 };
