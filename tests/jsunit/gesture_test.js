@@ -38,13 +38,13 @@ function gestureTest_tearDown() {
   workspace.dispose();
 }
 
-function test_gestureConstructor() {
+test('gestureConstructor', () => {
   var gesture = new Blockly.Gesture(e, workspace);
-  assertEquals(gesture.mostRecentEvent_, e);
-  assertEquals(gesture.creatorWorkspace_, workspace);
-}
+  assert.strictEqual(e, gesture.mostRecentEvent_);
+  assert.strictEqual(workspace, gesture.creatorWorkspace_);
+});
 
-function test_gestureIsField_ClickInWorkspace() {
+test('gestureIsField_ClickInWorkspace', () => {
   gestureTest_setUp();
   var block = new Blockly.Block(workspace);
   var field = new Blockly.Field();
@@ -53,9 +53,9 @@ function test_gestureIsField_ClickInWorkspace() {
   gesture.setStartField(field);
 
   var isFieldClick = gesture.isFieldClick_();
-  assertEquals(isFieldClick, true);
+  assert.strictEqual(true, isFieldClick);
   gestureTest_tearDown();
-}
+});
 
 function gestureIsFieldClick_InFlyoutHelper(flyout, expectedResult){
   // Assign workspace flyout
@@ -71,20 +71,20 @@ function gestureIsFieldClick_InFlyoutHelper(flyout, expectedResult){
   gesture.setStartFlyout_(workspace.flyout_);
 
   var isFieldClick = gesture.isFieldClick_();
-  assertEquals(isFieldClick, expectedResult);
+  assert.strictEqual(expectedResult, isFieldClick);
 }
 
-function test_gestureIsFieldClick_AutoCloseFlyout() {
+test('gestureIsFieldClick_AutoCloseFlyout', () => {
   gestureTest_setUp();
   var flyout = new Blockly.VerticalFlyout({});
   gestureIsFieldClick_InFlyoutHelper(flyout, false);
   gestureTest_tearDown();
-}
+});
 
-function test_gestureIsFieldClick_AlwaysOpenFlyout() {
+test('gestureIsFieldClick_AlwaysOpenFlyout', () => {
   gestureTest_setUp();
   var flyout = new Blockly.VerticalFlyout({});
   flyout.autoClose = false;
   gestureIsFieldClick_InFlyoutHelper(flyout, true);
   gestureTest_tearDown();
-}
+});

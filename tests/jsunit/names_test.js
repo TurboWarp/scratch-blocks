@@ -19,44 +19,39 @@
  */
 'use strict';
 
-function test_safeName() {
+test('safeName', () => {
   var varDB = new Blockly.Names('window,door');
-  assertEquals('SafeName empty.', 'unnamed', varDB.safeName_(''));
-  assertEquals('SafeName ok.', 'foobar', varDB.safeName_('foobar'));
-  assertEquals('SafeName number start.', 'my_9lives',
-               varDB.safeName_('9lives'));
-  assertEquals('SafeName number end.', 'lives9', varDB.safeName_('lives9'));
-  assertEquals('SafeName special chars.', '____', varDB.safeName_('!@#$'));
-  assertEquals('SafeName reserved.', 'door', varDB.safeName_('door'));
-}
+  assert.strictEqual(varDB.safeName_(''), 'unnamed', 'SafeName empty.');
+  assert.strictEqual(varDB.safeName_('foobar'), 'foobar', 'SafeName ok.');
+  assert.strictEqual(varDB.safeName_('9lives'), 'my_9lives', 'SafeName number start.');
+  assert.strictEqual(varDB.safeName_('lives9'), 'lives9', 'SafeName number end.');
+  assert.strictEqual(varDB.safeName_('!@#$'), '____', 'SafeName special chars.');
+  assert.strictEqual(varDB.safeName_('door'), 'door', 'SafeName reserved.');
+});
 
-function test_getName() {
+test('getName', () => {
   var varDB = new Blockly.Names('window,door');
-  assertEquals('Name add #1.', 'Foo_bar', varDB.getName('Foo.bar', 'var'));
-  assertEquals('Name get #1.', 'Foo_bar', varDB.getName('Foo.bar', 'var'));
-  assertEquals('Name add #2.', 'Foo_bar2', varDB.getName('Foo bar', 'var'));
-  assertEquals('Name get #2.', 'Foo_bar2', varDB.getName('foo BAR', 'var'));
-  assertEquals('Name add #3.', 'door2', varDB.getName('door', 'var'));
-  assertEquals('Name add #4.', 'Foo_bar3', varDB.getName('Foo.bar', 'proc'));
-  assertEquals('Name get #1b.', 'Foo_bar', varDB.getName('Foo.bar', 'var'));
-  assertEquals('Name get #4.', 'Foo_bar3', varDB.getName('Foo.bar', 'proc'));
-}
+  assert.strictEqual(varDB.getName('Foo.bar', 'var'), 'Foo_bar', 'Name add #1.');
+  assert.strictEqual(varDB.getName('Foo.bar', 'var'), 'Foo_bar', 'Name get #1.');
+  assert.strictEqual(varDB.getName('Foo bar', 'var'), 'Foo_bar2', 'Name add #2.');
+  assert.strictEqual(varDB.getName('foo BAR', 'var'), 'Foo_bar2', 'Name get #2.');
+  assert.strictEqual(varDB.getName('door', 'var'), 'door2', 'Name add #3.');
+  assert.strictEqual(varDB.getName('Foo.bar', 'proc'), 'Foo_bar3', 'Name add #4.');
+  assert.strictEqual(varDB.getName('Foo.bar', 'var'), 'Foo_bar', 'Name get #1b.');
+  assert.strictEqual(varDB.getName('Foo.bar', 'proc'), 'Foo_bar3', 'Name get #4.');
+});
 
-function test_getDistinctName() {
+test('getDistinctName', () => {
   var varDB = new Blockly.Names('window,door');
-  assertEquals('Name distinct #1.', 'Foo_bar',
-               varDB.getDistinctName('Foo.bar', 'var'));
-  assertEquals('Name distinct #2.', 'Foo_bar2',
-               varDB.getDistinctName('Foo.bar', 'var'));
-  assertEquals('Name distinct #3.', 'Foo_bar3',
-               varDB.getDistinctName('Foo.bar', 'proc'));
+  assert.strictEqual(varDB.getDistinctName('Foo.bar', 'var'), 'Foo_bar', 'Name distinct #1.');
+  assert.strictEqual(varDB.getDistinctName('Foo.bar', 'var'), 'Foo_bar2', 'Name distinct #2.');
+  assert.strictEqual(varDB.getDistinctName('Foo.bar', 'proc'), 'Foo_bar3', 'Name distinct #3.');
   varDB.reset();
-  assertEquals('Name distinct #4.', 'Foo_bar',
-               varDB.getDistinctName('Foo.bar', 'var'));
-}
+  assert.strictEqual(varDB.getDistinctName('Foo.bar', 'var'), 'Foo_bar', 'Name distinct #4.');
+});
 
-function test_nameEquals() {
-  assertTrue('Name equals #1.', Blockly.Names.equals('Foo.bar', 'Foo.bar'));
-  assertFalse('Name equals #2.', Blockly.Names.equals('Foo.bar', 'Foo_bar'));
-  assertTrue('Name equals #3.', Blockly.Names.equals('Foo.bar', 'FOO.BAR'));
-}
+test('nameEquals', () => {
+  assert.isTrue(Blockly.Names.equals('Foo.bar', 'Foo.bar'), 'Name equals #1.');
+  assert.isFalse(Blockly.Names.equals('Foo.bar', 'Foo_bar'), 'Name equals #2.');
+  assert.isTrue(Blockly.Names.equals('Foo.bar', 'FOO.BAR'), 'Name equals #3.');
+});

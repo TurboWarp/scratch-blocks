@@ -24,9 +24,6 @@
  */
 'use strict';
 
-goog.require('goog.testing');
-goog.require('goog.testing.MockControl');
-
 var variable_map;
 var mockControl_;
 var workspace;
@@ -34,16 +31,16 @@ var workspace;
 function variableMapTest_setUp() {
   workspace = new Blockly.Workspace();
   variable_map = new Blockly.VariableMap(workspace);
-  mockControl_ = new goog.testing.MockControl();
+  mockControl_ = new MockControl();
 }
 
 function variableMapTest_tearDown() {
   workspace.dispose();
-  mockControl_.$tearDown();
+  mockControl_.restoreAll();
   variable_map = null;
 }
 
-function test_getVariable_ByNameAndType() {
+test('getVariable_ByNameAndType', () => {
   variableMapTest_setUp();
   var var_1 = variable_map.createVariable('name1', 'type1', 'id1');
   var var_2 = variable_map.createVariable('name2', 'type1', 'id2');
@@ -53,25 +50,25 @@ function test_getVariable_ByNameAndType() {
   var result_3 = variable_map.getVariable('name3', 'type2');
 
   // Searching by name + type is correct.
-  assertEquals(var_1, result_1);
-  assertEquals(var_2, result_2);
-  assertEquals(var_3, result_3);
+  assert.strictEqual(result_1, var_1);
+  assert.strictEqual(result_2, var_2);
+  assert.strictEqual(result_3, var_3);
 
   // Searching only by name defaults to the '' type.
-  assertNull(variable_map.getVariable('name1'));
-  assertNull(variable_map.getVariable('name2'));
-  assertNull(variable_map.getVariable('name3'));
+  assert.isNull(variable_map.getVariable('name1'));
+  assert.isNull(variable_map.getVariable('name2'));
+  assert.isNull(variable_map.getVariable('name3'));
   variableMapTest_tearDown();
-}
+});
 
-function test_getVariable_NotFound() {
+test('getVariable_NotFound', () => {
   variableMapTest_setUp();
   var result = variable_map.getVariable('name1');
-  assertNull(result);
+  assert.isNull(result);
   variableMapTest_tearDown();
-}
+});
 
-function test_getVariableById_Trivial() {
+test('getVariableById_Trivial', () => {
   variableMapTest_setUp();
   var var_1 = variable_map.createVariable('name1', 'type1', 'id1');
   var var_2 = variable_map.createVariable('name2', 'type1', 'id2');
@@ -80,48 +77,48 @@ function test_getVariableById_Trivial() {
   var result_2 = variable_map.getVariableById('id2');
   var result_3 = variable_map.getVariableById('id3');
 
-  assertEquals(var_1, result_1);
-  assertEquals(var_2, result_2);
-  assertEquals(var_3, result_3);
+  assert.strictEqual(result_1, var_1);
+  assert.strictEqual(result_2, var_2);
+  assert.strictEqual(result_3, var_3);
   variableMapTest_tearDown();
-}
+});
 
-function test_getVariableById_NotFound() {
+test('getVariableById_NotFound', () => {
   variableMapTest_setUp();
   var result = variable_map.getVariableById('id1');
-  assertNull(result);
+  assert.isNull(result);
   variableMapTest_tearDown();
-}
+});
 
-function test_createVariableTrivial() {
+test('createVariableTrivial', () => {
   variableMapTest_setUp();
   variable_map.createVariable('name1', 'type1', 'id1');
   checkVariableValues(variable_map, 'name1', 'type1', 'id1');
   variableMapTest_tearDown();
-}
+});
 
-function test_createVariableAlreadyExists() {
+test('createVariableAlreadyExists', () => {
   // Expect that when the variable already exists, the variableMap_ is unchanged.
   variableMapTest_setUp();
   variable_map.createVariable('name1', 'type1', 'id1');
 
   // Assert there is only one variable in the variable_map.
   var keys = Object.keys(variable_map.variableMap_);
-  assertEquals(1, keys.length);
+  assert.strictEqual(keys.length, 1);
   var varMapLength = variable_map.variableMap_[keys[0]].length;
-  assertEquals(1, varMapLength);
+  assert.strictEqual(varMapLength, 1);
 
   variable_map.createVariable('name1', 'type1');
   checkVariableValues(variable_map, 'name1', 'type1', 'id1');
   // Check that the size of the variableMap_ did not change.
   keys = Object.keys(variable_map.variableMap_);
-  assertEquals(1, keys.length);
+  assert.strictEqual(keys.length, 1);
   varMapLength = variable_map.variableMap_[keys[0]].length;
-  assertEquals(1, varMapLength);
+  assert.strictEqual(varMapLength, 1);
   variableMapTest_tearDown();
-}
+});
 
-function test_createVariableNameAlreadyExists() {
+test('createVariableNameAlreadyExists', () => {
   // Expect that when a variable with the same name but a different type already
   // exists, the new variable is created.
   variableMapTest_setUp();
@@ -129,19 +126,19 @@ function test_createVariableNameAlreadyExists() {
 
   // Assert there is only one variable in the variable_map.
   var keys = Object.keys(variable_map.variableMap_);
-  assertEquals(1, keys.length);
+  assert.strictEqual(keys.length, 1);
   var varMapLength = variable_map.variableMap_[keys[0]].length;
-  assertEquals(1, varMapLength);
+  assert.strictEqual(varMapLength, 1);
 
   variable_map.createVariable('name1', 'type2', 'id2');
   checkVariableValues(variable_map, 'name1', 'type1', 'id1');
   checkVariableValues(variable_map, 'name1', 'type2', 'id2');
   // Check that the size of the variableMap_ did change.
   keys = Object.keys(variable_map.variableMap_);
-  assertEquals(2, keys.length);
+  assert.strictEqual(keys.length, 2);
   variableMapTest_tearDown();
-}
-function test_createVariableNullAndUndefinedType() {
+});
+test('createVariableNullAndUndefinedType', () => {
   variableMapTest_setUp();
   variable_map.createVariable('name1', null, 'id1');
   variable_map.createVariable('name2', undefined, 'id2');
@@ -149,9 +146,9 @@ function test_createVariableNullAndUndefinedType() {
   checkVariableValues(variable_map, 'name1', '', 'id1');
   checkVariableValues(variable_map, 'name2', '', 'id2');
   variableMapTest_tearDown();
-}
+});
 
-function test_createVariableNullId() {
+test('createVariableNullId', () => {
   variableMapTest_setUp();
   setUpMockMethod(mockControl_, Blockly.utils, 'genUid', null, ['1', '2']);
   try {
@@ -161,9 +158,9 @@ function test_createVariableNullId() {
   finally {
     variableMapTest_tearDown();
   }
-}
+});
 
-function test_createVariableUndefinedId() {
+test('createVariableUndefinedId', () => {
   variableMapTest_setUp();
   setUpMockMethod(mockControl_, Blockly.utils, 'genUid', null, ['1', '2']);
   try {
@@ -173,39 +170,39 @@ function test_createVariableUndefinedId() {
   finally {
     variableMapTest_tearDown();
   }
-}
+});
 
-function test_createVariableIdAlreadyExists() {
+test('createVariableIdAlreadyExists', () => {
   variableMapTest_setUp();
   variable_map.createVariable('name1', 'type1', 'id1');
   try {
     variable_map.createVariable('name2', 'type2', 'id1');
-    fail();
+    assert.fail();
   } catch (e) {
     // expected
   }
   variableMapTest_tearDown();
-}
+});
 
-function test_createVariableMismatchedIdAndType() {
+test('createVariableMismatchedIdAndType', () => {
   variableMapTest_setUp();
   variable_map.createVariable('name1', 'type1', 'id1');
   try {
     variable_map.createVariable('name1', 'type2', 'id1');
-    fail();
+    assert.fail();
   } catch (e) {
     // expected
   }
   try {
     variable_map.createVariable('name1', 'type1', 'id2');
-    fail();
+    assert.fail();
   } catch (e) {
     // expected
   }
   variableMapTest_tearDown();
-}
+});
 
-function test_createVariableTwoSameTypes() {
+test('createVariableTwoSameTypes', () => {
   variableMapTest_setUp();
   variable_map.createVariable('name1', 'type1', 'id1');
   variable_map.createVariable('name2', 'type1', 'id2');
@@ -213,9 +210,9 @@ function test_createVariableTwoSameTypes() {
   checkVariableValues(variable_map, 'name1', 'type1', 'id1');
   checkVariableValues(variable_map, 'name2', 'type1', 'id2');
   variableMapTest_tearDown();
-}
+});
 
-function test_getVariablesOfType_Trivial() {
+test('getVariablesOfType_Trivial', () => {
   variableMapTest_setUp();
   var var_1 = variable_map.createVariable('name1', 'type1', 'id1');
   var var_2 = variable_map.createVariable('name2', 'type1', 'id2');
@@ -226,9 +223,9 @@ function test_getVariablesOfType_Trivial() {
   isEqualArrays([var_1, var_2], result_array_1);
   isEqualArrays([], result_array_2);
   variableMapTest_tearDown();
-}
+});
 
-function test_getVariablesOfType_Null() {
+test('getVariablesOfType_Null', () => {
   variableMapTest_setUp();
   var var_1 = variable_map.createVariable('name1', '', 'id1');
   var var_2 = variable_map.createVariable('name2', '', 'id2');
@@ -237,34 +234,34 @@ function test_getVariablesOfType_Null() {
   var result_array = variable_map.getVariablesOfType(null);
   isEqualArrays([var_1, var_2, var_3], result_array);
   variableMapTest_tearDown();
-}
+});
 
-function test_getVariablesOfType_EmptyString() {
+test('getVariablesOfType_EmptyString', () => {
   variableMapTest_setUp();
   var var_1 = variable_map.createVariable('name1', null, 'id1');
   var var_2 = variable_map.createVariable('name2', null, 'id2');
   var result_array = variable_map.getVariablesOfType('');
   isEqualArrays([var_1, var_2], result_array);
   variableMapTest_tearDown();
-}
+});
 
-function test_getVariablesOfType_Deleted() {
+test('getVariablesOfType_Deleted', () => {
   variableMapTest_setUp();
   var variable = variable_map.createVariable('name1', null, 'id1');
   variable_map.deleteVariable(variable);
   var result_array = variable_map.getVariablesOfType('');
   isEqualArrays([], result_array);
   variableMapTest_tearDown();
-}
+});
 
-function test_getVariablesOfType_DoesNotExist() {
+test('getVariablesOfType_DoesNotExist', () => {
   variableMapTest_setUp();
   var result_array = variable_map.getVariablesOfType('type1');
   isEqualArrays([], result_array);
   variableMapTest_tearDown();
-}
+});
 
-function test_getVariableTypes_Trivial() {
+test('getVariableTypes_Trivial', () => {
   variableMapTest_setUp();
   variable_map.createVariable('name1', 'type1', 'id1');
   variable_map.createVariable('name2', 'type1', 'id2');
@@ -274,17 +271,17 @@ function test_getVariableTypes_Trivial() {
   // The empty string is always an option.
   isEqualArrays(['type1', 'type2', 'type3', ''], result_array);
   variableMapTest_tearDown();
-}
+});
 
-function test_getVariableTypes_None() {
+test('getVariableTypes_None', () => {
   variableMapTest_setUp();
   // The empty string is always an option.
   var result_array = variable_map.getVariableTypes();
   isEqualArrays([''], result_array);
   variableMapTest_tearDown();
-}
+});
 
-function test_getAllVariables_Trivial() {
+test('getAllVariables_Trivial', () => {
   variableMapTest_setUp();
   var var_1 = variable_map.createVariable('name1', 'type1', 'id1');
   var var_2 = variable_map.createVariable('name2', 'type1', 'id2');
@@ -292,11 +289,11 @@ function test_getAllVariables_Trivial() {
   var result_array = variable_map.getAllVariables();
   isEqualArrays([var_1, var_2, var_3], result_array);
   variableMapTest_tearDown();
-}
+});
 
-function test_getAllVariables_None() {
+test('getAllVariables_None', () => {
   variableMapTest_setUp();
   var result_array = variable_map.getAllVariables();
   isEqualArrays([], result_array);
   variableMapTest_tearDown();
-}
+});

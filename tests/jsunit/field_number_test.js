@@ -24,28 +24,28 @@
  */
 'use strict';
 
-function test_fieldnumber_constructor() {
+test('fieldnumber_constructor', () => {
   // No arguments
   var field = new Blockly.FieldNumber();
-  assertEquals(field.getValue(), '0');
+  assert.strictEqual('0', field.getValue());
 
   // Unlike blockly, scratch-blocks doesn't store min, max, and precision.
   // TODO: Update this to check the restrictor, based on min, max, and precision.
-  assertEquals(field.min_, undefined);
-  assertEquals(field.max_, undefined);
-  assertEquals(field.precision_, undefined);
+  assert.strictEqual(undefined, field.min_);
+  assert.strictEqual(undefined, field.max_);
+  assert.strictEqual(undefined, field.precision_);
 
   // Numeric values
   field = new Blockly.FieldNumber(1);
-  assertEquals(field.getValue(), '1');
+  assert.strictEqual('1', field.getValue());
   field = new Blockly.FieldNumber(1.5);
-  assertEquals(field.getValue(), '1.5');
+  assert.strictEqual('1.5', field.getValue());
 
   // String value
   field = new Blockly.FieldNumber('2');
-  assertEquals(field.getValue(), '2');
+  assert.strictEqual('2', field.getValue());
   field = new Blockly.FieldNumber('2.5');
-  assertEquals(field.getValue(), '2.5');
+  assert.strictEqual('2.5', field.getValue());
 
   // All values
   field = new Blockly.FieldNumber(
@@ -54,21 +54,21 @@ function test_fieldnumber_constructor() {
     /* max */ 127,
     /* precision */ 1);
   // Unlike blockly, scratch-blocks doesn't store min, max, and precision.
-  assertEquals(field.getValue(), '0');
-  assertEquals(field.min_, undefined);
-  assertEquals(field.max_, undefined);
-  assertEquals(field.precision_, undefined);
+  assert.strictEqual('0', field.getValue());
+  assert.strictEqual(undefined, field.min_);
+  assert.strictEqual(undefined, field.max_);
+  assert.strictEqual(undefined, field.precision_);
 
   // Bad value defaults to '0'
   field = new Blockly.FieldNumber('bad');
-  assertEquals(field.getValue(), '0');
+  assert.strictEqual('0', field.getValue());
   field = new Blockly.FieldNumber(NaN);
-  assertEquals(field.getValue(), '0');
-}
+  assert.strictEqual('0', field.getValue());
+});
 
-function test_fieldnumber_fromJson() {
-  assertEquals(Blockly.FieldNumber.fromJson({}).getValue(), '0');
-  assertEquals(Blockly.FieldNumber.fromJson({ value: 1 }).getValue(), '1');
+test('fieldnumber_fromJson', () => {
+  assert.strictEqual('0', Blockly.FieldNumber.fromJson({}).getValue());
+  assert.strictEqual('1', Blockly.FieldNumber.fromJson({ value: 1 }).getValue());
 
   // All options, but scratch-blocks parses min/max/precision differently from
   // Blockly.  See notes in field_number.js.
@@ -78,5 +78,5 @@ function test_fieldnumber_fromJson() {
       max: 127,
       precision: 1
   });
-  assertEquals(field.getValue(), '0');
-}
+  assert.strictEqual('0', field.getValue());
+});

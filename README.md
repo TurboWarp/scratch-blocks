@@ -14,12 +14,16 @@ Install dependencies:
 npm ci
 ```
 
-Build development server:
 
+Start the development server:
 
 ```sh
-npm run watch
+npm start
 ```
+
+Then open http://localhost:8102/tests/vertical_playground.html.
+
+You can also symlink this repo into your scratch-gui's node_modules.
 
 <!--
 #### Scratch Blocks is a library for building creative computing interfaces.

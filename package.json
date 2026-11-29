@@ -11,22 +11,23 @@
   },
   "main": "./vertical.js",
   "scripts": {
+    "start": "webpack serve",
     "build": "webpack --mode production",
-    "watch": "webpack --mode development --watch",
-    "test:unit": "node tests/jsunit/test_runner.js",
+    "test:unit": "node tests/run_tests.mjs",
     "test:lint": "eslint .",
     "test": "npm run test:unit",
     "version": "json -f package.json -I -e \"this.repository.sha = '$(git log -n1 --pretty=format:%H)'\""
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "chromedriver": "^118.0.1",
+    "chai": "6.3.0",
     "eslint": "10.16.0",
     "globals": "17.14.0",
-    "google-closure-library": "20190301.0.0",
     "json": "9.0.6",
-    "selenium-webdriver": "4.14.0",
+    "mocha": "12.0.3",
+    "playwright": "1.65.1",
     "webpack": "5.112.2",
-    "webpack-cli": "6.0.1"
+    "webpack-cli": "6.0.1",
+    "webpack-dev-server": "6.1.0"
   }
 }

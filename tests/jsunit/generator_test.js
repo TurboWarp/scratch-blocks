@@ -19,10 +19,10 @@
  */
 'use strict';
 
-function test_prefix() {
+test('prefix', () => {
   var generator = new Blockly.Generator('INTERCAL');
-  assertEquals('Prefix nothing.', '', generator.prefixLines('', ''));
-  assertEquals('Prefix a word.', '@Hello', generator.prefixLines('Hello', '@'));
-  assertEquals('Prefix one line.', '12Hello\n', generator.prefixLines('Hello\n', '12'));
-  assertEquals('Prefix two lines.', '***Hello\n***World\n', generator.prefixLines('Hello\nWorld\n', '***'));
-}
+  assert.strictEqual(generator.prefixLines('', ''), '', 'Prefix nothing.');
+  assert.strictEqual(generator.prefixLines('Hello', '@'), '@Hello', 'Prefix a word.');
+  assert.strictEqual(generator.prefixLines('Hello\n', '12'), '12Hello\n', 'Prefix one line.');
+  assert.strictEqual(generator.prefixLines('Hello\nWorld\n', '***'), '***Hello\n***World\n', 'Prefix two lines.');
+});

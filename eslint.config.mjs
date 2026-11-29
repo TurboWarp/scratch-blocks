@@ -39,5 +39,11 @@ export default [
       'no-prototype-builtins': 'off',
       'no-useless-assignment': 'off'
     }
+  },
+  {
+    files: ['tests/run_tests.mjs'],
+    languageOptions: {
+      globals: globals.node
+    }
   }
 ];

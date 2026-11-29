@@ -24,22 +24,21 @@
  */
 'use strict';
 
-function test_fieldvariablegetter_constructor() {
+test('fieldvariablegetter_constructor', () => {
   var field = new Blockly.FieldVariableGetter('text', 'name');
   // The field does not have a variable until after init() is called.
-  assertEquals(field.getText(), '');
-  assertEquals(field.getValue(), '');
-}
+  assert.strictEqual('', field.getText());
+  assert.strictEqual('', field.getValue());
+});
 
-function test_fieldvariablegetter_isEditable() {
+test('fieldvariablegetter_isEditable', () => {
   var field = new Blockly.FieldVariableGetter('text', 'name');
   // EDITABLE is true by default, but without a source block a field can't be
   // edited.
-  assertFalse('Field without a block is not editable',
-      field.isCurrentlyEditable());
-}
+  assert.isFalse(field.isCurrentlyEditable(), 'Field without a block is not editable');
+});
 
-function test_fieldvariablegetter_isEditableBlock() {
+test('fieldvariablegetter_isEditableBlock', () => {
   var field = new Blockly.FieldVariableGetter('text', 'name');
 
   var editableBlock = {
@@ -51,13 +50,11 @@ function test_fieldvariablegetter_isEditableBlock() {
   field.sourceBlock_ = editableBlock;
 
   // Variable getter fields aren't user editable.
-  assertFalse('Variable getter field should not be editable',
-      field.isCurrentlyEditable());
-}
+  assert.isFalse(field.isCurrentlyEditable(), 'Variable getter field should not be editable');
+});
 
-function test_fieldvariablegetter_isSerializable() {
+test('fieldvariablegetter_isSerializable', () => {
   var field = new Blockly.FieldVariableGetter('text', 'name');
   // Variable getter fields are serializable by default.
-  assertTrue('Variable getter field should be serializable',
-      field.SERIALIZABLE);
-}
+  assert.isTrue(field.SERIALIZABLE, 'Variable getter field should be serializable');
+});
