@@ -1,8 +1,10 @@
 import net from 'node:net';
-import {chromium} from 'playwright';
+import * as playwright from 'playwright';
 import webpack from 'webpack';
 import WebpackDevServer from 'webpack-dev-server';
 import makeConfig from '../webpack.config.js';
+
+const BROWSERS = ['chromium', 'firefox', 'webkit'];
 
 const PAGES = [
   'tests/jsunit/vertical_tests.html',
@@ -55,21 +57,25 @@ const main = async () => {
   await server.start();
 
   let failed = 0;
-  const browser = await chromium.launch();
-
   try {
-    for (const path of PAGES) {
-      const results = await runPage(browser, `http://127.0.0.1:${port}/${path}`);
-      const failures = results.filter(result => result.error);
-      failed += failures.length;
-      console.log(`${path}: ${results.length - failures.length} passed, ${failures.length} failed`);
-      for (const failure of failures) {
-        console.log(`  FAILED ${failure.title}`);
-        console.log(failure.error.replace(/^/gm, '    '));
+    for (const browserName of BROWSERS) {
+      const browser = await playwright[browserName].launch();
+      try {
+        for (const path of PAGES) {
+          const results = await runPage(browser, `http://127.0.0.1:${port}/${path}`);
+          const failures = results.filter(result => result.error);
+          failed += failures.length;
+          console.log(`${browserName} ${path}: ${results.length - failures.length} passed, ${failures.length} failed`);
+          for (const failure of failures) {
+            console.log(`  FAILED ${failure.title}`);
+            console.log(failure.error.replace(/^/gm, '    '));
+          }
+        }
+      } finally {
+        await browser.close();
       }
     }
   } finally {
-    await browser.close();
     await server.stop();
   }
   process.exitCode = failed ? 1 : 0;

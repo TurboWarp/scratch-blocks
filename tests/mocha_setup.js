@@ -12,7 +12,7 @@ window.addEventListener('load', () => {
     results.push({title: test.fullTitle(), error: null});
   });
   runner.on('fail', (test, error) => {
-    results.push({title: test.fullTitle(), error: error.stack || String(error)});
+    results.push({title: test.fullTitle(), error: error + '\n' + error.stack});
   });
   runner.on('end', () => {
     window.testResults = results;
