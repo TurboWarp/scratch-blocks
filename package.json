@@ -15,15 +15,13 @@
     "build": "webpack --mode production",
     "test:unit": "node tests/run_tests.mjs",
     "test:lint": "eslint .",
-    "test": "npm run test:unit",
-    "version": "json -f package.json -I -e \"this.repository.sha = '$(git log -n1 --pretty=format:%H)'\""
+    "test": "npm run test:unit"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "chai": "6.3.0",
     "eslint": "10.16.0",
     "globals": "17.14.0",
-    "json": "9.0.6",
     "mocha": "12.0.3",
     "playwright": "1.65.1",
     "webpack": "5.112.2",
