@@ -116,4 +116,6 @@ import './blocks_vertical/vertical_extensions.js';
 import './msg/messages.js';
 import './msg/scratch_msgs.js';
 
+window.Blockly = Blockly;
+
 export default Blockly;

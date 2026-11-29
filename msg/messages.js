@@ -22,11 +22,8 @@
  * @fileoverview English strings.
  * @author ascii@media.mit.edu (Andrew Sliwinski)
  */
-import goog from '../closure-library/closure/goog/base.js';
 import Blockly from '../core/blockly_namespace.js';
 import '../core/msg.js';
-
-goog.provide('Blockly.Msg.en');
 
 // Control blocks
 Blockly.Msg.CONTROL_FOREVER = 'forever';

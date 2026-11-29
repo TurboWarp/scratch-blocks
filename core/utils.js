@@ -41,16 +41,11 @@ import '../closure-library/closure/goog/useragent/useragent.js';
 Blockly.utils = Blockly.utils || {};
 
 /**
- * To allow ADVANCED_OPTIMIZATIONS, combining variable.name and variable['name']
- * is not possible. To access the exported Blockly.Msg.Something it needs to be
- * accessed through the exact name that was exported. Note, that all the exports
- * are happening as the last thing in the generated js files, so they won't be
- * accessible before JavaScript loads!
  * @return {!Object.<string, string>} The message array.
  * @private
  */
 Blockly.utils.getMessageArray_ = function() {
-  return goog.global['Blockly']['Msg'];
+  return Blockly.Msg;
 };
 
 /**

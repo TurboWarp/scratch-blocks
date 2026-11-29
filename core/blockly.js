@@ -606,10 +606,4 @@ if (!goog.global['console']) {
   };
 }
 
-// Export symbols that would otherwise be renamed by Closure compiler.
-if (!goog.global['Blockly']) {
-  goog.global['Blockly'] = {};
-}
-goog.global['Blockly']['getMainWorkspace'] = Blockly.getMainWorkspace;
-goog.global['Blockly']['goog'] = goog;
 Blockly.goog = goog;

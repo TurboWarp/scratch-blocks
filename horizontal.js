@@ -108,4 +108,6 @@ import './blocks_horizontal/wedo.js';
 import './msg/messages.js';
 import './msg/scratch_msgs.js';
 
+window.Blockly = Blockly;
+
 export default Blockly;

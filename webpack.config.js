@@ -14,11 +14,6 @@ module.exports = (env, argv) => ({
   output: {
     path: path.resolve(__dirname, 'dist'),
     filename: '[name].js',
-    library: {
-      name: 'Blockly',
-      type: 'window',
-      export: 'default'
-    },
     clean: true
   },
   performance: {
