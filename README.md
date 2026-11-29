@@ -2,7 +2,9 @@
 
 ## Playgrounds
 
- - **Vertical blocks**: https://turbowarp.github.io/scratch-blocks/tests/vertical_playground_compressed.html
+The most useful one is https://turbowarp.github.io/scratch-blocks/tests/vertical_playground_compressed.html
+
+There's some more listed on https://turbowarp.github.io/scratch-blocks/
 
 ## Local development
 
