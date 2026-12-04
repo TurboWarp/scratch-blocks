@@ -34,17 +34,6 @@ jobs:
         run: |
           npm ci
           npm run build
-       
-      - name: Upload built-dist
-        uses: actions/upload-artifact@v5.0.0
-        with:
-          name: built-dist
-          path: dist
-      - name: Upload built-media
-        uses: actions/upload-artifact@v5.0.0
-        with:
-          name: built-media
-          path: media
           
       - name: Clear out things
         run: |

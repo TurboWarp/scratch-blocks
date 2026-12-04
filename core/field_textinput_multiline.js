@@ -1,9 +1,7 @@
-'use strict';
-
-goog.provide('Blockly.FieldTextInputMultiline');
-
-goog.require('Blockly.BlockSvg.render');
-goog.require('Blockly.FieldTextInput');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './field_textinput.js';
+import './block_render_svg.js';
 
 Blockly.FieldTextInputMultiline = function(text, opt_validator, opt_restrictor) {
     Blockly.FieldTextInputMultiline.superClass_.constructor.call(this, text, opt_validator);

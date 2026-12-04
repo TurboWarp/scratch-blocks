@@ -1,10 +1,8 @@
-'use strict';
-
-goog.provide('Blockly.FieldExpandable');
-
-goog.require('Blockly.Field');
-goog.require('Blockly.BlockSvg');
-goog.require('Blockly.BlockSvg.render');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './field.js';
+import './block_svg.js';
+import './block_render_svg.js';
 
 /**
  * Class for a button field.

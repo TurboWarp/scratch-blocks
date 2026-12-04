@@ -27,8 +27,6 @@ import goog from '../closure-library/closure/goog/base.js';
 import Blockly from './blockly_namespace.js';
 import './colours.js';
 import './field.js';
-'use strict';
-
 // basic utility function
 const updateCheckColor = (field) => {
   const srcBlock = field.sourceBlock_;

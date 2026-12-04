@@ -8,7 +8,7 @@ module.exports = (env, argv) => ({
   mode: argv.mode || 'development',
   devtool: argv.mode === 'production' ? false : 'source-map',
   entry: {
-    vertical: './shim/vertical.js'
+    vertical: './vertical.js'
   },
   output: {
     path: path.resolve(__dirname, 'dist'),

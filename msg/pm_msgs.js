@@ -1,10 +1,7 @@
 // This file was automatically generated.  Do not modify.
 
-'use strict';
-
-goog.provide('Blockly.ScratchMsgs.pmLocales');
-
-goog.require('Blockly.ScratchMsgs');
+import Blockly from '../core/blockly_namespace.js';
+import '../core/scratch_msgs.js';
 
 Blockly.ScratchMsgs.pmLocales["de"] = {
     "PM_CONTROL_CASE": "fall %1%2",

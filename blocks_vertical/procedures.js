@@ -27,6 +27,7 @@ import Blockly from '../core/blockly_namespace.js';
 import '../core/blocks.js';
 import '../core/colours.js';
 import '../core/constants.js';
+
 import './vertical_extensions.js';
 
 Blockly.ScratchBlocks = Blockly.ScratchBlocks || {};

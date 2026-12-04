@@ -1,4 +1,6 @@
-goog.provide('Blockly.pathUtils');
+import Blockly from './blockly_namespace.js';
+
+Blockly.pathUtils = Blockly.pathUtils || {};
 
 Blockly.pathUtils.supportedCommands = { m: 2, l: 2, h: 1, v: 1, c: 6, s: 4, q: 4, t: 2, a: 7 };
 Blockly.pathUtils.commandXpos = { m: [1], l: [1], h: [1], v: [], c: [1, 3, 5], s: [1, 3], q: [1, 3], t: [1], a: [1, 6] };

@@ -1,5 +1,7 @@
-goog.provide('Blockly.Swatches');
-goog.require('Blockly.Xml')
+import Blockly from './blockly_namespace.js';
+import './xml.js';
+
+Blockly.Swatches = Blockly.Swatches || {};
 
 Blockly.Swatches.swatchList = [
     // motion

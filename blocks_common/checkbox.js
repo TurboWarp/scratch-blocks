@@ -1,15 +1,9 @@
 /**
  * @fileoverview Checkboxes for boolean inputs.
  */
-'use strict';
-
-goog.provide('Blockly.Blocks.checkbox');
-
-goog.require('Blockly.Blocks');
-
-goog.require('Blockly.Colours');
-
-goog.require('Blockly.constants');
+import Blockly from '../core/blockly_namespace.js';
+import '../core/blocks.js';
+import '../core/constants.js';
 
 Blockly.Blocks['checkbox'] = {
   /**
