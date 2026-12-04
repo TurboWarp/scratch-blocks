@@ -25,13 +25,8 @@ import goog from '../../base.js';
 import './roles.js';
 import './attributes.js';
 import './datatables.js';
-import '../../array/array.js';
 import '../../asserts/asserts.js';
-import '../../dom/dom.js';
-import '../../dom/tagname.js';
 import '../../object/object.js';
-import '../../string/string.js';
-
 goog.a11y = goog.a11y || {};
 goog.a11y.aria = goog.a11y.aria || {};
 
@@ -47,41 +42,6 @@ goog.a11y.aria.ARIA_PREFIX_ = 'aria-';
  * @private
  */
 goog.a11y.aria.ROLE_ATTRIBUTE_ = 'role';
-
-
-/**
- * A list of tag names for which we don't need to set ARIA role and states
- * because they have well supported semantics for screen readers or because
- * they don't contain content to be made accessible.
- * @private
- */
-goog.a11y.aria.TAGS_WITH_ASSUMED_ROLES_ = goog.object.createSet([
-  goog.dom.TagName.A, goog.dom.TagName.AREA, goog.dom.TagName.BUTTON,
-  goog.dom.TagName.HEAD, goog.dom.TagName.INPUT, goog.dom.TagName.LINK,
-  goog.dom.TagName.MENU, goog.dom.TagName.META, goog.dom.TagName.OPTGROUP,
-  goog.dom.TagName.OPTION, goog.dom.TagName.PROGRESS, goog.dom.TagName.STYLE,
-  goog.dom.TagName.SELECT, goog.dom.TagName.SOURCE, goog.dom.TagName.TEXTAREA,
-  goog.dom.TagName.TITLE, goog.dom.TagName.TRACK
-]);
-
-
-/**
- * A list of roles which are considered container roles.
- * Container roles are ARIA roles which use the aria-activedescendant property
- * to manage their active descendants or children. See
- * {@link http://www.w3.org/TR/wai-aria/states_and_properties
- * #aria-activedescendant} for more information.
- * @private @const {!Array<goog.a11y.aria.Role>}
- */
-goog.a11y.aria.CONTAINER_ROLES_ = [
-  goog.a11y.aria.Role.COMBOBOX, goog.a11y.aria.Role.GRID,
-  goog.a11y.aria.Role.GROUP, goog.a11y.aria.Role.LISTBOX,
-  goog.a11y.aria.Role.MENU, goog.a11y.aria.Role.MENUBAR,
-  goog.a11y.aria.Role.RADIOGROUP, goog.a11y.aria.Role.ROW,
-  goog.a11y.aria.Role.ROWGROUP, goog.a11y.aria.Role.TAB_LIST,
-  goog.a11y.aria.Role.TEXTBOX, goog.a11y.aria.Role.TOOLBAR,
-  goog.a11y.aria.Role.TREE, goog.a11y.aria.Role.TREEGRID
-];
 
 
 /**
@@ -169,68 +129,12 @@ goog.a11y.aria.setState = function(element, stateName, value) {
 
 
 /**
- * Toggles the ARIA attribute of an element.
- * Meant for attributes with a true/false value, but works with any attribute.
- * If the attribute does not have a true/false value, the following rules apply:
- * A not empty attribute will be removed.
- * An empty attribute will be set to true.
- * @param {!Element} el DOM node for which to set attribute.
- * @param {!(goog.a11y.aria.State|string)} attr ARIA attribute being set.
- *     Automatically adds prefix 'aria-' to the attribute name if the attribute
- *     is not an extra attribute.
- */
-goog.a11y.aria.toggleState = function(el, attr) {
-  var val = goog.a11y.aria.getState(el, attr);
-  if (!goog.string.isEmptyOrWhitespace(goog.string.makeSafe(val)) &&
-      !(val == 'true' || val == 'false')) {
-    goog.a11y.aria.removeState(el, /** @type {!goog.a11y.aria.State} */ (attr));
-    return;
-  }
-  goog.a11y.aria.setState(el, attr, val == 'true' ? 'false' : 'true');
-};
-
-
-/**
  * Remove the state or property for the element.
  * @param {!Element} element DOM node where we set state.
  * @param {!goog.a11y.aria.State} stateName State name.
  */
 goog.a11y.aria.removeState = function(element, stateName) {
   element.removeAttribute(goog.a11y.aria.getAriaAttributeName_(stateName));
-};
-
-
-/**
- * Gets value of specified state or property.
- * @param {!Element} element DOM node to get state from.
- * @param {!goog.a11y.aria.State|string} stateName State name.
- * @return {string} Value of the state attribute.
- */
-goog.a11y.aria.getState = function(element, stateName) {
-  // TODO(user): return properly typed value result --
-  // boolean, number, string, null. We should be able to chain
-  // getState(...) and setState(...) methods.
-
-  var attr =
-      /** @type {string|number|boolean} */ (
-          element.getAttribute(
-              goog.a11y.aria.getAriaAttributeName_(stateName)));
-  var isNullOrUndefined = attr == null || attr == undefined;
-  return isNullOrUndefined ? '' : String(attr);
-};
-
-
-/**
- * Returns the activedescendant element for the input element by
- * using the activedescendant ARIA property of the given element.
- * @param {!Element} element DOM node to get activedescendant
- *     element for.
- * @return {?Element} DOM node of the activedescendant, if found.
- */
-goog.a11y.aria.getActiveDescendant = function(element) {
-  var id =
-      goog.a11y.aria.getState(element, goog.a11y.aria.State.ACTIVEDESCENDANT);
-  return goog.dom.getOwnerDocument(element).getElementById(id);
 };
 
 
@@ -252,157 +156,12 @@ goog.a11y.aria.setActiveDescendant = function(element, activeElement) {
 
 
 /**
- * Gets the label of the given element.
- * @param {!Element} element DOM node to get label from.
- * @return {string} label The label.
- */
-goog.a11y.aria.getLabel = function(element) {
-  return goog.a11y.aria.getState(element, goog.a11y.aria.State.LABEL);
-};
-
-
-/**
  * Sets the label of the given element.
  * @param {!Element} element DOM node to set label to.
  * @param {string} label The label to set.
  */
 goog.a11y.aria.setLabel = function(element, label) {
   goog.a11y.aria.setState(element, goog.a11y.aria.State.LABEL, label);
-};
-
-
-/**
- * Asserts that the element has a role set if it's not an HTML element whose
- * semantics is well supported by most screen readers.
- * Only to be used internally by the ARIA library in goog.a11y.aria.*.
- * @param {!Element} element The element to assert an ARIA role set.
- * @param {!IArrayLike<string>} allowedRoles The child roles of
- * the roles.
- */
-goog.a11y.aria.assertRoleIsSetInternalUtil = function(element, allowedRoles) {
-  if (goog.a11y.aria.TAGS_WITH_ASSUMED_ROLES_[element.tagName]) {
-    return;
-  }
-  var elementRole = /** @type {string}*/ (goog.a11y.aria.getRole(element));
-  goog.asserts.assert(
-      elementRole != null, 'The element ARIA role cannot be null.');
-
-  goog.asserts.assert(
-      goog.array.contains(allowedRoles, elementRole),
-      'Non existing or incorrect role set for element.' +
-          'The role set is "' + elementRole + '". The role should be any of "' +
-          allowedRoles + '". Check the ARIA specification for more details ' +
-          'http://www.w3.org/TR/wai-aria/roles.');
-};
-
-
-/**
- * Gets the boolean value of an ARIA state/property.
- * @param {!Element} element The element to get the ARIA state for.
- * @param {!goog.a11y.aria.State|string} stateName the ARIA state name.
- * @return {?boolean} Boolean value for the ARIA state value or null if
- *     the state value is not 'true', not 'false', or not set.
- */
-goog.a11y.aria.getStateBoolean = function(element, stateName) {
-  var attr =
-      /** @type {string|boolean|null} */ (element.getAttribute(
-          goog.a11y.aria.getAriaAttributeName_(stateName)));
-  goog.asserts.assert(
-      goog.isBoolean(attr) || attr == null || attr == 'true' ||
-      attr == 'false');
-  if (attr == null) {
-    return attr;
-  }
-  return goog.isBoolean(attr) ? attr : attr == 'true';
-};
-
-
-/**
- * Gets the number value of an ARIA state/property.
- * @param {!Element} element The element to get the ARIA state for.
- * @param {!goog.a11y.aria.State|string} stateName the ARIA state name.
- * @return {?number} Number value for the ARIA state value or null if
- *     the state value is not a number or not set.
- */
-goog.a11y.aria.getStateNumber = function(element, stateName) {
-  var attr =
-      /** @type {string|number} */ (
-          element.getAttribute(
-              goog.a11y.aria.getAriaAttributeName_(stateName)));
-  goog.asserts.assert(
-      (attr == null || !isNaN(Number(attr))) && !goog.isBoolean(attr));
-  return attr == null ? null : Number(attr);
-};
-
-
-/**
- * Gets the string value of an ARIA state/property.
- * @param {!Element} element The element to get the ARIA state for.
- * @param {!goog.a11y.aria.State|string} stateName the ARIA state name.
- * @return {?string} String value for the ARIA state value or null if
- *     the state value is empty string or not set.
- */
-goog.a11y.aria.getStateString = function(element, stateName) {
-  var attr =
-      element.getAttribute(goog.a11y.aria.getAriaAttributeName_(stateName));
-  goog.asserts.assert(
-      (attr == null || goog.isString(attr)) &&
-      (attr == '' || isNaN(Number(attr))) && attr != 'true' && attr != 'false');
-  return (attr == null || attr == '') ? null : attr;
-};
-
-
-/**
- * Gets array of strings value of the specified state or
- * property for the element.
- * Only to be used internally by the ARIA library in goog.a11y.aria.*.
- * @param {!Element} element DOM node to get state from.
- * @param {!goog.a11y.aria.State} stateName State name.
- * @return {!IArrayLike<string>} string Array
- *     value of the state attribute.
- */
-goog.a11y.aria.getStringArrayStateInternalUtil = function(element, stateName) {
-  var attrValue =
-      element.getAttribute(goog.a11y.aria.getAriaAttributeName_(stateName));
-  return goog.a11y.aria.splitStringOnWhitespace_(attrValue);
-};
-
-
-/**
- * Returns true if element has an ARIA state/property, false otherwise.
- * @param {!Element} element The element to get the ARIA state for.
- * @param {!goog.a11y.aria.State|string} stateName the ARIA state name.
- * @return {boolean}
- */
-goog.a11y.aria.hasState = function(element, stateName) {
-  return element.hasAttribute(goog.a11y.aria.getAriaAttributeName_(stateName));
-};
-
-
-/**
- * Returns whether the element has a container ARIA role.
- * Container roles are ARIA roles that use the aria-activedescendant property
- * to manage their active descendants or children. See
- * {@link http://www.w3.org/TR/wai-aria/states_and_properties
- * #aria-activedescendant} for more information.
- * @param {!Element} element
- * @return {boolean}
- */
-goog.a11y.aria.isContainerRole = function(element) {
-  var role = goog.a11y.aria.getRole(element);
-  return goog.array.contains(goog.a11y.aria.CONTAINER_ROLES_, role);
-};
-
-
-/**
- * Splits the input stringValue on whitespace.
- * @param {string} stringValue The value of the string to split.
- * @return {!IArrayLike<string>} string Array
- *     value as result of the split.
- * @private
- */
-goog.a11y.aria.splitStringOnWhitespace_ = function(stringValue) {
-  return stringValue ? stringValue.split(/\s+/) : [];
 };
 
 

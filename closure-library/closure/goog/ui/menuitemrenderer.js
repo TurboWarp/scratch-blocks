@@ -160,30 +160,6 @@ goog.ui.MenuItemRenderer.prototype.decorate = function(item, element) {
 
 
 /**
- * Takes a menu item's root element, and sets its content to the given text
- * caption or DOM structure.  Overrides the superclass immplementation by
- * making sure that the checkbox structure (for selectable/checkable menu
- * items) is preserved.
- * @param {Element} element The item's root element.
- * @param {goog.ui.ControlContent} content Text caption or DOM structure to be
- *     set as the item's content.
- * @override
- */
-goog.ui.MenuItemRenderer.prototype.setContent = function(element, content) {
-  // Save the checkbox element, if present.
-  var contentElement = this.getContentElement(element);
-  var checkBoxElement =
-      this.hasCheckBoxStructure(element) ? contentElement.firstChild : null;
-  goog.ui.MenuItemRenderer.superClass_.setContent.call(this, element, content);
-  if (checkBoxElement && !this.hasCheckBoxStructure(element)) {
-    // The call to setContent() blew away the checkbox element; reattach it.
-    contentElement.insertBefore(
-        checkBoxElement, contentElement.firstChild || null);
-  }
-};
-
-
-/**
  * Returns true if the element appears to have a proper menu item structure by
  * checking whether its first child has the appropriate structural class name.
  * @param {Element} element Element to check.

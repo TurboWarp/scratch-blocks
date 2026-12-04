@@ -151,15 +151,6 @@ goog.ui.registry.getDecorator = function(element) {
 
 
 /**
- * Resets the global renderer and decorator registry.
- */
-goog.ui.registry.reset = function() {
-  goog.ui.registry.defaultRenderers_ = {};
-  goog.ui.registry.decoratorFunctions_ = {};
-};
-
-
-/**
  * Map of {@link goog.ui.Component} constructor unique IDs to the constructors
  * of their default {@link goog.ui.Renderer}s.
  * @type {Object}

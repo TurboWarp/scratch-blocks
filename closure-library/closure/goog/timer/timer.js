@@ -133,15 +133,6 @@ goog.Timer.prototype.timer_ = null;
 
 
 /**
- * Gets the interval of the timer.
- * @return {number} interval Number of ms between ticks.
- */
-goog.Timer.prototype.getInterval = function() {
-  return this.interval_;
-};
-
-
-/**
  * Sets the interval of the timer.
  * @param {number} interval Number of ms between ticks.
  */
