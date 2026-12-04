@@ -50,6 +50,11 @@ Blockly.Connection = function(source, type) {
         source.workspace.connectionDBList[Blockly.OPPOSITE_TYPE[type]];
     this.hidden_ = !this.db_;
   }
+  /**
+   * @type {?number}
+   * @private
+   */
+  this.outputShape_ = null;
 };
 
 /**
@@ -64,6 +69,8 @@ Blockly.Connection.REASON_DIFFERENT_WORKSPACES = 5;
 Blockly.Connection.REASON_SHADOW_PARENT = 6;
 // Fixes #1127, but may be the wrong solution.
 Blockly.Connection.REASON_CUSTOM_PROCEDURE = 7;
+Blockly.Connection.REASON_DRAG_DUPLICATE = 8;
+Blockly.Connection.REASON_DUAL_CONNECTION = 9;
 
 /**
  * Connection this connection connects to.  Null if not connected.
@@ -299,9 +306,11 @@ Blockly.Connection.prototype.canConnectWithReason_ = function(target) {
     var blockA = this.sourceBlock_;
     var blockB = target.getSourceBlock();
     var superiorConn = this;
+    var inferiorConn = target;
   } else {
     var blockB = this.sourceBlock_;
     var blockA = target.getSourceBlock();
+    var inferiorConn = this;
     var superiorConn = target;
   }
   if (blockA && blockA == blockB) {
@@ -324,6 +333,18 @@ Blockly.Connection.prototype.canConnectWithReason_ = function(target) {
     // And hack to fix #1534: Fail attempts to connect anything but a
     // defnoreturn block to a prototype block.
     return Blockly.Connection.REASON_CUSTOM_PROCEDURE;
+  } else if (
+    (this.targetConnection && this.targetConnection.sourceBlock_ && this.targetConnection.sourceBlock_.canDragDuplicate()) || 
+    (target.targetConnection && target.targetConnection.sourceBlock_ && target.targetConnection.sourceBlock_.canDragDuplicate())
+  ) {
+    return Blockly.Connection.REASON_DRAG_DUPLICATE;
+  } else if (
+    (superiorConn == blockA.outputConnection && ((blockA.previousConnection && blockA.previousConnection.targetConnection) || (blockA.nextConnection && blockA.nextConnection.targetConnection))) ||
+    (inferiorConn == blockB.outputConnection && ((blockB.previousConnection && blockB.previousConnection.targetConnection) || (blockB.nextConnection && blockB.nextConnection.targetConnection))) ||
+    (superiorConn == blockA.nextConnection && blockA.outputConnection && blockA.outputConnection.targetConnection) ||
+    (inferiorConn == blockB.previousConnection && blockB.outputConnection && blockB.outputConnection.targetConnection)
+  ) {
+    return Blockly.Connection.REASON_DUAL_CONNECTION;
   }
   return Blockly.Connection.CAN_CONNECT;
 };
@@ -351,11 +372,17 @@ Blockly.Connection.prototype.checkConnection_ = function(target) {
     case Blockly.Connection.REASON_CHECKS_FAILED:
       var msg = 'Connection checks failed. ';
       msg += this + ' expected '  + this.check_ + ', found ' + target.check_;
-      throw msg;
+      //throw msg;
+      console.warn(msg);
+      break;
     case Blockly.Connection.REASON_SHADOW_PARENT:
       throw 'Connecting non-shadow to shadow block.';
     case Blockly.Connection.REASON_CUSTOM_PROCEDURE:
       throw 'Trying to replace a shadow on a custom procedure definition.';
+    case Blockly.Connection.REASON_DRAG_DUPLICATE:
+      // let it happen
+      break;
+      //throw 'Trying to replace a shadow on a drag duplicate block.';
     default:
       throw 'Unknown connection failure: this should never happen!';
   }
@@ -508,13 +535,23 @@ Blockly.Connection.prototype.connect = function(otherConnection) {
   }
   this.checkConnection_(otherConnection);
   // Determine which block is superior (higher in the source stack).
+  var superior
+  var inferior
   if (this.isSuperior()) {
     // Superior block.
-    this.connect_(otherConnection);
+    superior = this;
+    inferior = otherConnection;
   } else {
     // Inferior block.
-    otherConnection.connect_(this);
+    superior = otherConnection;
+    inferior = this;
   }
+
+  let block = inferior.getSourceBlock();
+  let originalShape = block.getOutputShape();
+  superior.connect_(inferior);
+  let newShape = block.getOutputShape();
+  if (originalShape !== newShape && block.rendered) block.render();
 };
 
 /**
@@ -691,22 +728,19 @@ Blockly.Connection.prototype.setCheck = function(check) {
   return this;
 };
 
+Blockly.Connection.prototype.setOutputShape = function(outputShape) {
+  this.outputShape_ = outputShape;
+};
+
 /**
  * Returns a shape enum for this connection.
  * Used in scratch-blocks to draw unoccupied inputs.
  * @return {number} Enum representing shape.
  */
 Blockly.Connection.prototype.getOutputShape = function() {
+  if (this.outputShape_) return this.outputShape_;
   if (!this.check_) return Blockly.OUTPUT_SHAPE_ROUND;
-  if (this.check_.indexOf('Boolean') !== -1) {
-    return Blockly.OUTPUT_SHAPE_HEXAGONAL;
-  }
-  if (this.check_.indexOf('Number') !== -1) {
-    return Blockly.OUTPUT_SHAPE_ROUND;
-  }
-  if (this.check_.indexOf('String') !== -1) {
-    return Blockly.OUTPUT_SHAPE_SQUARE;
-  }
+  if (this.check_.includes("Boolean")) return Blockly.OUTPUT_SHAPE_HEXAGONAL;
   return Blockly.OUTPUT_SHAPE_ROUND;
 };
 

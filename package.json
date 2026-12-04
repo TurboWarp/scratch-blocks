@@ -15,7 +15,8 @@
     "build": "webpack --mode production",
     "test:unit": "node tests/run_tests.mjs",
     "test:lint": "eslint .",
-    "test": "npm run test:unit"
+    "test": "npm run test:unit",
+    "pm:translate": "node ./pm-i18n/create-en.js && node ./pm-i18n/sync.js && node ./pm-i18n/create-js.js"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -26,6 +27,6 @@
     "playwright": "1.65.1",
     "webpack": "5.112.2",
     "webpack-cli": "6.0.1",
-    "webpack-dev-server": "6.1.0"
+    "scratch-l10n": "3.16.20231013034330"
   }
 }

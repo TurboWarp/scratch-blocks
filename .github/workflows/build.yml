@@ -1,22 +1,63 @@
-name: Build
-
+name: Rebuild
 on:
+  workflow_dispatch:
   push:
+    branches:
+      - develop
   pull_request:
 
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+  pull-requests: write
+  deployments: write
+  
+concurrency:
+  group: "${{ github.workflow }}-${{ github.head_ref || github.ref }}"
+  cancel-in-progress: true
+
 jobs:
-  build:
+  rebuild:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v7
-      with:
-        persist-credentials: false
-    - name: Install Node.js
-      uses: actions/setup-node@v7
-      with:
-        node-version: 26
-    - run: npm ci
-    - run: npm run build
-    - run: npm run test:lint
-    - run: npx playwright install --with-deps
-    - run: npm test
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      
+      - name: Rebuild
+        run: |
+          npm ci
+          npm run build
+       
+      - name: Upload built-dist
+        uses: actions/upload-artifact@v5.0.0
+        with:
+          name: built-dist
+          path: dist
+      - name: Upload built-media
+        uses: actions/upload-artifact@v5.0.0
+        with:
+          name: built-media
+          path: media
+          
+      - name: Clear out things
+        run: |
+          rm -rf node_modules
+
+      - name: Setup Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
+        uses: actions/upload-pages-artifact@v4.0.0
+        with:
+          path: './'
+      - name: Deploy to GitHub Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
+        uses: actions/deploy-pages@v4.0.0

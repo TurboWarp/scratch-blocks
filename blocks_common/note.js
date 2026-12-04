@@ -45,12 +45,9 @@ Blockly.Blocks['note'] = {
           "value": 60
         }
       ],
+      "output": null,
       "outputShape": Blockly.OUTPUT_SHAPE_ROUND,
-      "output": "Number",
-      "colour": Blockly.Colours.textField,
-      "colourSecondary": Blockly.Colours.textField,
-      "colourTertiary": Blockly.Colours.textField,
-      "colourQuaternary": Blockly.Colours.textField
+      "extensions": ["colours_textfield"]
     });
   }
 };

@@ -53,7 +53,7 @@ import '../closure-library/closure/goog/useragent/useragent.js';
 Blockly.FieldNumber = function(opt_value, opt_min, opt_max, opt_precision,
     opt_validator) {
   var numRestrictor = this.getNumRestrictor(opt_min, opt_max, opt_precision);
-  opt_value = (opt_value && !isNaN(opt_value)) ? String(opt_value) : '0';
+  opt_value = (opt_value && !isNaN(opt_value)) ? String(opt_value) : '';
   Blockly.FieldNumber.superClass_.constructor.call(
       this, opt_value, opt_validator, numRestrictor);
   this.addArgType('number');
@@ -137,6 +137,15 @@ Blockly.FieldNumber.prototype.getNumRestrictor = function(opt_min, opt_max,
   if (this.exponentialAllowed_) {
     pattern += "|[eE]";
   }
+  if (this.binaryAllowed_) {
+    pattern += "|[bB]";
+  }
+  if (this.hexAllowed_) {
+    pattern += "|[aAbBcCdDeEfFxX]";
+  }
+  if (this.octalAllowed_) {
+    pattern += "|[oO]";
+  }
   return new RegExp(pattern);
 };
 
@@ -154,6 +163,9 @@ Blockly.FieldNumber.prototype.setConstraints_ = function(opt_min, opt_max,
   this.negativeAllowed_ = (typeof opt_min == 'undefined') || isNaN(opt_min) ||
       opt_min < 0;
   this.exponentialAllowed_ = this.decimalAllowed_;
+  this.binaryAllowed_ = true; // feel free to make these conditional or whatever
+  this.hexAllowed_ = true;
+  this.octalAllowed_ = true;
 };
 
 /**

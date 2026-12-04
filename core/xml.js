@@ -232,9 +232,7 @@ Blockly.Xml.blockToDom = function(block, opt_noId) {
       element.appendChild(container);
     }
   }
-  if (block.inputsInlineDefault != block.inputsInline) {
-    element.setAttribute('inline', block.inputsInline);
-  }
+  element.setAttribute('inline', block.inputsInline);
   if (block.isCollapsed()) {
     element.setAttribute('collapsed', true);
   }
@@ -294,7 +292,9 @@ Blockly.Xml.scratchCommentToDom_ = function(block, element) {
           xy.x));
       commentElement.setAttribute('y', xy.y);
       commentElement.setAttribute('minimized', block.comment.isMinimized());
-
+      if (block.comment.data_) {
+        commentElement.setAttribute('data', JSON.stringify(block.comment.data_));
+      }
     }
     element.appendChild(commentElement);
   }
@@ -717,11 +717,13 @@ Blockly.Xml.domToBlockHeadless_ = function(xmlBlock, workspace) {
         var bubbleX = parseInt(xmlChild.getAttribute('x'), 10);
         var bubbleY = parseInt(xmlChild.getAttribute('y'), 10);
         var minimized = xmlChild.getAttribute('minimized') || false;
+        var data = JSON.parse(xmlChild.getAttribute('data') || '{}');
 
         // Note bubbleX and bubbleY can be NaN, but the ScratchBlockComment
         // constructor will handle that.
         block.setCommentText(xmlChild.textContent, commentId, bubbleX, bubbleY,
             minimized == 'true');
+        block.comment.data_ = data;
 
         var visible = xmlChild.getAttribute('pinned');
         if (visible && !block.isInFlyout) {
@@ -730,6 +732,7 @@ Blockly.Xml.domToBlockHeadless_ = function(xmlBlock, workspace) {
           setTimeout(function() {
             if (block.comment && block.comment.setVisible) {
               block.comment.setVisible(visible == 'true');
+              block.comment.bubble_.setData(data);
             }
           }, 1);
         }
@@ -767,9 +770,16 @@ Blockly.Xml.domToBlockHeadless_ = function(xmlBlock, workspace) {
         if (childBlockElement) {
           blockChild = Blockly.Xml.domToBlockHeadless_(childBlockElement,
               workspace);
-          if (blockChild.outputConnection) {
+          if (input.type == Blockly.INPUT_VALUE) {
             input.connection.connect(blockChild.outputConnection);
-          } else if (blockChild.previousConnection) {
+          } else if (input.type == Blockly.NEXT_STATEMENT) {
+            if (blockChild.type === 'argument_reporter_command') {
+              // Hard code procedure command blocks to use this check.
+              if (input.sourceBlock_.type === 'procedures_prototype') {
+                blockChild.previousConnection.setCheck('argumentReporterCommand');
+              }
+            }
+
             input.connection.connect(blockChild.previousConnection);
           } else {
             goog.asserts.fail(
@@ -803,6 +813,8 @@ Blockly.Xml.domToBlockHeadless_ = function(xmlBlock, workspace) {
   var inline = xmlBlock.getAttribute('inline');
   if (inline) {
     block.setInputsInline(inline == 'true');
+  } else {
+    block.setInputsInline(true);
   }
   var disabled = xmlBlock.getAttribute('disabled');
   if (disabled) {
@@ -897,7 +909,7 @@ Blockly.Xml.domToField_ = function(block, fieldName, xml) {
   if (field.referencesVariables()) {
     Blockly.Xml.domToFieldVariable_(workspace, xml, text, field);
   } else {
-    field.setValue(text);
+    field.setValue(text, true);
   }
 };
 

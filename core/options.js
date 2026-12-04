@@ -44,7 +44,7 @@ Blockly.Options = function(options) {
     var hasDisable = false;
     var hasSounds = false;
   } else {
-    if (!options['toolbox'] && Blockly.Blocks.defaultToolbox) {
+    if (!options['toolbox'] && Blockly.Blocks.defaultToolbox && !options['noToolbox']) {
       var oParser = new DOMParser();
       var dom = oParser.parseFromString(Blockly.Blocks.defaultToolbox, 'text/xml');
       options['toolbox'] = dom.documentElement;
@@ -59,6 +59,10 @@ Blockly.Options = function(options) {
     var hasCollapse = options['collapse'];
     if (hasCollapse === undefined) {
       hasCollapse = hasCategories;
+    }
+    var hasExternal = options['externalInputs'];
+    if (hasExternal === undefined) {
+      hasExternal = hasCategories;
     }
     var hasComments = options['comments'];
     if (hasComments === undefined) {
@@ -119,6 +123,7 @@ Blockly.Options = function(options) {
   this.RTL = rtl;
   this.oneBasedIndex = oneBasedIndex;
   this.collapse = hasCollapse;
+  this.externalInputs = hasExternal;
   this.comments = hasComments;
   this.disable = hasDisable;
   this.readOnly = readOnly;

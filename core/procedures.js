@@ -47,6 +47,14 @@ Blockly.Procedures = Blockly.Procedures || {};
 Blockly.Procedures.NAME_TYPE = Blockly.PROCEDURE_CATEGORY_NAME;
 
 /**
+ * All global blocks.
+ * @type {Map<proccode, mutation>}
+ */
+Blockly.Procedures.GLOBAL_BLOCKS = new Map();
+
+/**
+ * CURRENTLY UNUSED
+ * 
  * Find all user-created procedure definitions in a workspace.
  * @param {!Blockly.Workspace} root Root workspace.
  * @return {!Array.<!Array.<!Array>>} Pair of arrays, the
@@ -70,6 +78,7 @@ Blockly.Procedures.allProcedures = function(root) {
       }
     }
   }
+
   proceduresNoReturn.sort(Blockly.Procedures.procTupleComparator_);
   proceduresReturn.sort(Blockly.Procedures.procTupleComparator_);
   return [proceduresNoReturn, proceduresReturn];
@@ -92,6 +101,21 @@ Blockly.Procedures.allProcedureMutations = function(root) {
       }
     }
   }
+
+  var globalMutationIterator = Blockly.Procedures.GLOBAL_BLOCKS.values();
+  var item = globalMutationIterator.next();
+  while (!item.done) {
+    var mutation = item.value;
+    var proccode = mutation.getAttribute("proccode");
+
+    var exists = mutations.find((m) => m.getAttribute("proccode") === proccode);
+    if (!exists) {
+      mutations.push(mutation);
+    }
+
+    item = globalMutationIterator.next();
+  }
+
   return mutations;
 };
 
@@ -223,16 +247,86 @@ Blockly.Procedures.flyoutCategory = function(workspace) {
   var xmlList = [];
 
   Blockly.Procedures.addCreateButton_(workspace, xmlList);
-
-  // Create call blocks for each procedure defined in the workspace
+  
   var mutations = Blockly.Procedures.allProcedureMutations(workspace);
   mutations = Blockly.Procedures.sortProcedureMutations_(mutations);
+  
+  var returnBlock = goog.dom.createDom('block');
+  returnBlock.setAttribute('type', Blockly.PROCEDURES_RETURN_BLOCK_TYPE);
+  var returnBlockValue = goog.dom.createDom('value');
+  returnBlockValue.setAttribute('name', 'VALUE');
+  var returnBlockShadow = goog.dom.createDom('shadow');
+  returnBlockShadow.setAttribute('type', 'text');
+  returnBlockValue.appendChild(returnBlockShadow);
+  returnBlock.appendChild(returnBlockValue);
+  xmlList.push(returnBlock);
+
+  var seperator = goog.dom.createDom('sep');
+  seperator.setAttribute('gap', 36);
+  xmlList.push(seperator);
+
+  if (mutations.length > 0) {
+    var setBlock = goog.dom.createDom('block');
+    setBlock.setAttribute('type', 'procedures_set');
+    var setBlockValue = goog.dom.createDom('value');
+    setBlockValue.setAttribute('name', 'VALUE');
+    var setBlockShadow = goog.dom.createDom('shadow');
+    setBlockShadow.setAttribute('type', 'text');
+    setBlockValue.appendChild(setBlockShadow);
+    setBlock.appendChild(setBlockValue);
+    xmlList.push(setBlock);
+
+    var reevaluateBlock = goog.dom.createDom('block');
+    reevaluateBlock.setAttribute('type', 'procedures_reevaluate');
+    xmlList.push(reevaluateBlock);
+
+    var seperator = goog.dom.createDom('sep');
+    seperator.setAttribute('gap', 36);
+    xmlList.push(seperator);
+  }
+
+  // Create call blocks for each procedure defined in the workspace
+  if (Blockly.Procedures.GLOBAL_BLOCKS.size) {
+    // If there are global blocks, render them separately.
+    xmlList.splice(xmlList.length - 1, 1); // Remove the last unnecessary separator.
+
+    var globalLabel = ScratchBlocks.goog.dom.createDom('label');
+    globalLabel.setAttribute('text', Blockly.Msg.PM_PROCEDURE_GLOBAL_LABEL);
+    xmlList.push(globalLabel);
+
+    for (var i = mutations.length - 1; i >= 0; i--) {
+      var isGlobal = mutations[i].getAttribute('global');
+      if (isGlobal !== 'true') continue;
+
+      var mutation = mutations[i].cloneNode(false);
+      var procCode = mutation.getAttribute('proccode');
+      var returnType = Blockly.Procedures.getProcedureReturnType(procCode, workspace);
+      if (returnType !== Blockly.PROCEDURES_CALL_TYPE_STATEMENT) {
+        mutation.setAttribute('return', JSON.stringify(returnType));
+      }
+      // <block type="procedures_call">
+      //   <mutation ...></mutation>
+      // </block>
+      var block = goog.dom.createDom('block');
+      block.setAttribute('type', 'procedures_call');
+      block.setAttribute('gap', 12);
+      block.appendChild(mutation);
+
+      xmlList.push(block);
+      mutations.splice(i, 1); // Remove this entry so it doesnt show in the 'local' section
+    }
+
+    var privateLabel = ScratchBlocks.goog.dom.createDom('label');
+    privateLabel.setAttribute('text', Blockly.Msg.PM_PROCEDURE_PRIVATE_LABEL);
+    xmlList.push(privateLabel);
+  }
+
   for (var i = 0; i < mutations.length; i++) {
     var mutation = mutations[i].cloneNode(false);
     var procCode = mutation.getAttribute('proccode');
     var returnType = Blockly.Procedures.getProcedureReturnType(procCode, workspace);
     if (returnType !== Blockly.PROCEDURES_CALL_TYPE_STATEMENT) {
-      mutation.setAttribute('return', returnType);
+      mutation.setAttribute('return', JSON.stringify(returnType));
     }
     // <block type="procedures_call">
     //   <mutation ...></mutation>
@@ -242,32 +336,6 @@ Blockly.Procedures.flyoutCategory = function(workspace) {
     block.setAttribute('gap', 12);
     block.appendChild(mutation);
     xmlList.push(block);
-  }
-
-  var showReturn = (
-    Blockly.Procedures.DEFAULT_ENABLE_RETURNS ?
-    mutations.length > 0 :
-    workspace.procedureReturnsEnabled
-  );
-  if (showReturn) {
-    var returnBlock = goog.dom.createDom('block');
-    returnBlock.setAttribute('type', Blockly.PROCEDURES_RETURN_BLOCK_TYPE);
-    returnBlock.setAttribute('gap', 12);
-    var returnBlockValue = goog.dom.createDom('value');
-    returnBlockValue.setAttribute('name', 'VALUE');
-    var returnBlockShadow = goog.dom.createDom('shadow');
-    returnBlockShadow.setAttribute('type', 'text');
-    var returnBlockField = goog.dom.createDom('field');
-    returnBlockField.setAttribute('name', 'TEXT');
-    returnBlockShadow.appendChild(returnBlockField);
-    returnBlockValue.appendChild(returnBlockShadow);
-    returnBlock.appendChild(returnBlockValue);
-    xmlList.unshift(returnBlock);
-
-    var returnDocsButton = goog.dom.createDom('button');
-    returnDocsButton.setAttribute('callbackkey', 'OPEN_RETURN_DOCS');
-    returnDocsButton.setAttribute('text', Blockly.Msg.PROCEDURES_DOCS);
-    xmlList.unshift(returnDocsButton);
   }
 
   return xmlList;
@@ -362,6 +430,18 @@ Blockly.Procedures.mutateCallersAndPrototype = function(name, ws, mutation) {
             caller, 'mutation', null, oldMutation, newMutation));
       }
     }
+
+    // Remove this item from the global block list (even if it isnt a global)
+    // in case The proccode was changed.
+    if (name !== mutation.getAttribute('proccode')) {
+      Blockly.Procedures.GLOBAL_BLOCKS.delete(name);
+    }
+
+    // Force update the block color
+    defineBlock._updateStackColorTick = true;
+    Blockly.Extensions.apply("procedure_custom_color", defineBlock);
+    Blockly.Extensions.apply("procedure_custom_color", prototypeBlock);
+
     Blockly.Events.setGroup(false);
   } else {
     alert('No define block on workspace'); // TODO decide what to do about this.
@@ -382,6 +462,12 @@ Blockly.Procedures.getDefineBlock = function(procCode, workspace) {
     if (blocks[i].type == Blockly.PROCEDURES_DEFINITION_BLOCK_TYPE) {
       var prototypeBlock = blocks[i].getInput('custom_block').connection.targetBlock();
       if (prototypeBlock.getProcCode && prototypeBlock.getProcCode() == procCode) {
+        // Secretly force a mutation update in the prototype for global procedures.
+        if (prototypeBlock.global_) {
+          prototypeBlock.return_ = Blockly.Procedures.getBlockReturnType(blocks[i]);
+          Blockly.Procedures.GLOBAL_BLOCKS.set(procCode, prototypeBlock.mutationToDom());
+        }
+
         return blocks[i];
       }
     }
@@ -443,6 +529,20 @@ Blockly.Procedures.createProcedureDefCallback_ = function(workspace) {
 Blockly.Procedures.createProcedureCallbackFactory_ = function(workspace) {
   return function(mutation) {
     if (mutation) {
+      // Check if the arguments and proccode are being used by another custom block.
+      var proccode = mutation.getAttribute("proccode");
+      var argNames = JSON.parse(mutation.getAttribute("argumentNames"));
+      var usedProccodes = Blockly.Procedures.allProcedureMutations(workspace);
+      var proccodeInUse = usedProccodes.find((p) => {
+        return p.getAttribute("proccode") === proccode &&
+          mutation.getAttribute("global") !== p.getAttribute("global")
+          JSON.parse(p.getAttribute("argumentNames")).every((a) => argNames.includes(a))
+      });
+      if (proccodeInUse) {
+        alert(Blockly.Msg.PM_PROCCODE_USED);
+        return;
+      }
+
       var blockText = '<xml>' +
           '<block type="procedures_definition">' +
           '<statement name="custom_block">' +
@@ -467,6 +567,7 @@ Blockly.Procedures.createProcedureCallbackFactory_ = function(workspace) {
       block.moveBy(posX / scale, (-workspace.scrollY + 30) / scale);
       block.scheduleSnapAndBump();
       Blockly.Events.setGroup(false);
+      workspace.markFocused();
     }
   };
 };
@@ -505,6 +606,7 @@ Blockly.Procedures.editProcedureCallback_ = function(block) {
     block = Blockly.Procedures.getPrototypeBlock(
         block.getProcCode(), workspaceToSearch);
   }
+
   // Block now refers to the procedure prototype block, it is safe to proceed.
   Blockly.Procedures.externalProcedureDefCallback(
       block.mutationToDom(),
@@ -521,8 +623,31 @@ Blockly.Procedures.editProcedureCallback_ = function(block) {
 Blockly.Procedures.editProcedureCallbackFactory_ = function(block) {
   return function(mutation) {
     if (mutation) {
+      // If the proccode/argument names were changed, check if
+      // the changes are being used by another custom block.
+      var newProccode = mutation.getAttribute("proccode");
+      var newArgNames = JSON.parse(mutation.getAttribute("argumentNames"));
+      if (
+        block.procCode_ !== newProccode ||
+        block.displayNames_.length !== newArgNames.length ||
+        String(block.global_) !== mutation.getAttribute("global")
+      ) {
+        var usedProccodes = Blockly.Procedures.allProcedureMutations(block.workspace);
+        var proccodeInUse = usedProccodes.find((p) => {
+          return p.getAttribute("proccode") === newProccode &&
+            String(block.global_) !== p.getAttribute("global")
+            JSON.parse(p.getAttribute("argumentNames")).every((a) => newArgNames.includes(a))
+        });
+
+        if (proccodeInUse) {
+          alert(Blockly.Msg.PM_PROCCODE_USED);
+          return;
+        }
+      }
+
       Blockly.Procedures.mutateCallersAndPrototype(block.getProcCode(),
           block.workspace, mutation);
+      block.workspace.markFocused();
     }
   };
 };
@@ -534,6 +659,14 @@ Blockly.Procedures.editProcedureCallbackFactory_ = function(block) {
 Blockly.Procedures.externalProcedureDefCallback = function(/** mutator, callback */) {
   alert('External procedure editor must be override Blockly.Procedures.externalProcedureDefCallback');
 };
+
+/**
+ * Callback to perform extra tasks before editing a procedure.
+ * @public
+ */
+Blockly.Procedures.beforeEditCallback = function(/** block */) {
+  alert('Editor must be override Blockly.Procedures.beforeEditCallback');
+}
 
 /**
  * Make a context menu option for editing a custom procedure.
@@ -548,6 +681,9 @@ Blockly.Procedures.makeEditOption = function(block) {
     enabled: true,
     text: Blockly.Msg.EDIT_PROCEDURE,
     callback: function() {
+      var override = Blockly.Procedures.beforeEditCallback(block);
+      if (override) block = override;
+
       Blockly.Procedures.editProcedureCallback_(block);
     }
   };
@@ -555,7 +691,7 @@ Blockly.Procedures.makeEditOption = function(block) {
 };
 
 Blockly.Procedures.makeChangeTypeOption = function(block) {
-  var isStatement = block.getReturn() === Blockly.PROCEDURES_CALL_TYPE_STATEMENT;
+  var isStatement = block.getReturn()[1] === Blockly.PROCEDURES_CALL_TYPE_STATEMENT;
   var option = {
     enabled: true,
     text: isStatement ? Blockly.Msg.PROCEDURES_TO_REPORTER : Blockly.Msg.PROCEDURES_TO_STATEMENT,
@@ -564,16 +700,12 @@ Blockly.Procedures.makeChangeTypeOption = function(block) {
       if (isStatement) {
         var procCode = block.getProcCode();
         var workspace = block.workspace;
-        var actualReturnType = Blockly.Procedures.getProcedureReturnType(procCode, workspace);
+        var actualReturnType = Blockly.Procedures.getProcedureReturnType(procCode, workspace, true);
         // If the definition is boolean-shaped, then the reporter should be boolean-shaped,
         // otherwise normal reporter shaped.
-        newType = (
-          actualReturnType === Blockly.PROCEDURES_CALL_TYPE_BOOLEAN ?
-          actualReturnType :
-          Blockly.PROCEDURES_CALL_TYPE_REPORTER
-        );
+        newType = actualReturnType
       } else {
-        newType = Blockly.PROCEDURES_CALL_TYPE_STATEMENT;
+        newType = [[], Blockly.PROCEDURES_CALL_TYPE_STATEMENT];
       }
 
       Blockly.Events.setGroup(true);
@@ -595,7 +727,7 @@ Blockly.Procedures.changeReturnType = function(block, returnType) {
   block.dispose();
 
   var mutation = xml.querySelector('mutation');
-  mutation.setAttribute('return', returnType);
+  mutation.setAttribute('return', JSON.stringify(returnType));
 
   var newBlock = Blockly.Xml.domToBlock(xml, workspace);
   newBlock.moveBy(xy.x, xy.y);
@@ -654,12 +786,23 @@ Blockly.Procedures.deleteProcedureDefCallback = function(procCode,
   definitionRoot.dispose();
   Blockly.Events.setGroup(false);
 
+  // Remove this procedure from the global block list,
+  // even if it isnt global.
+  if (Blockly.Procedures.GLOBAL_BLOCKS.has(procCode)) {
+    Blockly.Procedures.GLOBAL_BLOCKS.delete(procCode);
+  }
+
   // TODO (#1354) Update this function when '_' is removed
   // Refresh toolbox, so caller doesn't appear there anymore
   workspace.refreshToolboxSelection_();
 
   return true;
 };
+
+/**
+ * If true, all procedure blocks in a stack will follow the custom color defined by the prototype.
+ */
+Blockly.Procedures.COLOR_EXTENSION_ENABLED = true;
 
 /**
  * If true, the user will be able to manually override the shape of procedure call blocks.
@@ -675,24 +818,42 @@ Blockly.Procedures.ENFORCE_TYPES = false;
  * If true, the return block will always be available. If false, either create a block that requires
  * returns or call workspace.enableProcedureReturns() to enable return blocks.
  */
-Blockly.Procedures.DEFAULT_ENABLE_RETURNS = false;
+Blockly.Procedures.DEFAULT_ENABLE_RETURNS = true;
 
 /**
  * @param {string} procCode The procedure code
  * @param {Blockly.Workspace} workspace The workspace
- * @returns {number} The type of the return block
+ * @returns {[Array<string>, number]} types & shape
  */
-Blockly.Procedures.getProcedureReturnType = function(procCode, workspace) {
+Blockly.Procedures.getProcedureReturnType = function(procCode, workspace, force = false) {
   var defineBlock = Blockly.Procedures.getDefineBlock(procCode, workspace);
-  if (!defineBlock) {
-    return Blockly.PROCEDURES_CALL_TYPE_STATEMENT;
+
+  if (Blockly.Procedures.GLOBAL_BLOCKS.has(procCode)) {
+    var globalMutation = Blockly.Procedures.GLOBAL_BLOCKS.get(procCode);
+    var globalOutput = globalMutation.getAttribute('forceoutput');
+    var globalReturn = JSON.parse(globalMutation.getAttribute('return'));
+
+    var localReturn = globalReturn;
+    if (defineBlock) {
+      localReturn = Blockly.Procedures.getBlockReturnType(defineBlock);
+    }
+
+    if (globalOutput !== '0') return [null, Number(globalOutput)];
+    else if (localReturn === globalReturn) return globalReturn;
   }
-  return Blockly.Procedures.getBlockReturnType(defineBlock);
+
+  if (!defineBlock) {
+    return [[], Blockly.PROCEDURES_CALL_TYPE_STATEMENT];
+  }
+
+  let output = Blockly.Procedures.getBlockReturnType(defineBlock);
+  if (force && output[1] === Blockly.PROCEDURES_CALL_TYPE_STATEMENT) return [null, Blockly.OUTPUT_SHAPE_ROUND];
+  else return output;
 };
 
 /**
  * @param {Blockly.Workspace} workspace The workspace
- * @returns {Record<string, number>} The return type of each procedure in the workspace.
+ * @returns {Record<string, [Array<string>, number]>} The return type of each procedure in the workspace.
  */
 Blockly.Procedures.getAllProcedureReturnTypes = function(workspace) {
   var result = Object.create(null);
@@ -713,28 +874,38 @@ Blockly.Procedures.getAllProcedureReturnTypes = function(workspace) {
 
 /**
  * @param {Blockly.Block} block The block
- * @returns {number} The type of the return block
+ * @param {boolean} notProcedure Is the block actually a procedure or not
+ * @returns {[Array<string>, number]} types & shape
  */
-Blockly.Procedures.getBlockReturnType = function(block) {
-  var hasSeenBooleanReturn = false;
-  /** @type {Blockly.Block[]} */
-  var descendants = block.getDescendants();
-  for (var i = 0; i < descendants.length; i++) {
-    if (descendants[i].type === Blockly.PROCEDURES_RETURN_BLOCK_TYPE) {
-      // The block at i + 1 should be the block inside of the return block.
-      // Even if the return block is missing its input, this will still be fine, because the
-      // next block should a stacked block which won't be hexagon-shaped.
-      if (i + 1 < descendants.length && descendants[i + 1].outputShape_ === Blockly.OUTPUT_SHAPE_HEXAGONAL) {
-        // keep searching, because there may be other, non-boolean returns in this function definition.
-        hasSeenBooleanReturn = true;
-      } else {
-        return Blockly.PROCEDURES_CALL_TYPE_REPORTER;
-      }
+Blockly.Procedures.getBlockReturnType = function(block, notProcedure = false) {
+  if (!notProcedure) {
+    let protoBlock = block.getInput('custom_block').connection.targetBlock();
+    if (protoBlock.forceOutput_ && protoBlock.forceOutput_ > 0) {
+      return [null, protoBlock.forceOutput_];
     }
   }
-  if (hasSeenBooleanReturn) {
-    return Blockly.PROCEDURES_CALL_TYPE_BOOLEAN;
-  } else {
-    return Blockly.PROCEDURES_CALL_TYPE_STATEMENT;
+
+  var descendants = block.getCommandDescendants();
+  let returnTypes = new Set();
+  let returnShapes = new Set();
+  for (var i = 0; i < descendants.length; i++) {
+    if (descendants[i].type === Blockly.PROCEDURES_RETURN_BLOCK_TYPE) {
+      let reporter = descendants[i].getInput("VALUE").connection.targetBlock()
+      if (!reporter) continue
+
+      if (reporter.outputConnection.check_ == null) returnTypes.add(null)
+      else reporter.outputConnection.check_.forEach(v => returnTypes.add(v))
+      returnShapes.add(reporter.getOutputShape())
+    }
   }
+  if (returnShapes.size > 1) {
+    var returnShape = Blockly.OUTPUT_SHAPE_ROUND;
+  } else if (returnShapes.size === 0) {
+    return notProcedure ? [null, Blockly.OUTPUT_SHAPE_ROUND] : [[], Blockly.PROCEDURES_CALL_TYPE_STATEMENT];
+  } else {
+    var returnShape = Array.from(returnShapes)[0];
+  }
+
+  if (returnTypes.has(null)) return [null, returnShape]
+  return [Array.from(returnTypes), returnShape];
 };

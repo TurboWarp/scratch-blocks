@@ -24,74 +24,20 @@ import Blockly from './blockly_namespace.js';
 Blockly.Colours = {
   // SVG colours: these must be specificed in #RRGGBB style
   // To add an opacity, this must be specified as a separate property (for SVG fill-opacity)
-  "motion": {
-    "primary": "#4C97FF",
-    "secondary": "#4280D7",
-    "tertiary": "#3373CC",
-    "quaternary": "#3373CC"
-  },
-  "looks": {
-    "primary": "#9966FF",
-    "secondary": "#855CD6",
-    "tertiary": "#774DCB",
-    "quaternary": "#774DCB"
-  },
-  "sounds": {
-    "primary": "#CF63CF",
-    "secondary": "#C94FC9",
-    "tertiary": "#BD42BD",
-    "quaternary": "#BD42BD"
-  },
-  "control": {
-    "primary": "#FFAB19",
-    "secondary": "#EC9C13",
-    "tertiary": "#CF8B17",
-    "quaternary": "#CF8B17"
-  },
-  "event": {
-    "primary": "#FFBF00",
-    "secondary": "#E6AC00",
-    "tertiary": "#CC9900",
-    "quaternary": "#CC9900"
-  },
-  "sensing": {
-    "primary": "#5CB1D6",
-    "secondary": "#47A8D1",
-    "tertiary": "#2E8EB8",
-    "quaternary": "#2E8EB8"
-  },
-  "pen": {
-    "primary": "#0fBD8C",
-    "secondary": "#0DA57A",
-    "tertiary": "#0B8E69",
-    "quaternary": "#0B8E69"
-  },
-  "operators": {
-    "primary": "#59C059",
-    "secondary": "#46B946",
-    "tertiary": "#389438",
-    "quaternary": "#389438"
-  },
-  "data": {
-    "primary": "#FF8C1A",
-    "secondary": "#FF8000",
-    "tertiary": "#DB6E00",
-    "quaternary": "#DB6E00"
-  },
-  // This is not a new category, but rather for differentiation
-  // between lists and scalar variables.
-  "data_lists": {
-    "primary": "#FF661A",
-    "secondary": "#FF5500",
-    "tertiary": "#E64D00",
-    "quaternary": "#E64D00"
-  },
-  "more": {
-    "primary": "#FF6680",
-    "secondary": "#FF4D6A",
-    "tertiary": "#FF3355",
-    "quaternary": "#FF3355"
-  },
+  "motion": "#4C97FF",
+  "looks": "#9966FF",
+  "sounds": "#CF63CF",
+  "control": "#FFAB19",
+  "event": "#FFBF00",
+  "sensing": "#5CB1D6",
+  "pen": "#0FBD8C",
+  "operators": "#59C059",
+  "operators_strings": "#47c18a",
+  "data": "#FF8C1A",
+  "data_lists": "#FF661A",
+  "more": "#FF6680",
+  "addons": "#29BEB8",
+
   "text": "#FFFFFF",
   "workspace": "#F9F9F9",
   "toolboxHover": "#4C97FF",
@@ -101,7 +47,7 @@ Blockly.Colours = {
   "toolbox": "#FFFFFF",
   "flyout": "#F9F9F9",
   "scrollbar": "#CECDCE",
-  "scrollbarHover": '#CECDCE',
+  "scrollbarHover": "#CECDCE",
   "textField": "#FFFFFF",
   "textFieldText": "#575E75",
   "insertionMarker": "#000000",
@@ -124,6 +70,9 @@ Blockly.Colours = {
   "valueReportBackground": "#FFFFFF",
   "valueReportBorder": "#AAAAAA",
   "valueReportForeground": "#000000",
+  "errorReportBackground": "#FFEEEE",
+  "errorReportBorder": "#FF4444",
+  "errorReportForeground": "#441111",
   "menuHover": "rgba(0, 0, 0, 0.2)",
   "contextMenuBackground": "#ffffff",
   "contextMenuBorder": "#cccccc",
@@ -139,7 +88,8 @@ Blockly.Colours = {
   "buttonActiveBackground": "#ffffff",
   "buttonForeground": "#575E75",
   "buttonBorder": "#c6c6c6",
-  "zoomIconFilter": "none"
+  "zoomIconFilter": "none",
+  "checkboxFieldBackground": "#33D833"
 };
 
 /**
@@ -173,4 +123,29 @@ Blockly.Colours.overrideColours = function(colours) {
       }
     }
   }
+};
+
+/**
+ * Creates an SVG tint filter.
+ * Stolen from SharkPool, adapted for Blockly... then editted by SharkPool.
+ * @param {String} hex The target color for the tint.
+ * @returns {String} SVG filter string.
+ */
+Blockly.Colours.tintFilter = function (hex) {
+  if (!hex) return 'none';
+
+  var rgb = goog.color.hexToRgb(hex.substring(0, 7));
+
+  return 'url("data:image/svg+xml,' +
+    '<svg xmlns=\'http://www.w3.org/2000/svg\'>' +
+      '<filter id=\'recolor\'>' +
+        '<feColorMatrix color-interpolation-filters=\'sRGB\' values=\'' +
+          '0 0 0 0 ' + (rgb[0] / 255) +
+          ' 0 0 0 0 ' + (rgb[1] / 255) +
+          ' 0 0 0 0 ' + (rgb[2] / 255) +
+          ' 0 0 0 1 0' +
+        '\'/>' +
+      '</filter>' +
+    '</svg>#recolor' +
+  '")';
 };

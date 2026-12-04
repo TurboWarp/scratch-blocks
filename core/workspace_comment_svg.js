@@ -37,11 +37,12 @@ import './workspace_comment.js';
  * @param {boolean} minimized Whether this comment is minimized.
  * @param {string=} opt_id Optional ID.  Use this ID if provided, otherwise
  *     create a new ID.
+ * @param {?object} data Comment visual data, such as font, color, etc.
  * @extends {Blockly.WorkspaceComment}
  * @constructor
  */
 Blockly.WorkspaceCommentSvg = function(workspace, content, height, width, minimized,
-    opt_id) {
+    opt_id, data) {
   // Create core elements for the block.
   /**
    * @type {SVGElement}
@@ -79,8 +80,15 @@ Blockly.WorkspaceCommentSvg = function(workspace, content, height, width, minimi
   this.useDragSurface_ =
       Blockly.utils.is3dSupported() && !!workspace.blockDragSurface_;
 
+  /**
+   * Visual data about the comment like color, font, etc.
+   * @protected
+   * @type {!object}
+   */
+  this.setData(data, true);
+
   Blockly.WorkspaceCommentSvg.superClass_.constructor.call(this,
-      workspace, content, height, width, minimized, opt_id);
+      workspace, content, height, width, minimized, opt_id, data);
 
   this.render();
 }; goog.inherits(Blockly.WorkspaceCommentSvg, Blockly.WorkspaceComment);
@@ -310,6 +318,8 @@ Blockly.WorkspaceCommentSvg.prototype.moveBy = function(dx, dy) {
   event.recordNew();
   Blockly.Events.fire(event);
   this.workspace.resizeContents();
+
+  this.updateCommentVisuals();
 };
 
 /**
@@ -544,6 +554,58 @@ Blockly.WorkspaceCommentSvg.prototype.setAutoLayout = function() {
 };
 
 /**
+ * Sets the data of this comment.
+ * @param {!Object} data Comment visual data (color, font, etc.)
+ * @param {!Boolean} [opt_noEvents] If true, will not run any events
+ */
+Blockly.WorkspaceComment.prototype.setData = function(data, opt_noEvents) {
+  var oldData = this.data;
+  this.data = data && typeof data === 'object' ? data : {
+    color: Blockly.ScratchBubble.DEFAULT_COMMENT_COLOR,
+    txtColor: Blockly.ScratchBubble.DEFAULT_COMMENT_TEXT_COLOR,
+    opacity: 100,
+    font: 'Arial',
+    textAlign: 'left',
+    fontSize: 16,
+    bold: false,
+    italic: false
+  };
+
+  if (!opt_noEvents) {
+    Blockly.Events.fire(new Blockly.Events.CommentChange(
+      this, { data: oldData }, { data: this.data }
+    ));
+
+    this.updateCommentVisuals();
+  }
+};
+
+/**
+ * Updates a comment's visuals based of the stored visual data.
+ */
+Blockly.WorkspaceCommentSvg.prototype.updateCommentVisuals = function() {
+  var body = this.commentEditor_.firstElementChild;
+  if (this.data.color) {
+    var rgb = ScratchBlocks.goog.color.hexToRgb(this.data.color);
+    rgb.push(this.data.opacity / 100);
+
+    body.style.background = `rgba(${rgb.join(',')})`;
+    this.svgRect_.setAttribute('style', `fill: rgba(${rgb.join(',')}); stroke: rgba(${rgb.join(',')})`);
+  }
+
+  if (this.data.txtColor) {
+    body.style.color = this.data.txtColor;
+    this.topBarLabel_.setAttribute('fill', this.data.txtColor);
+  }
+
+  body.style.textAlign = this.data.textAlign;
+  body.style.fontFamily = this.data.font;
+  body.style.fontSize = this.data.fontSize + 'px';
+  body.style.fontWeight = this.data.bold ? 'bold' : 'normal';
+  body.style.fontStyle = this.data.italic ? 'italic' : 'normal';
+};
+
+/**
  * Decode an XML comment tag and create a rendered comment on the workspace.
  * @param {!Element} xmlComment XML comment element.
  * @param {!Blockly.Workspace} workspace The workspace.
@@ -559,7 +621,7 @@ Blockly.WorkspaceCommentSvg.fromXml = function(xmlComment, workspace,
     var info = Blockly.WorkspaceComment.parseAttributes(xmlComment);
 
     var comment = new Blockly.WorkspaceCommentSvg(workspace,
-        info.content, info.h, info.w, info.minimized, info.id);
+        info.content, info.h, info.w, info.minimized, info.id, info.data);
     if (workspace.rendered) {
       comment.initSvg();
       comment.render(false);

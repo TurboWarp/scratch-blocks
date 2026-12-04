@@ -157,6 +157,13 @@ Blockly.Field.prototype.sourceBlock_ = null;
 Blockly.Field.prototype.visible_ = true;
 
 /**
+ * can field show text when collapsed
+ * @type {boolean}
+ * @private
+ */
+Blockly.Field.prototype.showWhenCollapsed_ = true;
+
+/**
  * Null, or an array of the field's argTypes (for styling).
  * @type {Array}
  * @private
@@ -458,6 +465,15 @@ Blockly.Field.prototype.render_ = function() {
 
     // Apply new text element x position.
     this.textElement_.setAttribute('x', centerTextX);
+
+    // pm: text colour
+    if (this.sourceBlock_.textColour) {
+      if (this.argType_ && this.argType_.includes('textdropdown')) {
+        this.sourceBlock_.setShadowColour(Blockly.Colours.textField);
+      } else {
+        this.textElement_.style.setProperty('fill', this.sourceBlock_.textColour, 'important');
+      }
+    }
   }
 
   // Update any drawn box to the correct width and height.
@@ -801,12 +817,16 @@ Blockly.Field.prototype.setTooltip = function(_newTip) {
  * @private
  */
 Blockly.Field.prototype.getClickTarget_ = function() {
+  if (!this.sourceBlock_.outputConnection || !this.sourceBlock_.isShadow()) {
+    return this.getSvgRoot();
+  }
+    
   var nFields = 0;
 
   for (var i = 0, input; input = this.sourceBlock_.inputList[i]; i++) {
     nFields += input.fieldRow.length;
   }
-  if (nFields <= 1 && this.sourceBlock_.outputConnection) {
+  if (nFields <= 1) {
     return this.sourceBlock_.getSvgRoot();
   } else {
     return this.getSvgRoot();

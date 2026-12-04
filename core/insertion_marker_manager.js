@@ -269,6 +269,17 @@ Blockly.InsertionMarkerManager.prototype.createMarkerBlock_ = function(sourceBlo
         result.domToMutation(oldMutationDom);
       }
     }
+
+    // manually setup expandables
+    for (var i = 0, input; input = result.inputList[i]; i++) {
+      for (var j = 0, field; field = input.fieldRow[j]; j++) {
+        if (field instanceof Blockly.FieldExpandable || field instanceof Blockly.FieldExpandableJSON) {
+          field.tempValue_ = sourceBlock.getFieldValue(field.name);
+          field.init();
+        }
+      }
+    }
+
     result.initSvg();
   } finally {
     Blockly.Events.enable();
@@ -609,8 +620,7 @@ Blockly.InsertionMarkerManager.prototype.disconnectMarker_ = function() {
   var imBlock = imConn.sourceBlock_;
   var markerNext = imBlock.nextConnection;
   var markerPrev = imBlock.previousConnection;
-
-
+  
   // The insertion marker is the first block in a stack, either because it
   // doesn't have a previous connection or because the previous connection is
   // not connected.  Unplug won't do anything in that case.  Instead, unplug the

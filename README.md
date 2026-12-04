@@ -1,10 +1,6 @@
-# TurboWarp/scratch-blocks
+# PenguinMod-Port/scratch-blocks
 
-## Playgrounds
-
-The most useful one is https://turbowarp.github.io/scratch-blocks/tests/vertical_playground_compressed.html
-
-There's some more listed on https://turbowarp.github.io/scratch-blocks/
+[Preview](https://penguinmod-port.github.io/scratch-blocks)
 
 ## Local development
 

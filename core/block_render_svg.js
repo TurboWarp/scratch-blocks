@@ -26,9 +26,15 @@
 import Blockly from './blockly_namespace.js';
 import './block_svg.js';
 import './scratch_blocks_utils.js';
+import './path_utils.js';
 import './utils.js';
 
 Blockly.BlockSvg.render = Blockly.BlockSvg.render || {};
+
+const getSubprop = (x, prop) => {
+  if (typeof x == "object") return x[prop];
+  return x;
+}
 
 // UI constants for rendering blocks.
 /**
@@ -115,6 +121,12 @@ Blockly.BlockSvg.NOTCH_WIDTH = 8 * Blockly.BlockSvg.GRID_UNIT;
  * @const
  */
 Blockly.BlockSvg.NOTCH_HEIGHT = 2 * Blockly.BlockSvg.GRID_UNIT;
+
+/**
+ * spacing of notch
+ * @const
+ */
+Blockly.BlockSvg.NOTCH_SPACING = 0; //5 * Blockly.BlockSvg.GRID_UNIT;
 
 /**
  * Rounded corner radius.
@@ -293,7 +305,7 @@ Blockly.BlockSvg.INPUT_SHAPE_SQUARE =
  * Width of empty square input shape.
  * @const
  */
-Blockly.BlockSvg.INPUT_SHAPE_SQUARE_WIDTH = 10 * Blockly.BlockSvg.GRID_UNIT;
+Blockly.BlockSvg.INPUT_SHAPE_SQUARE_WIDTH = 12 * Blockly.BlockSvg.GRID_UNIT;
 
 /**
  * SVG path for an empty round input shape.
@@ -438,6 +450,17 @@ Blockly.BlockSvg.FIELD_TEXTINPUT_EXPAND_PAST_TRUNCATION = false;
 Blockly.BlockSvg.FIELD_TEXTINPUT_ANIMATE_POSITIONING = false;
 
 /**
+ * Minimum width of a block with output and stack inputs (dual blocks).
+ * @const
+ */
+Blockly.BlockSvg.MIN_BLOCK_X_DUAL = Blockly.BlockSvg.MIN_BLOCK_X_OUTPUT + Blockly.BlockSvg.NOTCH_START_PADDING + Blockly.BlockSvg.NOTCH_WIDTH;
+
+/**
+ * Percentage of the maximum height a reporter can grow before its sides stretch or expand.
+ */
+Blockly.BlockSvg.REPORTER_HEIGHT_THRESHOLD = 1.0;
+
+/**
  * Map of output/input shapes and the amount they should cause a block to be padded.
  * Outer key is the outer shape, inner key is the inner shape.
  * When a block with the outer shape contains an input block with the inner shape
@@ -445,24 +468,186 @@ Blockly.BlockSvg.FIELD_TEXTINPUT_ANIMATE_POSITIONING = false;
  * See also: `Blockly.BlockSvg.computeOutputPadding_`.
  */
 Blockly.BlockSvg.SHAPE_IN_SHAPE_PADDING = {
-  1: { // Outer shape: hexagon.
-    0: 5 * Blockly.BlockSvg.GRID_UNIT, // Field in hexagon.
-    1: 2 * Blockly.BlockSvg.GRID_UNIT, // Hexagon in hexagon.
-    2: 5 * Blockly.BlockSvg.GRID_UNIT, // Round in hexagon.
-    3: 5 * Blockly.BlockSvg.GRID_UNIT // Square in hexagon.
-  },
-  2: { // Outer shape: round.
-    0: 3 * Blockly.BlockSvg.GRID_UNIT, // Field in round.
-    1: 3 * Blockly.BlockSvg.GRID_UNIT, // Hexagon in round.
-    2: 1 * Blockly.BlockSvg.GRID_UNIT, // Round in round.
-    3: 2 * Blockly.BlockSvg.GRID_UNIT // Square in round.
-  },
-  3: { // Outer shape: square.
-    0: 2 * Blockly.BlockSvg.GRID_UNIT, // Field in square.
-    1: 2 * Blockly.BlockSvg.GRID_UNIT, // Hexagon in square.
-    2: 2 * Blockly.BlockSvg.GRID_UNIT, // Round in square.
-    3: 2 * Blockly.BlockSvg.GRID_UNIT // Square in square.
-  }
+	1: {
+		0: 4 * Blockly.BlockSvg.GRID_UNIT,
+		1: 2 * Blockly.BlockSvg.GRID_UNIT,
+		2: 4 * Blockly.BlockSvg.GRID_UNIT,
+		3: 5 * Blockly.BlockSvg.GRID_UNIT,
+		4: 5 * Blockly.BlockSvg.GRID_UNIT,
+		5: 4 * Blockly.BlockSvg.GRID_UNIT,
+		6: 3 * Blockly.BlockSvg.GRID_UNIT,
+		7: 4 * Blockly.BlockSvg.GRID_UNIT,
+		8: 5 * Blockly.BlockSvg.GRID_UNIT,
+		9: 5 * Blockly.BlockSvg.GRID_UNIT,
+		10: { left: 5 * Blockly.BlockSvg.GRID_UNIT, right: 3 * Blockly.BlockSvg.GRID_UNIT },
+		11: 5 * Blockly.BlockSvg.GRID_UNIT,
+		12: 5 * Blockly.BlockSvg.GRID_UNIT,
+	},
+	2: {
+		0: 3 * Blockly.BlockSvg.GRID_UNIT,
+		1: 2 * Blockly.BlockSvg.GRID_UNIT,
+		2: 1 * Blockly.BlockSvg.GRID_UNIT,
+		3: 4 * Blockly.BlockSvg.GRID_UNIT,
+		4: 3 * Blockly.BlockSvg.GRID_UNIT,
+		5: 2 * Blockly.BlockSvg.GRID_UNIT,
+		6: 2 * Blockly.BlockSvg.GRID_UNIT,
+		7: 3 * Blockly.BlockSvg.GRID_UNIT,
+		8: 4 * Blockly.BlockSvg.GRID_UNIT,
+		9: 4 * Blockly.BlockSvg.GRID_UNIT,
+		10: { left: 4 * Blockly.BlockSvg.GRID_UNIT, right: 2 * Blockly.BlockSvg.GRID_UNIT },
+		11: 4 * Blockly.BlockSvg.GRID_UNIT,
+		12: 4 * Blockly.BlockSvg.GRID_UNIT,
+	},
+	3: {
+		0: 2 * Blockly.BlockSvg.GRID_UNIT,
+		1: 1 * Blockly.BlockSvg.GRID_UNIT,
+		2: 1 * Blockly.BlockSvg.GRID_UNIT,
+		3: 1 * Blockly.BlockSvg.GRID_UNIT,
+		4: 1 * Blockly.BlockSvg.GRID_UNIT,
+		5: 1 * Blockly.BlockSvg.GRID_UNIT,
+		6: 1 * Blockly.BlockSvg.GRID_UNIT,
+		7: 1 * Blockly.BlockSvg.GRID_UNIT,
+		8: 1 * Blockly.BlockSvg.GRID_UNIT,
+		9: 1 * Blockly.BlockSvg.GRID_UNIT,
+		10: 1 * Blockly.BlockSvg.GRID_UNIT,
+		11: 1 * Blockly.BlockSvg.GRID_UNIT,
+		12: 1 * Blockly.BlockSvg.GRID_UNIT,
+	},
+	4: {
+		0: 3 * Blockly.BlockSvg.GRID_UNIT,
+		1: 2 * Blockly.BlockSvg.GRID_UNIT,
+		2: 1 * Blockly.BlockSvg.GRID_UNIT,
+		3: 4 * Blockly.BlockSvg.GRID_UNIT,
+		4: 1 * Blockly.BlockSvg.GRID_UNIT,
+		5: 2 * Blockly.BlockSvg.GRID_UNIT,
+		6: 2 * Blockly.BlockSvg.GRID_UNIT,
+		7: 3 * Blockly.BlockSvg.GRID_UNIT,
+		8: 4 * Blockly.BlockSvg.GRID_UNIT,
+		9: 4 * Blockly.BlockSvg.GRID_UNIT,
+		10: { left: 4 * Blockly.BlockSvg.GRID_UNIT, right: 2 * Blockly.BlockSvg.GRID_UNIT },
+		11: 4 * Blockly.BlockSvg.GRID_UNIT,
+		12: 4 * Blockly.BlockSvg.GRID_UNIT,
+	},
+	5: {
+		0: 5 * Blockly.BlockSvg.GRID_UNIT,
+		1: 3 * Blockly.BlockSvg.GRID_UNIT,
+		2: 4 * Blockly.BlockSvg.GRID_UNIT,
+		3: 5 * Blockly.BlockSvg.GRID_UNIT,
+		4: 5 * Blockly.BlockSvg.GRID_UNIT,
+		5: 3 * Blockly.BlockSvg.GRID_UNIT,
+		6: 4 * Blockly.BlockSvg.GRID_UNIT,
+		7: 4 * Blockly.BlockSvg.GRID_UNIT,
+		8: 5 * Blockly.BlockSvg.GRID_UNIT,
+		9: 5 * Blockly.BlockSvg.GRID_UNIT,
+		10: { left: 5 * Blockly.BlockSvg.GRID_UNIT, right: 4 * Blockly.BlockSvg.GRID_UNIT },
+		11: 5 * Blockly.BlockSvg.GRID_UNIT,
+		12: 5 * Blockly.BlockSvg.GRID_UNIT,
+	},
+	6: {
+		0: 2 * Blockly.BlockSvg.GRID_UNIT,
+		1: 1 * Blockly.BlockSvg.GRID_UNIT,
+		2: 1 * Blockly.BlockSvg.GRID_UNIT,
+		3: 3 * Blockly.BlockSvg.GRID_UNIT,
+		4: 3 * Blockly.BlockSvg.GRID_UNIT,
+		5: 2 * Blockly.BlockSvg.GRID_UNIT,
+		6: 1 * Blockly.BlockSvg.GRID_UNIT,
+		7: 2 * Blockly.BlockSvg.GRID_UNIT,
+		8: 3 * Blockly.BlockSvg.GRID_UNIT,
+		9: 3 * Blockly.BlockSvg.GRID_UNIT,
+		10: { left: 3 * Blockly.BlockSvg.GRID_UNIT, right: 1 * Blockly.BlockSvg.GRID_UNIT },
+		11: 3 * Blockly.BlockSvg.GRID_UNIT,
+		12: 3 * Blockly.BlockSvg.GRID_UNIT,
+	},
+	7: {
+		0: 1 * Blockly.BlockSvg.GRID_UNIT,
+		1: 1 * Blockly.BlockSvg.GRID_UNIT,
+		2: 1 * Blockly.BlockSvg.GRID_UNIT,
+		3: 1 * Blockly.BlockSvg.GRID_UNIT,
+		4: 1 * Blockly.BlockSvg.GRID_UNIT,
+		5: 1 * Blockly.BlockSvg.GRID_UNIT,
+		6: 1 * Blockly.BlockSvg.GRID_UNIT,
+		7: 1 * Blockly.BlockSvg.GRID_UNIT,
+		8: 1 * Blockly.BlockSvg.GRID_UNIT,
+		9: 1 * Blockly.BlockSvg.GRID_UNIT,
+		10: 1 * Blockly.BlockSvg.GRID_UNIT,
+		11: 0 * Blockly.BlockSvg.GRID_UNIT,
+		12: 1 * Blockly.BlockSvg.GRID_UNIT,
+	},
+	8: {
+		0: 2 * Blockly.BlockSvg.GRID_UNIT,
+		1: 2 * Blockly.BlockSvg.GRID_UNIT,
+		2: 2 * Blockly.BlockSvg.GRID_UNIT,
+		3: 2 * Blockly.BlockSvg.GRID_UNIT,
+		4: 2 * Blockly.BlockSvg.GRID_UNIT,
+		5: 2 * Blockly.BlockSvg.GRID_UNIT,
+		6: 2 * Blockly.BlockSvg.GRID_UNIT,
+		7: 2 * Blockly.BlockSvg.GRID_UNIT,
+		8: 0 * Blockly.BlockSvg.GRID_UNIT,
+		9: 1 * Blockly.BlockSvg.GRID_UNIT,
+		10: { left: 1 * Blockly.BlockSvg.GRID_UNIT, right: 2 * Blockly.BlockSvg.GRID_UNIT },
+		11: 0 * Blockly.BlockSvg.GRID_UNIT,
+		12: 1 * Blockly.BlockSvg.GRID_UNIT,
+	},
+	9: {
+		0: 1 * Blockly.BlockSvg.GRID_UNIT,
+		1: 1 * Blockly.BlockSvg.GRID_UNIT,
+		2: 1 * Blockly.BlockSvg.GRID_UNIT,
+		3: 1 * Blockly.BlockSvg.GRID_UNIT,
+		4: 1 * Blockly.BlockSvg.GRID_UNIT,
+		5: 0 * Blockly.BlockSvg.GRID_UNIT,
+		6: 1 * Blockly.BlockSvg.GRID_UNIT,
+		7: 1 * Blockly.BlockSvg.GRID_UNIT,
+		8: 1 * Blockly.BlockSvg.GRID_UNIT,
+		9: 1 * Blockly.BlockSvg.GRID_UNIT,
+		10: 1 * Blockly.BlockSvg.GRID_UNIT,
+		11: 1 * Blockly.BlockSvg.GRID_UNIT,
+		12: 1 * Blockly.BlockSvg.GRID_UNIT,
+	},
+	10: {
+		0: { left: 0 * Blockly.BlockSvg.GRID_UNIT, right: 4 * Blockly.BlockSvg.GRID_UNIT },
+		1: { left: 0 * Blockly.BlockSvg.GRID_UNIT, right: 3 * Blockly.BlockSvg.GRID_UNIT },
+		2: { left: 0 * Blockly.BlockSvg.GRID_UNIT, right: 3 * Blockly.BlockSvg.GRID_UNIT },
+		3: { left: 0 * Blockly.BlockSvg.GRID_UNIT, right: 4 * Blockly.BlockSvg.GRID_UNIT },
+		4: { left: 0 * Blockly.BlockSvg.GRID_UNIT, right: 4 * Blockly.BlockSvg.GRID_UNIT },
+		5: { left: 0 * Blockly.BlockSvg.GRID_UNIT, right: 4 * Blockly.BlockSvg.GRID_UNIT },
+		6: { left: 0 * Blockly.BlockSvg.GRID_UNIT, right: 4 * Blockly.BlockSvg.GRID_UNIT },
+		7: { left: 0 * Blockly.BlockSvg.GRID_UNIT, right: 4 * Blockly.BlockSvg.GRID_UNIT },
+		8: { left: -1 * Blockly.BlockSvg.GRID_UNIT, right: 5 * Blockly.BlockSvg.GRID_UNIT },
+		9: { left: -1 * Blockly.BlockSvg.GRID_UNIT, right: 5 * Blockly.BlockSvg.GRID_UNIT },
+		10: { left: -1 * Blockly.BlockSvg.GRID_UNIT, right: 2 * Blockly.BlockSvg.GRID_UNIT },
+		11: { left: -1 * Blockly.BlockSvg.GRID_UNIT, right: 4 * Blockly.BlockSvg.GRID_UNIT },
+		12: { left: -1 * Blockly.BlockSvg.GRID_UNIT, right: 4 * Blockly.BlockSvg.GRID_UNIT },
+	},
+	11: {
+		0: 2 * Blockly.BlockSvg.GRID_UNIT,
+		1: 1 * Blockly.BlockSvg.GRID_UNIT,
+		2: 1 * Blockly.BlockSvg.GRID_UNIT,
+		3: 1 * Blockly.BlockSvg.GRID_UNIT,
+		4: 1 * Blockly.BlockSvg.GRID_UNIT,
+		5: 1 * Blockly.BlockSvg.GRID_UNIT,
+		6: 1 * Blockly.BlockSvg.GRID_UNIT,
+		7: 1 * Blockly.BlockSvg.GRID_UNIT,
+		8: 0 * Blockly.BlockSvg.GRID_UNIT,
+		9: 0 * Blockly.BlockSvg.GRID_UNIT,
+		10: { left: 0 * Blockly.BlockSvg.GRID_UNIT, right: 1 * Blockly.BlockSvg.GRID_UNIT },
+		11: 1 * Blockly.BlockSvg.GRID_UNIT,
+		12: 0 * Blockly.BlockSvg.GRID_UNIT,
+	},
+	12: {
+		0: 0 * Blockly.BlockSvg.GRID_UNIT,
+		1: -1 * Blockly.BlockSvg.GRID_UNIT,
+		2: 0 * Blockly.BlockSvg.GRID_UNIT,
+		3: 0 * Blockly.BlockSvg.GRID_UNIT,
+		4: 0 * Blockly.BlockSvg.GRID_UNIT,
+		5: 0 * Blockly.BlockSvg.GRID_UNIT,
+		6: 0 * Blockly.BlockSvg.GRID_UNIT,
+		7: 0 * Blockly.BlockSvg.GRID_UNIT,
+		8: 0 * Blockly.BlockSvg.GRID_UNIT,
+		9: 0 * Blockly.BlockSvg.GRID_UNIT,
+		10: 0 * Blockly.BlockSvg.GRID_UNIT,
+		11: 0 * Blockly.BlockSvg.GRID_UNIT,
+		12: -1 * Blockly.BlockSvg.GRID_UNIT,
+	},
 };
 
 /**
@@ -498,12 +683,17 @@ Blockly.BlockSvg.TOP_RIGHT_CORNER_DEFINE_HAT =
 Blockly.BlockSvg.DEFINE_BLOCK_PADDING_RIGHT = 2 * Blockly.BlockSvg.GRID_UNIT;
 
 /**
+ * Roundness of the hexagonal block shape.
+ * @const
+ */
+Blockly.BlockSvg.HEXAGONAL_SHAPE_ROUNDNESS = 1 * Blockly.BlockSvg.GRID_UNIT;
+
+/**
  * Change the colour of a block.
  */
 Blockly.BlockSvg.prototype.updateColour = function() {
   var strokeColour = this.getColourTertiary();
-  var renderShadowed = this.isShadow() &&
-      !Blockly.scratchBlocksUtils.isShadowArgumentReporter(this);
+  var renderShadowed = this.isShadow() && !this.canDragDuplicate();
 
   if (renderShadowed && this.parentBlock_) {
     // Pull shadow block stroke colour from parent block's tertiary if possible.
@@ -518,6 +708,8 @@ Blockly.BlockSvg.prototype.updateColour = function() {
 
   // Render block stroke
   this.svgPath_.setAttribute('stroke', strokeColour);
+  if (this.canDragDuplicate()) this.svgPath_.setAttribute('stroke-dasharray', '4px 4px')
+  else this.svgPath_.removeAttribute('stroke-dasharray');
 
   // Render block fill
   if (this.isGlowingBlock_ || renderShadowed) {
@@ -535,11 +727,17 @@ Blockly.BlockSvg.prototype.updateColour = function() {
   // Render opacity
   this.svgPath_.setAttribute('fill-opacity', this.getOpacity());
 
-  // Update colours of input shapes.
+  // Update colours of input shapes and block text color.
   for (var i = 0, input; input = this.inputList[i]; i++) {
     if (input.outlinePath) {
       input.outlinePath.setAttribute('fill', this.getColourTertiary());
     }
+    /*if (this.textColour) for (const field of input.fieldRow) {
+      if (field.textElement_ && field instanceof Blockly.FieldLabel) {
+        field.textElement_.style.fill = this.textColour;
+        field.textElement_.setAttribute('stoke', this.textColour);
+      }
+    }*/
   }
 
   // Render icon(s) if applicable
@@ -804,9 +1002,14 @@ Blockly.BlockSvg.prototype.renderCompute_ = function(iconWidth) {
     // See github.com/LLK/scratch-blocks/issues/1658
     // In all other cases, statement and value inputs catch all preceding dummy
     // inputs, and cause a line break before following inputs.
-    if (!isSecondInputOnProcedure &&
-        (!lastType || lastType == Blockly.NEXT_STATEMENT ||
-        input.type == Blockly.NEXT_STATEMENT)) {
+    var previousInput = inputList[i - 1];
+    if (
+      (!this.inputsInline && (
+        !previousInput ||
+        previousInput.type !== Blockly.DUMMY_INPUT && (!previousInput.connection.targetConnection || !previousInput.connection.targetBlock().canDragDuplicate())
+      )) ||
+      (!isSecondInputOnProcedure && (!lastType || lastType == Blockly.NEXT_STATEMENT || input.type == Blockly.NEXT_STATEMENT))
+    ) {
       lastType = input.type;
       row = this.createRowForInput_(input);
       inputRows.push(row);
@@ -850,6 +1053,9 @@ Blockly.BlockSvg.prototype.renderCompute_ = function(iconWidth) {
         // Subtract height of notch, only if the last block in the stack has a next connection.
         if (row.statementNotchAtBottom) {
           paddedHeight -= Blockly.BlockSvg.NOTCH_HEIGHT;
+        }
+        if (input.connection.targetConnection) {
+          paddedHeight += Blockly.BlockSvg.NOTCH_SPACING * 2;
         }
       }
       input.renderHeight = Math.max(input.renderHeight, paddedHeight);
@@ -926,21 +1132,11 @@ Blockly.BlockSvg.prototype.renderCompute_ = function(iconWidth) {
  */
 Blockly.BlockSvg.prototype.computeInputWidth_ = function(input) {
   // Empty input shape widths.
-  if (input.type == Blockly.INPUT_VALUE &&
-      (!input.connection || !input.connection.isConnected())) {
-    switch (input.connection.getOutputShape()) {
-      case Blockly.OUTPUT_SHAPE_SQUARE:
-        return Blockly.BlockSvg.INPUT_SHAPE_SQUARE_WIDTH;
-      case Blockly.OUTPUT_SHAPE_ROUND:
-        return Blockly.BlockSvg.INPUT_SHAPE_ROUND_WIDTH;
-      case Blockly.OUTPUT_SHAPE_HEXAGONAL:
-        return Blockly.BlockSvg.INPUT_SHAPE_HEXAGONAL_WIDTH;
-      default:
-        return 0;
-    }
-  } else {
-    return 0;
+  if (input.type == Blockly.INPUT_VALUE && (!input.connection || !input.connection.isConnected())) {
+    const customShape = Blockly.BlockSvg.CUSTOM_SHAPES.get(input.connection.getOutputShape());
+    if (customShape) return customShape.emptyInputWidth;
   }
+  return 0;
 };
 
 /**
@@ -954,9 +1150,7 @@ Blockly.BlockSvg.prototype.computeInputWidth_ = function(input) {
  */
 Blockly.BlockSvg.prototype.computeInputHeight_ = function(input, row,
     previousRow) {
-  if (this.inputList.length === 1 && this.outputConnection &&
-      (this.isShadow() &&
-      !Blockly.scratchBlocksUtils.isShadowArgumentReporter(this))) {
+  if (this.inputList.length === 1 && this.outputConnection && (this.isShadow() && !this.canDragDuplicate())) {
     // "Lone" field blocks are smaller.
     return Blockly.BlockSvg.MIN_BLOCK_Y_SINGLE_FIELD_OUTPUT;
   } else if (this.outputConnection) {
@@ -1013,10 +1207,9 @@ Blockly.BlockSvg.prototype.computeRightEdge_ = function(curEdge, hasStatement) {
   var edge = curEdge;
   if (this.previousConnection || this.nextConnection) {
     // Blocks with notches
-    edge = Math.max(edge, Blockly.BlockSvg.MIN_BLOCK_X);
+    edge = Math.max(edge, this.outputConnection ? Blockly.BlockSvg.MIN_BLOCK_X_DUAL : Blockly.BlockSvg.MIN_BLOCK_X);
   } else if (this.outputConnection) {
-    if (this.isShadow() &&
-        !Blockly.scratchBlocksUtils.isShadowArgumentReporter(this)) {
+    if (this.isShadow() && !this.canDragDuplicate()) {
       // Single-fields
       edge = Math.max(edge, Blockly.BlockSvg.MIN_BLOCK_X_SHADOW_OUTPUT);
     } else {
@@ -1024,7 +1217,7 @@ Blockly.BlockSvg.prototype.computeRightEdge_ = function(curEdge, hasStatement) {
       edge = Math.max(edge, Blockly.BlockSvg.MIN_BLOCK_X_OUTPUT);
     }
   }
-  if (hasStatement) {
+  if (hasStatement && !this.isCollapsed()) {
     // Statement blocks (C- or E- shaped) have a longer minimum width.
     edge = Math.max(edge, Blockly.BlockSvg.MIN_BLOCK_X_WITH_STATEMENT);
   }
@@ -1046,12 +1239,16 @@ Blockly.BlockSvg.prototype.computeRightEdge_ = function(curEdge, hasStatement) {
 Blockly.BlockSvg.prototype.computeOutputPadding_ = function(inputRows) {
   // Only apply to blocks with outputs and not single fields (shadows).
   if (!this.getOutputShape() || !this.outputConnection ||
-      (this.isShadow() &&
-      !Blockly.scratchBlocksUtils.isShadowArgumentReporter(this))) {
+      (this.isShadow() && !this.canDragDuplicate())) {
     return;
   }
   // Blocks with outputs must have single row to be padded.
   if (inputRows.length > 1) {
+    let shape = this.getOutputShapeRight();
+    let totalHeight = inputRows.reduce((o, v) => o + v.height, 0);
+    if (!this.inputsInline && shape !== Blockly.OUTPUT_SHAPE_SQUARE) {
+      inputRows.forEach(v => v.paddingEnd = getSubprop(Blockly.BlockSvg.CUSTOM_SHAPES.get(shape).edgeShapeWidth, "right")(totalHeight / 2));
+    }
     return;
   }
   var row = inputRows[0];
@@ -1062,11 +1259,29 @@ Blockly.BlockSvg.prototype.computeOutputPadding_ = function(inputRows) {
   // Start row padding: based on first input or first field.
   var firstInput = row[0];
   var firstField = firstInput.fieldRow[0];
+  if (firstField && firstField.getSize().width === 0) {
+    firstField = null;
+    if (firstInput.type == Blockly.DUMMY_INPUT && firstInput.fieldRow.length == 1 && row[1]) {
+      firstInput = row[1];
+      firstField = firstInput.fieldRow[0];
+    }
+  }
   var otherShape;
   // In checking the left/start side, a field takes precedence over any input.
   // That's because a field will be rendered before any value input.
-  if (firstField) {
+  if (firstField || !firstInput.connection) {
     otherShape = 0; // Field comes first in the row.
+    var shapeCurvature = getSubprop(Blockly.BlockSvg.CUSTOM_SHAPES.get(shape).curvature, "left") || 0
+    if (0 > shapeCurvature) {
+      var deltaHeight = firstInput.renderHeight - Blockly.BlockSvg.MIN_BLOCK_Y_REPORTER;
+      // One grid unit per level of nesting.
+      let tmp = Blockly.BlockSvg.CUSTOM_SHAPES.get(shape)
+      if (tmp.edgeShapeWidth) {
+        row.paddingStart += getSubprop(tmp.edgeShapeWidth(deltaHeight / 2), "left")
+      } else {
+        row.paddingStart += deltaHeight / 2;
+      }
+    }
   } else {
     // Value input comes first in the row.
     var inputConnection = firstInput.connection;
@@ -1080,14 +1295,21 @@ Blockly.BlockSvg.prototype.computeOutputPadding_ = function(inputRows) {
     // Special case for hexagonal output: if the connection is larger height
     // than a standard reporter, add some start padding.
     // https://github.com/LLK/scratch-blocks/issues/376
-    if (shape == Blockly.OUTPUT_SHAPE_HEXAGONAL &&
-        otherShape != Blockly.OUTPUT_SHAPE_HEXAGONAL) {
+    var shapeCurvature = getSubprop(Blockly.BlockSvg.CUSTOM_SHAPES.get(shape).curvature, "left") || 0
+    var otherCurvature = getSubprop(Blockly.BlockSvg.CUSTOM_SHAPES.get(otherShape).curvature, "left") || 0
+    if (otherCurvature > shapeCurvature) {
       var deltaHeight = firstInput.renderHeight - Blockly.BlockSvg.MIN_BLOCK_Y_REPORTER;
       // One grid unit per level of nesting.
-      row.paddingStart += deltaHeight / 2;
+      let tmp = Blockly.BlockSvg.CUSTOM_SHAPES.get(shape)
+      if (tmp.edgeShapeWidth) {
+        row.paddingStart += getSubprop(tmp.edgeShapeWidth(deltaHeight / 2), "left")
+      } else {
+        row.paddingStart += deltaHeight / 2;
+      }
     }
   }
-  row.paddingStart += Blockly.BlockSvg.SHAPE_IN_SHAPE_PADDING[shape][otherShape];
+  row.paddingStart += getSubprop(Blockly.BlockSvg.getShapePadding(shape, otherShape), "left") || 0;
+  if (!(!this.previousConnection || !this.previousConnection.targetConnection || !this.getSurroundParent())) row.paddingStart = Blockly.BlockSvg.SEP_SPACE_X;
   // End row padding: based on last input or last field.
   var lastInput = row[row.length - 1];
   // In checking the right/end side, any value input takes precedence over any field.
@@ -1101,22 +1323,39 @@ Blockly.BlockSvg.prototype.computeOutputPadding_ = function(inputRows) {
       otherShape = inputConnection.getOutputShape();
     } else {
       // Connected: use the connected block's output shape.
-      otherShape = inputConnection.targetConnection.getSourceBlock().getOutputShape();
+      otherShape = inputConnection.targetConnection.getSourceBlock().getOutputShapeRight();
     }
     // Special case for hexagonal output: if the connection is larger height
     // than a standard reporter, add some end padding.
     // https://github.com/LLK/scratch-blocks/issues/376
-    if (shape == Blockly.OUTPUT_SHAPE_HEXAGONAL &&
-        otherShape != Blockly.OUTPUT_SHAPE_HEXAGONAL) {
+    var shapeCurvature = getSubprop(Blockly.BlockSvg.CUSTOM_SHAPES.get(this.getOutputShapeRight()).curvature, "right") || 0
+    var otherCurvature = getSubprop(Blockly.BlockSvg.CUSTOM_SHAPES.get(otherShape).curvature, "right") || 0
+    if (otherCurvature > shapeCurvature) {
       var deltaHeight = lastInput.renderHeight - Blockly.BlockSvg.MIN_BLOCK_Y_REPORTER;
       // One grid unit per level of nesting.
-      row.paddingEnd += deltaHeight / 2;
+      let tmp = Blockly.BlockSvg.CUSTOM_SHAPES.get(this.getOutputShapeRight())
+      if (tmp.edgeShapeWidth) {
+        row.paddingEnd += getSubprop(tmp.edgeShapeWidth(deltaHeight / 2), "right")
+      } else {
+        row.paddingEnd += deltaHeight / 2;
+      }
     }
   } else {
     // No input in this row - mark as field.
     otherShape = 0;
+    var shapeCurvature = getSubprop(Blockly.BlockSvg.CUSTOM_SHAPES.get(this.getOutputShapeRight()).curvature, "right") || 0
+    if (0 > shapeCurvature) {
+      var deltaHeight = firstInput.renderHeight - Blockly.BlockSvg.MIN_BLOCK_Y_REPORTER;
+      // One grid unit per level of nesting.
+      let tmp = Blockly.BlockSvg.CUSTOM_SHAPES.get(this.getOutputShapeRight())
+      if (tmp.edgeShapeWidth) {
+        row.paddingEnd += getSubprop(tmp.edgeShapeWidth(deltaHeight / 2), "right")
+      } else {
+        row.paddingEnd += deltaHeight / 2;
+      }
+    }
   }
-  row.paddingEnd += Blockly.BlockSvg.SHAPE_IN_SHAPE_PADDING[shape][otherShape];
+  row.paddingEnd += getSubprop(Blockly.BlockSvg.getShapePadding(shape, otherShape), "right") || 0;
 };
 
 /**
@@ -1146,10 +1385,31 @@ Blockly.BlockSvg.prototype.renderDraw_ = function(iconWidth, inputRows) {
   if (this.outputConnection) {
     // Width of the curve/pointy-curve
     var shape = this.getOutputShape();
-    if (shape === Blockly.OUTPUT_SHAPE_HEXAGONAL || shape === Blockly.OUTPUT_SHAPE_ROUND) {
-      this.edgeShapeWidth_ = inputRows.bottomEdge / 2;
+    if (shape !== Blockly.OUTPUT_SHAPE_SQUARE) {
+      this.edgeShapeWidth_ = (inputRows.bottomEdge + (this.isCollapsed() ? 0 : this.inputList.filter(v => v.type == Blockly.NEXT_STATEMENT).length) * Blockly.BlockSvg.NOTCH_WIDTH) / 2;
       this.edgeShape_ = shape;
-      this.squareTopLeftCorner_ = true;
+      this.squareTopLeftCorner_ = !this.previousConnection || !this.previousConnection.targetConnection || !this.getSurroundParent();
+      this.height = this.edgeShapeWidth_ * 2;
+
+      let customShape = Blockly.BlockSvg.CUSTOM_SHAPES.get(shape);
+      let rightCustomShape = Blockly.BlockSvg.CUSTOM_SHAPES.get(this.getOutputShapeRight());
+
+      let left = customShape.edgeShapeWidth ? getSubprop(customShape.edgeShapeWidth(this.edgeShapeWidth_), "left") : this.edgeShapeWidth_;
+      let right = 0;
+      this.edgeShapeWidth_ = left;
+
+      if (inputRows.length === 1 && !this.inputList.find(v => v.type == Blockly.NEXT_STATEMENT)) {
+        right = rightCustomShape.edgeShapeWidth ? getSubprop(rightCustomShape.edgeShapeWidth(this.edgeShapeWidth_), "right") : this.edgeShapeWidth_;
+
+        if (getSubprop(customShape.unsafeEdges, "left")) {
+          inputRows[0].paddingStart += customShape.edgeShapeWidth ? getSubprop(customShape.edgeShapeWidth(this.height / 2), "left") : this.height / 2;
+        }
+        if (getSubprop(rightCustomShape.unsafeEdges, "right")) {
+          inputRows[0].paddingEnd += rightCustomShape.edgeShapeWidth ? getSubprop(rightCustomShape.edgeShapeWidth(this.height / 2), "right") : this.height / 2;
+        }
+      }
+
+      inputRows.rightEdge = Math.max(inputRows.rightEdge, left + right + Blockly.BlockSvg.GRID_UNIT * 2);
     }
   }
 
@@ -1160,6 +1420,9 @@ Blockly.BlockSvg.prototype.renderDraw_ = function(iconWidth, inputRows) {
   var cursorY = this.renderDrawRight_(steps, inputRows, iconWidth);
   this.renderDrawBottom_(steps, cursorY);
   this.renderDrawLeft_(steps);
+
+  // fix collapsed inputs
+  if (this.isCollapsed()) this.svgGroup_.querySelectorAll('[data-argument-type="input"]').forEach(v => v.setAttribute('style', 'visibility: hidden'));
 
   var pathString = steps.join(' ');
   this.svgPath_.setAttribute('d', pathString);
@@ -1251,11 +1514,21 @@ Blockly.BlockSvg.prototype.renderDrawTop_ = function(steps, rightEdge) {
     // Top edge.
     if (this.previousConnection) {
       // Space before the notch
-      steps.push('H', Blockly.BlockSvg.NOTCH_START_PADDING);
-      steps.push(Blockly.BlockSvg.NOTCH_PATH_LEFT);
+      let notchStart = Blockly.BlockSvg.NOTCH_START_PADDING;
+      if (this.edgeShape_ && (!this.previousConnection || !this.previousConnection.targetConnection || !this.getSurroundParent())) notchStart += this.edgeShapeWidth_;
+      steps.push('H', notchStart);
+
+      // if we have a custom check that corresponds to a custom notch, use it
+      const checkStatement = (this.previousConnection.check_ || []).length === 1 ? this.previousConnection.check_[0] : null;
+      let notch = Blockly.BlockSvg.NOTCH_PATH_LEFT;
+      const customNotch = Blockly.BlockSvg.CUSTOM_NOTCHES.get(checkStatement);
+      if (customNotch) notch = customNotch.left;
+      steps.push(Blockly.pathUtils.scale(notch, 1, Blockly.BlockSvg.NOTCH_HEIGHT / (2 * Blockly.BlockSvg.GRID_UNIT)));
+
       // Create previous block connection.
-      var connectionX = (this.RTL ?
-          -Blockly.BlockSvg.NOTCH_WIDTH : Blockly.BlockSvg.NOTCH_WIDTH);
+      let connectionX = Blockly.BlockSvg.NOTCH_WIDTH;
+      if (this.edgeShape_ && (!this.previousConnection || !this.previousConnection.targetConnection || !this.getSurroundParent())) connectionX += this.edgeShapeWidth_;
+      connectionX *= this.RTL ? -1 : 1;
       this.previousConnection.setOffsetInBlock(connectionX, 0);
     }
   }
@@ -1278,6 +1551,7 @@ Blockly.BlockSvg.prototype.renderDrawRight_ = function(steps,
   var connectionX, connectionY;
   for (var y = 0, row; row = inputRows[y]; y++) {
     cursorX = row.paddingStart;
+    if (this.edgeShape_ && (!this.previousConnection || !this.previousConnection.targetConnection || !this.getSurroundParent()) && inputRows.length > 1) cursorX += this.edgeShapeWidth_;
     if (y == 0) {
       cursorX += this.RTL ? -iconWidth : iconWidth;
     }
@@ -1291,16 +1565,15 @@ Blockly.BlockSvg.prototype.renderDrawRight_ = function(steps,
         // by its own rendered height.
         var fieldY = cursorY + row.height / 2;
 
-        var fieldX = Blockly.BlockSvg.getAlignedCursor_(cursorX, input,
-            inputRows.rightEdge);
+        var fieldX = Blockly.BlockSvg.getAlignedCursor_(cursorX, input, inputRows, y);
 
         cursorX = this.renderFields_(input.fieldRow, fieldX, fieldY);
         if (input.type == Blockly.INPUT_VALUE) {
           // Create inline input connection.
           // In blocks with a notch, inputs should be bumped to a min X,
           // to avoid overlapping with the notch.
-          if (this.previousConnection) {
-            cursorX = Math.max(cursorX, Blockly.BlockSvg.INPUT_AND_FIELD_MIN_X);
+          if (this.previousConnection && (!inputRows[y - 1] || inputRows[y - 1].type !== Blockly.BlockSvg.INLINE)) {
+            cursorX = Math.max(cursorX, Blockly.BlockSvg.INPUT_AND_FIELD_MIN_X + (!(!this.previousConnection || !this.previousConnection.targetConnection || !this.getSurroundParent()) ? 0 : this.edgeShapeWidth_));
           }
           connectionX = this.RTL ? -cursorX : cursorX;
           // Attempt to center the connection vertically.
@@ -1316,13 +1589,14 @@ Blockly.BlockSvg.prototype.renderDrawRight_ = function(steps,
       cursorX += row.paddingEnd;
       // Update right edge for all inputs, such that all rows
       // stretch to be at least the size of all previous rows.
-      inputRows.rightEdge = Math.max(cursorX, inputRows.rightEdge);
+      inputRows.rightEdge = Math.max(cursorX, inputRows.rightEdge, !this.isCollapsed() && this.inputList.find(v => v.type == Blockly.NEXT_STATEMENT) ? Blockly.BlockSvg.MIN_BLOCK_X_WITH_STATEMENT + this.edgeShapeWidth_ : 0);
       // Move to the right edge
+      let cursorXChanged = this.width < inputRows.rightEdge;
       cursorX = Math.max(cursorX, inputRows.rightEdge);
       this.width = Math.max(this.width, cursorX);
-      if (!this.edgeShape_) {
+      if (this.getOutputShapeRight() == Blockly.OUTPUT_SHAPE_SQUARE && (!inputRows[y - 1] || inputRows[y - 1].type !== Blockly.BlockSvg.INLINE || cursorXChanged)) {
         // Include corner radius in drawing the horizontal line.
-        steps.push('H', cursorX - Blockly.BlockSvg.CORNER_RADIUS - this.edgeShapeWidth_);
+        steps.push('H', cursorX - Blockly.BlockSvg.CORNER_RADIUS);
         steps.push(Blockly.BlockSvg.TOP_RIGHT_CORNER);
       } else {
         // Don't include corner radius - no corner (edge shape drawn).
@@ -1330,8 +1604,8 @@ Blockly.BlockSvg.prototype.renderDrawRight_ = function(steps,
       }
       // Subtract CORNER_RADIUS * 2 to account for the top right corner
       // and also the bottom right corner. Only move vertically the non-corner length.
-      if (!this.edgeShape_) {
-        steps.push('v', row.height - Blockly.BlockSvg.CORNER_RADIUS * 2);
+      if (this.getOutputShapeRight() == Blockly.OUTPUT_SHAPE_SQUARE) {
+        steps.push('v', row.height - Blockly.BlockSvg.CORNER_RADIUS * (inputRows[y - 1] && inputRows[y - 1].type === Blockly.BlockSvg.INLINE ? (cursorXChanged ? 1 : 0) : 2));
       }
     } else if (row.type == Blockly.NEXT_STATEMENT) {
       // Nested statement.
@@ -1343,21 +1617,21 @@ Blockly.BlockSvg.prototype.renderDrawRight_ = function(steps,
       fieldY += Blockly.BlockSvg.MIN_STATEMENT_INPUT_HEIGHT;
       this.renderFields_(input.fieldRow, fieldX, fieldY);
       // Move to the start of the notch.
-      cursorX = inputRows.statementEdge + Blockly.BlockSvg.NOTCH_WIDTH;
+      cursorX = inputRows.statementEdge + Blockly.BlockSvg.NOTCH_WIDTH + Blockly.BlockSvg.NOTCH_SPACING;
 
       if (this.type == Blockly.PROCEDURES_DEFINITION_BLOCK_TYPE) {
         this.renderDefineBlock_(steps, inputRows, input, row, cursorY);
       } else {
         Blockly.BlockSvg.drawStatementInputFromTopRight_(steps, cursorX,
-            inputRows.rightEdge, row);
+            inputRows.rightEdge, row, this);
       }
 
       // Create statement connection.
       connectionX = this.RTL ? -cursorX : cursorX;
-      input.connection.setOffsetInBlock(connectionX, cursorY);
+      input.connection.setOffsetInBlock(connectionX, cursorY + Blockly.BlockSvg.NOTCH_SPACING);
       if (input.connection.isConnected()) {
         this.width = Math.max(this.width, inputRows.statementEdge +
-          input.connection.targetBlock().getHeightWidth().width);
+          input.connection.targetBlock().getHeightWidth().width + (!this.isCollapsed() && this.inputList.find(v => v.type == Blockly.NEXT_STATEMENT) ? this.edgeShapeWidth_ : 0));
       }
       if (this.type != Blockly.PROCEDURES_DEFINITION_BLOCK_TYPE &&
         (y == inputRows.length - 1 ||
@@ -1394,7 +1668,7 @@ Blockly.BlockSvg.prototype.renderInputShape_ = function(input, x, y) {
     return;
   }
   // Input shapes are only visibly rendered on non-connected slots.
-  if (input.connection.targetConnection) {
+  if (input.connection.targetConnection || this.isCollapsed()) {
     inputShape.setAttribute('style', 'visibility: hidden');
   } else {
     var inputShapeX = 0, inputShapeY = 0;
@@ -1409,7 +1683,7 @@ Blockly.BlockSvg.prototype.renderInputShape_ = function(input, x, y) {
     inputShape.setAttribute('d', inputShapeInfo.path);
     inputShape.setAttribute('transform',
         'translate(' + inputShapeX + ',' + inputShapeY + ')');
-    inputShape.setAttribute('data-argument-type', inputShapeInfo.argType);
+    inputShape.setAttribute('data-argument-type', 'input');
     inputShape.setAttribute('style', 'visibility: visible');
   }
 };
@@ -1422,7 +1696,14 @@ Blockly.BlockSvg.prototype.renderInputShape_ = function(input, x, y) {
  */
 Blockly.BlockSvg.prototype.renderDrawBottom_ = function(steps, cursorY) {
   this.height = cursorY;
-  if (!this.edgeShape_) {
+  if (this.edgeShapeWidth_) {
+    this.edgeShapeWidth_ = this.height / 2; //more accurate assumption
+    let customShape = Blockly.BlockSvg.CUSTOM_SHAPES.get(this.getOutputShape());
+    if (customShape.edgeShapeWidth) {
+      this.edgeShapeWidth_ = getSubprop(customShape.edgeShapeWidth(this.edgeShapeWidth_), "right");
+    }
+  }
+  if (this.getOutputShapeRight() == Blockly.OUTPUT_SHAPE_SQUARE) {
     steps.push(Blockly.BlockSvg.BOTTOM_RIGHT_CORNER);
   }
   if (this.nextConnection) {
@@ -1430,19 +1711,29 @@ Blockly.BlockSvg.prototype.renderDrawBottom_ = function(steps, cursorY) {
     var notchStart = (
       Blockly.BlockSvg.NOTCH_WIDTH +
       Blockly.BlockSvg.NOTCH_START_PADDING +
-      Blockly.BlockSvg.CORNER_RADIUS
+      Blockly.BlockSvg.GRID_UNIT // unknown thing
     );
+    if (this.edgeShape_ && (!this.previousConnection || !this.previousConnection.targetConnection || !this.getSurroundParent())) notchStart += this.edgeShapeWidth_;
     steps.push('H', notchStart, ' ');
-    steps.push(Blockly.BlockSvg.NOTCH_PATH_RIGHT);
+    
+    // if we have a custom check that corresponds to a custom notch, use it
+    const checkStatement = (this.nextConnection.check_ || []).length === 1 ? this.nextConnection.check_[0] : null;
+    let notch = Blockly.BlockSvg.NOTCH_PATH_RIGHT;
+    const customNotch = Blockly.BlockSvg.CUSTOM_NOTCHES.get(checkStatement);
+    if (customNotch) notch = customNotch.right;
+    steps.push(Blockly.pathUtils.scale(notch, 1, Blockly.BlockSvg.NOTCH_HEIGHT / (2 * Blockly.BlockSvg.GRID_UNIT)));
+
     // Create next block connection.
-    var connectionX = this.RTL ? -Blockly.BlockSvg.NOTCH_WIDTH :
-        Blockly.BlockSvg.NOTCH_WIDTH;
-    this.nextConnection.setOffsetInBlock(connectionX, cursorY);
+    var connectionX = Blockly.BlockSvg.NOTCH_WIDTH;
+    if (this.edgeShape_ && (!this.previousConnection || !this.previousConnection.targetConnection || !this.getSurroundParent())) connectionX += this.edgeShapeWidth_;
+    connectionX *= this.RTL ? -1 : 1;
+    this.nextConnection.setOffsetInBlock(connectionX, cursorY + Blockly.BlockSvg.NOTCH_SPACING);
     // Include height of notch in block height.
     this.height += Blockly.BlockSvg.NOTCH_HEIGHT;
+    if (this.nextConnection.targetConnection) this.height += Blockly.BlockSvg.NOTCH_SPACING;
   }
   // Bottom horizontal line
-  if (!this.edgeShape_) {
+  if (!this.edgeShape_ || !(!this.previousConnection || !this.previousConnection.targetConnection || !this.getSurroundParent())) {
     steps.push('H', Blockly.BlockSvg.CORNER_RADIUS);
     // Bottom left corner
     steps.push(Blockly.BlockSvg.BOTTOM_LEFT_CORNER);
@@ -1462,16 +1753,15 @@ Blockly.BlockSvg.prototype.renderDrawLeft_ = function(steps) {
     // Scratch-style reporters have output connection y at half block height.
     this.outputConnection.setOffsetInBlock(0, this.height / 2);
   }
-  if (this.edgeShape_) {
-    // Draw the left-side edge shape.
-    if (this.edgeShape_ === Blockly.OUTPUT_SHAPE_ROUND) {
-      // Draw a rounded arc.
-      steps.push('a ' + this.edgeShapeWidth_ + ' ' + this.edgeShapeWidth_ + ' 0 0 1 0 -' + this.edgeShapeWidth_ * 2);
-    } else if (this.edgeShape_ === Blockly.OUTPUT_SHAPE_HEXAGONAL) {
-      // Draw a half-hexagon.
-      steps.push('l ' + -this.edgeShapeWidth_ + ' ' + -this.edgeShapeWidth_ +
-        ' l ' + this.edgeShapeWidth_ + ' ' + -this.edgeShapeWidth_);
+  if (this.edgeShape_ && (!this.previousConnection || !this.previousConnection.targetConnection || !this.getSurroundParent())) {
+    if (this.nextConnection) this.height -= Blockly.BlockSvg.NOTCH_HEIGHT;
+    const customShape = Blockly.BlockSvg.CUSTOM_SHAPES.get(this.edgeShape_);
+    if (customShape) {
+      const path = customShape.leftPath(this);
+      if (path && Array.isArray(path)) steps.push(...path);
+      else console.error(`Left Path Function for shape: ${this.edgeShape_} did not return an Array!`);
     }
+    if (this.nextConnection) this.height += Blockly.BlockSvg.NOTCH_HEIGHT;
   }
   steps.push('z');
 };
@@ -1483,16 +1773,12 @@ Blockly.BlockSvg.prototype.renderDrawLeft_ = function(steps) {
  * @private
  */
 Blockly.BlockSvg.prototype.drawEdgeShapeRight_ = function(steps) {
-  if (this.edgeShape_) {
-    // Draw the right-side edge shape.
-    if (this.edgeShape_ === Blockly.OUTPUT_SHAPE_ROUND) {
-      // Draw a rounded arc.
-      steps.push('a ' + this.edgeShapeWidth_ + ' ' + this.edgeShapeWidth_ +
-          ' 0 0 1 0 ' + this.edgeShapeWidth_ * 2);
-    } else if (this.edgeShape_ === Blockly.OUTPUT_SHAPE_HEXAGONAL) {
-      // Draw an half-hexagon.
-      steps.push('l ' + this.edgeShapeWidth_ + ' ' + this.edgeShapeWidth_ +
-          ' l ' + -this.edgeShapeWidth_ + ' ' + this.edgeShapeWidth_);
+  if (this.getOutputShapeRight() != Blockly.OUTPUT_SHAPE_SQUARE) {
+    const customShape = Blockly.BlockSvg.CUSTOM_SHAPES.get(this.edgeShape_);
+    if (customShape) {
+      const path = customShape.rightPath(this);
+      if (path && Array.isArray(path)) steps.push(...path);
+      else console.error(`Right Path Function for shape: ${this.edgeShape_} did not return an Array!`);
     }
   }
 };
@@ -1516,6 +1802,10 @@ Blockly.BlockSvg.prototype.positionNewBlock = function(newBlock, newConnection,
   if (newConnection.type == Blockly.NEXT_STATEMENT) {
     var dx = existingConnection.x_ - newConnection.x_;
     var dy = existingConnection.y_ - newConnection.y_;
+    if (newConnection.sourceBlock_.edgeShape_ && newConnection != newBlock.nextConnection) {
+      var bounds = existingConnection.sourceBlock_.getBoundingRectangle();
+      dx += ((bounds.bottomRight.y - bounds.topLeft.y) / -2) + 6 * Blockly.BlockSvg.GRID_UNIT;
+    }
 
     newBlock.moveBy(dx, dy);
   }
@@ -1534,8 +1824,8 @@ Blockly.BlockSvg.prototype.positionNewBlock = function(newBlock, newConnection,
  * @private
  */
 Blockly.BlockSvg.drawStatementInputFromTopRight_ = function(steps, cursorX,
-    rightEdge, row) {
-  Blockly.BlockSvg.drawStatementInputTop_(steps, cursorX);
+    rightEdge, row, block) {
+  Blockly.BlockSvg.drawStatementInputTop_(steps, cursorX, block, row);
   steps.push('v', row.height - 2 * Blockly.BlockSvg.CORNER_RADIUS);
   Blockly.BlockSvg.drawStatementInputBottom_(steps, rightEdge, row);
 };
@@ -1548,12 +1838,19 @@ Blockly.BlockSvg.drawStatementInputFromTopRight_ = function(steps, cursorX,
  *     of the input.
  * @private
  */
-Blockly.BlockSvg.drawStatementInputTop_ = function(steps, cursorX) {
+Blockly.BlockSvg.drawStatementInputTop_ = function(steps, cursorX, block, row) {
   steps.push(Blockly.BlockSvg.BOTTOM_RIGHT_CORNER);
   steps.push('H', cursorX + Blockly.BlockSvg.STATEMENT_INPUT_INNER_SPACE +
-    2 * Blockly.BlockSvg.CORNER_RADIUS);
-  steps.push(Blockly.BlockSvg.NOTCH_PATH_RIGHT);
-  steps.push('h', '-' + Blockly.BlockSvg.STATEMENT_INPUT_INNER_SPACE);
+    Blockly.BlockSvg.GRID_UNIT * 2 + block.edgeShapeWidth_);
+
+  // if we have a custom check that corresponds to a custom notch, use it
+  const checkStatement = (row[0].connection.check_ || []).length === 1 ? row[0].connection.check_[0] : null;
+  let notch = Blockly.BlockSvg.NOTCH_PATH_RIGHT;
+  const customNotch = Blockly.BlockSvg.CUSTOM_NOTCHES.get(checkStatement);
+  if (customNotch) notch = customNotch.right;
+  steps.push(Blockly.pathUtils.scale(notch, 1, Blockly.BlockSvg.NOTCH_HEIGHT / (2 * Blockly.BlockSvg.GRID_UNIT)));
+
+  steps.push('h', -Blockly.BlockSvg.STATEMENT_INPUT_INNER_SPACE - Blockly.BlockSvg.NOTCH_SPACING - Blockly.BlockSvg.GRID_UNIT + Blockly.BlockSvg.CORNER_RADIUS);
   steps.push(Blockly.BlockSvg.INNER_TOP_LEFT_CORNER);
 };
 
@@ -1571,8 +1868,14 @@ Blockly.BlockSvg.drawStatementInputTop_ = function(steps, cursorX) {
 Blockly.BlockSvg.drawStatementInputBottom_ = function(steps, rightEdge, row) {
   steps.push(Blockly.BlockSvg.INNER_BOTTOM_LEFT_CORNER);
   if (row.statementNotchAtBottom) {
-    steps.push('h ', Blockly.BlockSvg.STATEMENT_INPUT_INNER_SPACE);
-    steps.push(Blockly.BlockSvg.NOTCH_PATH_LEFT);
+    steps.push('h ', Blockly.BlockSvg.STATEMENT_INPUT_INNER_SPACE + Blockly.BlockSvg.NOTCH_SPACING + Blockly.BlockSvg.GRID_UNIT - Blockly.BlockSvg.CORNER_RADIUS);
+
+    // if we have a custom check that corresponds to a custom notch, use it
+    const checkStatement = (row[0].connection.check_ || []).length === 1 ? row[0].connection.check_[0] : null;
+    let notch = Blockly.BlockSvg.NOTCH_PATH_LEFT;
+    const customNotch = Blockly.BlockSvg.CUSTOM_NOTCHES.get(checkStatement);
+    if (customNotch) notch = customNotch.left;
+    steps.push(Blockly.pathUtils.scale(notch, 1, Blockly.BlockSvg.NOTCH_HEIGHT / (2 * Blockly.BlockSvg.GRID_UNIT)));
   }
   steps.push('H', rightEdge - Blockly.BlockSvg.CORNER_RADIUS);
 };
@@ -1647,31 +1950,27 @@ Blockly.BlockSvg.prototype.renderDefineBlock_ = function(steps, inputRows,
  * @private
  */
 Blockly.BlockSvg.getInputShapeInfo_ = function(shape) {
-  var inputShapePath = null;
-  var inputShapeArgType = null;
-  var inputShapeWidth = 0;
+  const customShape = Blockly.BlockSvg.CUSTOM_SHAPES.get(shape);
+  var inputShapePath = customShape.emptyInputPath;
+  var inputShapeWidth = customShape.emptyInputWidth;
+  
+  // try emulate path gen
+  if (inputShapePath === undefined) {
+    let block = {height: 8 * Blockly.BlockSvg.GRID_UNIT, edgeShapeWidth_: 4 * Blockly.BlockSvg.GRID_UNIT};
+    if (customShape.edgeShapeWidth) block.edgeShapeWidth_ = customShape.edgeShapeWidth(block.edgeShapeWidth_);
+    let widthDifference = inputShapeWidth - block.edgeShapeWidth_ * 2;
 
-  switch (shape) {
-    case Blockly.OUTPUT_SHAPE_HEXAGONAL:
-      inputShapePath = Blockly.BlockSvg.INPUT_SHAPE_HEXAGONAL;
-      inputShapeWidth = Blockly.BlockSvg.INPUT_SHAPE_HEXAGONAL_WIDTH;
-      inputShapeArgType = 'boolean';
-      break;
-    case Blockly.OUTPUT_SHAPE_ROUND:
-      inputShapePath = Blockly.BlockSvg.INPUT_SHAPE_ROUND;
-      inputShapeWidth = Blockly.BlockSvg.INPUT_SHAPE_ROUND_WIDTH;
-      inputShapeArgType = 'round';
-      break;
-    case Blockly.OUTPUT_SHAPE_SQUARE:
-    default:  // If the input connection is not connected, draw a hole shape.
-      inputShapePath = Blockly.BlockSvg.INPUT_SHAPE_SQUARE;
-      inputShapeWidth = Blockly.BlockSvg.INPUT_SHAPE_SQUARE_WIDTH;
-      inputShapeArgType = 'square';
-      break;
+    let path = [`M ${block.edgeShapeWidth_} 0`, `l ${widthDifference} 0`];
+    path = path.concat(customShape.rightPath(block));
+    path.push(`h ${-widthDifference}`);
+    path = path.concat(customShape.leftPath(block));
+    path.push(`z`);
+
+    inputShapePath = path.join(" ")
   }
+
   return {
     path: inputShapePath,
-    argType: inputShapeArgType,
     width: inputShapeWidth
   };
 };
@@ -1686,13 +1985,13 @@ Blockly.BlockSvg.getInputShapeInfo_ = function(shape) {
  * @return {number} The new cursor position.
  * @private
  */
-Blockly.BlockSvg.getAlignedCursor_ = function(cursorX, input, rightEdge) {
+Blockly.BlockSvg.getAlignedCursor_ = function(cursorX, input, inputRows, rowI) {
   // Align inline field rows (left/right/centre).
   if (input.align === Blockly.ALIGN_RIGHT) {
-    cursorX += rightEdge - input.fieldWidth -
-      (2 * Blockly.BlockSvg.SEP_SPACE_X);
+    let offset = inputRows[rowI].paddingEnd;
+    cursorX = Math.max(cursorX, inputRows.rightEdge - input.fieldWidth - input.renderWidth - offset);
   } else if (input.align === Blockly.ALIGN_CENTRE) {
-    cursorX = Math.max(cursorX, rightEdge / 2 - input.fieldWidth / 2);
+    cursorX = Math.max(cursorX, inputRows.rightEdge / 2 - input.fieldWidth / 2);
   }
   return cursorX;
 };
@@ -1705,6 +2004,7 @@ Blockly.BlockSvg.getAlignedCursor_ = function(cursorX, input, rightEdge) {
  */
 Blockly.BlockSvg.prototype.renderMoveConnections_ = function() {
   var blockTL = this.getRelativeToSurfaceXY();
+  var branchedReporterTL = blockTL.clone().translate(this.edgeShapeWidth_ * (this.RTL ? -1 : 1), 0);
   // Don't tighten previous or output connections because they are inferior.
   if (this.previousConnection) {
     this.previousConnection.moveToOffset(blockTL);
@@ -1716,7 +2016,7 @@ Blockly.BlockSvg.prototype.renderMoveConnections_ = function() {
   for (var i = 0; i < this.inputList.length; i++) {
     var conn = this.inputList[i].connection;
     if (conn) {
-      conn.moveToOffset(blockTL);
+      conn.moveToOffset(this.inputList[i].type == Blockly.NEXT_STATEMENT ? branchedReporterTL : blockTL);
       if (conn.isConnected()) {
         conn.tighten_();
       }
@@ -1726,7 +2026,529 @@ Blockly.BlockSvg.prototype.renderMoveConnections_ = function() {
   if (this.nextConnection) {
     this.nextConnection.moveToOffset(blockTL);
     if (this.nextConnection.isConnected()) {
+      // lazy poop thing to fix dual block rendering
+      this.getNextBlock().render(false);
       this.nextConnection.tighten_();
     }
   }
 };
+
+Blockly.BlockSvg.prototype.getOutputShapeRight = function() {
+  if (!this.outputConnection) return Blockly.OUTPUT_SHAPE_SQUARE;
+  if (this.isCollapsed()) return this.getOutputShape();
+  if (this.inputList.find(v => v.type == Blockly.NEXT_STATEMENT)) return Blockly.OUTPUT_SHAPE_SQUARE;
+  return this.getOutputShape();
+}
+
+Blockly.BlockSvg.getShapePadding = function(external, internal) {
+  if (Blockly.BlockSvg.SHAPE_IN_SHAPE_PADDING[external] && Blockly.BlockSvg.SHAPE_IN_SHAPE_PADDING[external][internal]) return Blockly.BlockSvg.SHAPE_IN_SHAPE_PADDING[external][internal];
+
+  let externalShape = Blockly.BlockSvg.CUSTOM_SHAPES.get(external);
+  if (externalShape && externalShape.blockPadding && externalShape.blockPadding.external) {
+    let padding = externalShape.blockPadding.external[internal];
+    if (padding) return padding;
+  }
+
+  let internalShape = Blockly.BlockSvg.CUSTOM_SHAPES.get(internal);
+  if (internalShape && internalShape.blockPadding && internalShape.blockPadding.internal) {
+    let padding = internalShape.blockPadding.internal[external];
+    if (padding) return padding;
+  }
+
+  return 0;
+}
+
+Blockly.BlockSvg.CUSTOM_SHAPES = new Map([
+  [Blockly.OUTPUT_SHAPE_HEXAGONAL, {
+    emptyInputWidth: 12 * Blockly.BlockSvg.GRID_UNIT,
+    curvature: 0,
+    leftPath: (block) => {
+      const hexRoundness = Blockly.BlockSvg.HEXAGONAL_SHAPE_ROUNDNESS;
+      const diagonalWidth = block.edgeShapeWidth_ - hexRoundness * 1.5;
+      const yMult = block.height / 2 / block.edgeShapeWidth_;
+      return [
+        `q ${-hexRoundness / 2} 0 ${-hexRoundness} ${-hexRoundness / 2 * yMult}`,
+        `l ${-diagonalWidth} ${-diagonalWidth * yMult}`,
+        `q ${-hexRoundness} ${-hexRoundness * yMult} 0 ${-hexRoundness * 2 * yMult}`,
+        `l ${diagonalWidth} ${-diagonalWidth * yMult}`,
+        `q ${hexRoundness / 2} ${-hexRoundness / 2 * yMult} ${hexRoundness} ${-hexRoundness / 2 * yMult}`
+      ];
+    },
+    rightPath: (block) => {
+      const hexRoundness = Blockly.BlockSvg.HEXAGONAL_SHAPE_ROUNDNESS;
+      const diagonalWidth = block.edgeShapeWidth_ - hexRoundness * 1.5;
+      const yMult = block.height / 2 / block.edgeShapeWidth_;
+      return [
+        `q ${hexRoundness / 2} 0 ${hexRoundness} ${hexRoundness / 2 * yMult}`,
+        `l ${diagonalWidth} ${diagonalWidth * yMult}`,
+        `q ${hexRoundness} ${hexRoundness * yMult} 0 ${hexRoundness * 2 * yMult}`,
+        `l ${-diagonalWidth} ${diagonalWidth * yMult}`,
+        `q ${-hexRoundness / 2} ${hexRoundness / 2 * yMult} ${-hexRoundness} ${hexRoundness / 2 * yMult}`
+      ];
+    },
+    edgeShapeWidth: (original) => {
+      return Math.min(original, Blockly.BlockSvg.GRID_UNIT * 15 * Blockly.BlockSvg.REPORTER_HEIGHT_THRESHOLD)
+    }
+  }],
+  [Blockly.OUTPUT_SHAPE_ROUND, {
+    emptyInputWidth: 12 * Blockly.BlockSvg.GRID_UNIT,
+    curvature: 1,
+    leftPath: (block) => {
+      const unit = block.edgeShapeWidth_;
+      const remainingHeight = block.height - unit * 2;
+      return [
+        `a ${unit} ${unit} 0 0 1 ${-unit} ${-unit}`,
+        `l 0 ${-remainingHeight}`,
+        `a ${unit} ${unit} 0 0 1 ${unit} ${-unit}`
+      ];
+    },
+    rightPath: (block) => {
+      const unit = block.edgeShapeWidth_;
+      const remainingHeight = block.height - unit * 2;
+      return [
+        `a ${unit} ${unit} 0 0 1 ${unit} ${unit}`,
+        `l 0 ${remainingHeight}`,
+        `a ${unit} ${unit} 0 0 1 ${-unit} ${unit}`
+      ];
+    },
+    edgeShapeWidth: (original) => {
+      return Math.min(original, Blockly.BlockSvg.GRID_UNIT * 15 * Blockly.BlockSvg.REPORTER_HEIGHT_THRESHOLD)
+    }
+  }],
+  [Blockly.OUTPUT_SHAPE_SQUARE, {
+    emptyInputPath: "M 0 4 a 4 4 0 0 1 4 -4 h 40 a 4 4 0 0 1 4 4 v 24 a 4 4 0 0 1 -4 4 h -40 a 4 4 0 0 1 -4 -4 z",
+    emptyInputWidth: 12 * Blockly.BlockSvg.GRID_UNIT,
+    curvature: 1000,
+    noEdgeShape: true
+  }],
+  [Blockly.OUTPUT_SHAPE_LEAF, {
+    emptyInputWidth: 12 * Blockly.BlockSvg.GRID_UNIT,
+    curvature: 10,
+    leftPath: (block) => {
+      const esw = block.edgeShapeWidth_;
+      const remainingHeight = block.height - esw * 2;
+      return [
+        `a ${esw} ${esw} 0 0 1 ${-esw} ${-esw}`,
+        `l 0 ${-esw * 0.6 - remainingHeight}`,
+        `a ${esw * 0.4} ${esw * 0.4} 0 0 1 ${esw * 0.4} ${-esw * 0.4}`,
+        `l ${esw * 0.6} 0`
+      ];
+    },
+    rightPath: (block) => {
+      const esw = block.edgeShapeWidth_;
+      const remainingHeight = block.height - esw * 2;
+      return [
+        `a ${esw} ${esw} 0 0 1 ${esw} ${esw}`,
+        `l 0 ${esw * 0.6 + remainingHeight}`,
+        `a ${esw * 0.4} ${esw * 0.4} 0 0 1 ${-esw * 0.4} ${esw * 0.4}`,
+        `l ${-esw * 0.6} 0`
+      ];
+    },
+    edgeShapeWidth: (original) => {
+      return Math.min(original, Blockly.BlockSvg.GRID_UNIT * 15 * Blockly.BlockSvg.REPORTER_HEIGHT_THRESHOLD)
+    }
+  }],
+  [Blockly.OUTPUT_SHAPE_PLUS, {
+    emptyInputPath: "M 36 0 a 4 4 0 0 1 4 4 l 0 2 a 4 4 0 0 0 4 4 a 4 4 0 0 1 4 4 l 0 4 a 4 4 0 0 1 -4 4 a 4 4 0 0 0 -4 4 l 0 2 a 4 4 0 0 1 -4 4  h -24 a 4 4 0 0 1 -4 -4 l 0 -2 a 4 4 0 0 0 -4 -4 a 4 4 0 0 1 -4 -4 l 0 -4 a 4 4 0 0 1 4 -4 a 4 4 0 0 0 4 -4 l 0 -2 a 4 4 0 0 1 4 -4 z",
+    emptyInputWidth: 12 * Blockly.BlockSvg.GRID_UNIT,
+    curvature: 1000,
+    leftPath: (block) => {
+      const paddingMultiplier = Blockly.BlockSvg.SEP_SPACE_Y / 2 / Blockly.BlockSvg.GRID_UNIT;
+      const unit = 6 * paddingMultiplier;
+      const remainingHeight = block.height - 36 * paddingMultiplier;
+      return [
+        `a ${unit} ${unit} 0 0 1 ${-unit} ${-unit}`,
+        `a ${unit} ${unit} 0 0 0 ${-unit} ${-unit}`,
+        `l -2 0`,
+        `a ${unit} ${unit} 0 0 1 ${-unit} ${-unit}`,
+        `l 0 ${-remainingHeight}`,
+        `a ${unit} ${unit} 0 0 1 ${unit} ${-unit}`,
+        `l 2 0`,
+        `a ${unit} ${unit} 0 0 0 ${unit} ${-unit}`,
+        `a ${unit} ${unit} 0 0 1 ${unit} ${-unit}`
+      ]
+    },
+    rightPath: (block) => {
+      const paddingMultiplier = Blockly.BlockSvg.SEP_SPACE_Y / 2 / Blockly.BlockSvg.GRID_UNIT;
+      const unit = 6 * paddingMultiplier;
+      const remainingHeight = block.height - 36 * paddingMultiplier;
+      return [
+        `a ${unit} ${unit} 0 0 1 ${unit} ${unit}`,
+        `a ${unit} ${unit} 0 0 0 ${unit} ${unit}`,
+        `l 2 0`,
+        `a ${unit} ${unit} 0 0 1 ${unit} ${unit}`,
+        `l 0 ${remainingHeight}`,
+        `a ${unit} ${unit} 0 0 1 ${-unit} ${unit}`,
+        `l -2 0`,
+        `a ${unit} ${unit} 0 0 0 ${-unit} ${unit}`,
+        `a ${unit} ${unit} 0 0 1 ${-unit} ${unit}`
+      ]
+    },
+    edgeShapeWidth: (original) => {
+      const paddingMultiplier = Blockly.BlockSvg.SEP_SPACE_Y / 2 / Blockly.BlockSvg.GRID_UNIT;
+      const unit = 6 * paddingMultiplier;
+      return unit * 3 + 2;
+    }
+  }],
+  [Blockly.OUTPUT_SHAPE_OCTAGONAL, {
+    emptyInputWidth: 12 * Blockly.BlockSvg.GRID_UNIT,
+    curvature: 1000,
+    leftPath: (block) => {
+      const unit = Blockly.BlockSvg.GRID_UNIT * 2.5;
+      const remainingHeight = block.height - unit * 2;
+      return [
+        `l ${-unit} ${-unit}`,
+        `l 0 ${-remainingHeight}`,
+        `l ${unit} ${-unit}`
+      ]
+    },
+    rightPath: (block) => {
+      const unit = Blockly.BlockSvg.GRID_UNIT * 2.5;
+      const remainingHeight = block.height - unit * 2;
+      return [
+        `l ${unit} ${unit}`,
+        `l 0 ${remainingHeight}`,
+        `l ${-unit} ${unit}`
+      ]
+    },
+    edgeShapeWidth: (original) => {
+      return Blockly.BlockSvg.GRID_UNIT * 2.5;
+    }
+  }],
+  [Blockly.OUTPUT_SHAPE_BUMPED, {
+    emptyInputWidth: 12 * Blockly.BlockSvg.GRID_UNIT,
+    curvature: 100,
+    unsafeEdges: true,
+    leftPath: (block) => {
+      const unit = block.edgeShapeWidth_ * 2;
+      const remainingHeight = block.height - unit * 2;
+      return [
+        `a 1 1 0 0 1 0 ${-unit}`,
+        `l 0 ${-remainingHeight}`,
+        `a 1 1 0 0 1 0 ${-unit}`
+      ]
+    },
+    rightPath: (block) => {
+      const unit = block.edgeShapeWidth_ * 2;
+      const remainingHeight = block.height - unit * 2;
+      return [
+        `a 1 1 0 0 1 0 ${unit}`,
+        `l 0 ${remainingHeight}`,
+        `a 1 1 0 0 1 0 ${unit}`
+      ]
+    },
+    edgeShapeWidth: (original) => {
+      return Math.min(original / 2, Blockly.BlockSvg.GRID_UNIT * 5 * Blockly.BlockSvg.REPORTER_HEIGHT_THRESHOLD);
+    }
+  }],
+  [Blockly.OUTPUT_SHAPE_INDENTED, {
+    emptyInputWidth: 12 * Blockly.BlockSvg.GRID_UNIT,
+    curvature: 1000,
+    unsafeEdges: true,
+    leftPath: (block) => {
+      const hexRoundness = Blockly.BlockSvg.HEXAGONAL_SHAPE_ROUNDNESS;
+      const diagonalWidth = (block.edgeShapeWidth_ + hexRoundness) - hexRoundness * 1.5;
+      const verticalWidth = block.edgeShapeWidth_ - hexRoundness / 4;
+      const yMult = block.height / 2 / (block.edgeShapeWidth_ + hexRoundness);
+      return [
+        `h ${-verticalWidth}`,
+        `q ${-hexRoundness / 2} 0 0 ${-hexRoundness / 2 * yMult}`,
+        `l ${diagonalWidth} ${-diagonalWidth * yMult}`,
+        `q ${hexRoundness} ${-hexRoundness} 0 ${-hexRoundness * 2 * yMult}`,
+        `l ${-diagonalWidth} ${-diagonalWidth * yMult}`,
+        `q ${-hexRoundness / 2} ${-hexRoundness / 2} 0 ${-hexRoundness / 2 * yMult}`,
+        `h ${verticalWidth}`
+      ];
+    },
+    rightPath: (block) => {
+      const hexRoundness = Blockly.BlockSvg.HEXAGONAL_SHAPE_ROUNDNESS;
+      const diagonalWidth = (block.edgeShapeWidth_ + hexRoundness) - hexRoundness * 1.5;
+      const verticalWidth = block.edgeShapeWidth_ - hexRoundness / 4;
+      const yMult = block.height / 2 / (block.edgeShapeWidth_ + hexRoundness);
+      return [
+        `h ${verticalWidth}`,
+        `q ${hexRoundness / 2} 0 0 ${hexRoundness / 2 * yMult}`,
+        `l ${-diagonalWidth} ${diagonalWidth * yMult}`,
+        `q ${-hexRoundness} ${hexRoundness} 0 ${hexRoundness * 2 * yMult}`,
+        `l ${diagonalWidth} ${diagonalWidth * yMult}`,
+        `q ${hexRoundness / 2} ${hexRoundness / 2} 0 ${hexRoundness / 2 * yMult}`,
+        `h ${-verticalWidth}`
+      ];
+    },
+    edgeShapeWidth: (original) => {
+      return Math.min(original, Blockly.BlockSvg.GRID_UNIT * 15 * Blockly.BlockSvg.REPORTER_HEIGHT_THRESHOLD) - Blockly.BlockSvg.HEXAGONAL_SHAPE_ROUNDNESS;
+    }
+  }],
+  [Blockly.OUTPUT_SHAPE_SCRAPPED, {
+    emptyInputWidth: 12 * Blockly.BlockSvg.GRID_UNIT,
+    curvature: 1000,
+    unsafeEdges: true,
+    leftPath: (block) => {
+      const unit = block.edgeShapeWidth_;
+      const remainingHeight = block.height - unit * 4;
+
+      return [
+        `l ${-unit} 0`,
+        `l ${unit / 2} ${-unit}`,
+        `l ${unit / 2} ${-unit / 4}`,
+        `l ${-unit / 2} ${-unit / 4}`,
+        `l 0 ${-unit - remainingHeight}`,
+        `l ${unit / 2} ${-unit / 4}`,
+        `l ${-unit / 2} ${-unit / 4}`,
+        `l ${-unit / 2} ${-unit}`,
+        `l ${unit} 0`,
+      ];
+    },
+    rightPath: (block) => {
+      const unit = block.edgeShapeWidth_;
+      const remainingHeight = block.height - unit * 4;
+
+      return [
+        `l ${unit} 0`,
+        `l ${-unit / 2} ${unit}`,
+        `l ${-unit / 2} ${unit / 4}`,
+        `l ${unit / 2} ${unit / 4}`,
+        `l 0 ${unit + remainingHeight}`,
+        `l ${-unit / 2} ${unit / 4}`,
+        `l ${unit / 2} ${unit / 4}`,
+        `l ${unit / 2} ${unit}`,
+        `l ${-unit} 0`
+      ];
+    },
+    edgeShapeWidth: (original) => {
+      return Math.min(original / 2, Blockly.BlockSvg.GRID_UNIT * 5 * Blockly.BlockSvg.REPORTER_HEIGHT_THRESHOLD)
+    }
+  }],
+  [Blockly.OUTPUT_SHAPE_ARROW, {
+    emptyInputWidth: 12 * Blockly.BlockSvg.GRID_UNIT,
+    curvature: {left: 1000, right: 0},
+    unsafeEdges: {left: true},
+    leftPath: (block) => {
+      const hexRoundness = 2.5 * Blockly.BlockSvg.GRID_UNIT;
+      const diagonalWidth = block.edgeShapeWidth_ - hexRoundness * 1.5;
+      const verticalWidth = block.edgeShapeWidth_ - hexRoundness / 4;
+      const remainingHeight = block.height - block.edgeShapeWidth_ * 2;
+      return [
+        `h ${-verticalWidth}`,
+        `q ${-hexRoundness / 2} 0 0 ${-hexRoundness / 2}`,
+        `l ${diagonalWidth} ${-diagonalWidth}`,
+        `q ${hexRoundness / 2} ${-hexRoundness / 2} ${hexRoundness / 2} ${-hexRoundness}`,
+        `l 0 ${-remainingHeight}`,
+        `q 0 ${-hexRoundness / 2} ${-hexRoundness / 2} ${-hexRoundness}`,
+        `l ${-diagonalWidth} ${-diagonalWidth}`,
+        `q ${-hexRoundness / 2} ${-hexRoundness / 2} 0 ${-hexRoundness / 2}`,
+        `h ${verticalWidth}`
+      ];
+    },
+    rightPath: (block) => {
+      const hexRoundness = 2.5 * Blockly.BlockSvg.GRID_UNIT;
+      const diagonalWidth = block.edgeShapeWidth_ - hexRoundness * 1.5;
+      const remainingHeight = block.height - block.edgeShapeWidth_ * 2;
+      return [
+        `q ${hexRoundness / 2} 0 ${hexRoundness} ${hexRoundness / 2}`,
+        `l ${diagonalWidth} ${diagonalWidth}`,
+        `q ${hexRoundness / 2} ${hexRoundness / 2} ${hexRoundness / 2} ${hexRoundness}`,
+        `l 0 ${remainingHeight}`,
+        `q 0 ${hexRoundness / 2} ${-hexRoundness / 2} ${hexRoundness}`,
+        `l ${-diagonalWidth} ${diagonalWidth}`,
+        `q ${-hexRoundness / 2} ${hexRoundness / 2} ${-hexRoundness} ${hexRoundness / 2}`
+      ];
+    },
+    edgeShapeWidth: (original) => {
+      return Math.min(original, (Blockly.BlockSvg.MIN_BLOCK_Y_REPORTER / 2))
+    }
+  }],
+  [Blockly.OUTPUT_SHAPE_TICKET, {
+    emptyInputWidth: 12 * Blockly.BlockSvg.GRID_UNIT,
+    emptyInputPath: "M 14 0 l 20 0 l 9 0 a -5 -5 0 0 1 5 5 a 5 -5 0 0 1 -5 5 l -2 0 a 6 -6 0 0 0 -6 6 l 0 0 a 6 -6 0 0 0 6 6 l 2 0 a 5 -5 0 0 1 5 5 a -5 -5 0 0 1 -5 5 l -9 0 h -20 l -9 0 a -5 -5 0 0 1 -5 -5 a 5 -5 0 0 1 5 -5 l 2 0 a 6 -6 0 0 0 6 -6 l 0 0 a 6 -6 0 0 0 -6 -6 l -2 0 a 5 -5 0 0 1 -5 -5 a -5 -5 0 0 1 5 -5 l 9 0 z",
+    curvature: 1000,
+    unsafeEdges: true,
+    leftPath: (block) => {
+      const paddingMultiplier = Blockly.BlockSvg.SEP_SPACE_Y / 2 / Blockly.BlockSvg.GRID_UNIT;
+      const unit = 6 * paddingMultiplier;
+      const remainingHeight = block.height - 36 * paddingMultiplier;
+      return [
+        `l ${-unit - 2} 0`,
+        `a ${-unit} ${-unit} 0 0 1 ${-unit} ${-unit}`,
+        `l 0 ${-remainingHeight / 2}`,
+        `a ${unit} ${-unit} 0 0 1 ${unit} ${-unit}`,
+        `l 2 0`,
+        `a ${unit} ${-unit} 0 0 0 ${unit} ${-unit}`,
+        `a ${unit} ${-unit} 0 0 0 ${-unit} ${-unit}`,
+        `l -2 0`,
+        `a ${unit} ${-unit} 0 0 1 ${-unit} ${-unit}`,
+        `l 0 ${-remainingHeight / 2}`,
+        `a ${-unit} ${-unit} 0 0 1 ${unit} ${-unit}`,
+        `l ${unit + 2} 0`
+      ]
+    },
+    rightPath: (block) => {
+      const paddingMultiplier = Blockly.BlockSvg.SEP_SPACE_Y / 2 / Blockly.BlockSvg.GRID_UNIT;
+      const unit = 6 * paddingMultiplier;
+      const remainingHeight = block.height - 36 * paddingMultiplier;
+      return [
+        `l ${unit + 2} 0`,
+        `a ${-unit} ${-unit} 0 0 1 ${unit} ${unit}`,
+        `l 0 ${remainingHeight / 2}`,
+        `a ${unit} ${-unit} 0 0 1 ${-unit} ${unit}`,
+        `l -2 0`,
+        `a ${unit} ${-unit} 0 0 0 ${-unit} ${unit}`,
+        `a ${unit} ${-unit} 0 0 0 ${unit} ${unit}`,
+        `l 2 0`,
+        `a ${unit} ${-unit} 0 0 1 ${unit} ${unit}`,
+        `l 0 ${remainingHeight / 2}`,
+        `a ${-unit} ${-unit} 0 0 1 ${-unit} ${unit}`,
+        `l ${-unit - 2} 0`
+      ]
+    },
+    edgeShapeWidth: (original) => {
+      const paddingMultiplier = Blockly.BlockSvg.SEP_SPACE_Y / 2 / Blockly.BlockSvg.GRID_UNIT;
+      const unit = 6 * paddingMultiplier;
+      return unit * 2 + 2;
+    }
+  }],
+  [Blockly.OUTPUT_SHAPE_SLANTED, {
+    emptyInputWidth: 12 * Blockly.BlockSvg.GRID_UNIT,
+    unsafeEdges: true,
+    curvature: 1000,
+    leftPath: (block) => {
+      const hexRoundness = Blockly.BlockSvg.HEXAGONAL_SHAPE_ROUNDNESS;
+      const diagonalWidth = block.edgeShapeWidth_ - hexRoundness * 1.5;
+      const yMult = block.height / 2 / block.edgeShapeWidth_;
+      return [
+        `l ${-block.edgeShapeWidth_ + hexRoundness / 2} 0`,
+        `c ${-hexRoundness / 2} 0 ${-hexRoundness / 2} ${-hexRoundness * yMult} 0 ${-hexRoundness * 2 * yMult}`,
+        `l ${diagonalWidth} ${-diagonalWidth * 2 * yMult}`,
+        `q ${hexRoundness / 2} ${-hexRoundness * yMult} ${hexRoundness} ${-hexRoundness * yMult}`
+      ];
+    },
+    rightPath: (block) => {
+      const hexRoundness = Blockly.BlockSvg.HEXAGONAL_SHAPE_ROUNDNESS;
+      const diagonalWidth = block.edgeShapeWidth_ - hexRoundness * 1.5;
+      const yMult = block.height / 2 / block.edgeShapeWidth_;
+      return [
+        `l ${block.edgeShapeWidth_ - hexRoundness / 2} 0`,
+        `c ${hexRoundness / 2} 0 ${hexRoundness / 2} ${hexRoundness * yMult} 0 ${hexRoundness * 2 * yMult}`,
+        `l ${-diagonalWidth} ${diagonalWidth * 2 * yMult}`,
+        `q ${-hexRoundness / 2} ${hexRoundness * yMult} ${-hexRoundness} ${hexRoundness * yMult}`
+      ];
+    },
+    edgeShapeWidth: (original) => {
+      return Math.min(original, Blockly.BlockSvg.GRID_UNIT * 15 * Blockly.BlockSvg.REPORTER_HEIGHT_THRESHOLD);
+    }
+  }]
+]);
+
+// Stores all user-defined custom shapes
+Blockly.BlockSvg.CUSTOM_NOTCHES = new Map([]);
+
+/**
+ * Register a custom block notch
+ * @param {string} name The name used to identify the custom notch
+ * @param {string} path SVG Path that resembles the notch
+ */
+Blockly.BlockSvg.registerCustomNotch = function(name, path) {
+  if (!name || typeof path !== 'string') {
+    console.error([
+      `Registration for Notch '${name}' failed`,
+      "Param 2 must be a SVG path",
+      "Use 'BlockSvg.NOTCH_PATH_LEFT' as a reference"
+    ].join("\n"));
+    return;
+  }
+
+  try {
+    Blockly.BlockSvg.CUSTOM_NOTCHES.set(String(name), {
+      left: path, right: Blockly.pathUtils.scale(path, -1, 1)
+    });
+  } catch (err) {
+    // svg path was probably Invalid
+    console.error(err);
+  }
+};
+
+// Preset custom notches
+Blockly.BlockSvg.registerCustomNotch(
+  Blockly.NOTCH_SHAPE_SWITCH_CASE,
+  `c 2 0 3 1 4 2 l 4 4 c 1 1 2 2 4 2 c 2 0 4 -4 6 -4 c 2 0 4 4 6 4 c 2 0 3 -1 4 -2 l 4 -4 c 1 -1 2 -2 4 -2`
+);
+Blockly.BlockSvg.registerCustomNotch(
+  Blockly.NOTCH_SHAPE_JIGSAW,
+  `l 9 0 c 2 0 4 1 4 2 c 0 2 -4 1 -4 4 c 0 1 2 2 4 2 h 10 c 2 0 4 -1 4 -2 c 0 -3 -4 -2 -4 -4 c 0 -1 2 -2 4 -2 l 9 0`
+);
+Blockly.BlockSvg.registerCustomNotch(
+  Blockly.NOTCH_SHAPE_HEXAGON,
+  `l 6 0 c 1 0 2 1 2 2 l 0 2 l 10 6 l 10 -6 l 0 -2 c 0 -1 1 -2 2 -2 l 6 0`
+);
+Blockly.BlockSvg.registerCustomNotch(
+  Blockly.NOTCH_SHAPE_ROUND,
+  `l 4 0 c 2 0 4 2 4 4 c 2 9 18 9 20 0 c 0 -2 2 -4 4 -4 l 4 0`
+);
+Blockly.BlockSvg.registerCustomNotch(
+  Blockly.NOTCH_SHAPE_SQUARE,
+  `l 2 0 c 1 0 2 1 2 2 l 0 4 c 0 1 1 2 2 2 h 24 c 1 0 2 -1 2 -2 l 0 -4 c 0 -1 1 -2 2 -2 l 2 0`
+);
+Blockly.BlockSvg.registerCustomNotch(
+  Blockly.NOTCH_SHAPE_LEAF,
+  `l 5 0 c 1 0 2 1 3 2 l 4 4 c 4 4 8 4 12 0 l 4 -4 c 1 -1 2 -2 3 -2 l 5 0`
+);
+Blockly.BlockSvg.registerCustomNotch(
+  Blockly.NOTCH_SHAPE_PLUS,
+  `l 6 0 c 1 0 2 1 2 2 c 0 1 1 2 2 2 l 2 0 c 1 0 2 1 2 2 c 0 1 1 2 2 2 l 4 0 c 1 0 2 -1 2 -2 c 0 -1 1 -2 2 -2 l 2 0 c 1 0 2 -1 2 -2 c 0 -1 1 -2 2 -2 l 6 0`
+);
+Blockly.BlockSvg.registerCustomNotch(
+  Blockly.NOTCH_SHAPE_OCTAGONAL,
+  `l 6 0 c 1 0 2 1 2 2 l 0 2 l 5 5 l 10 0 l 5 -5 l 0 -2 c 0 -1 1 -2 2 -2 l 6 0`
+);
+Blockly.BlockSvg.registerCustomNotch(
+  Blockly.NOTCH_SHAPE_BUMPED,
+  `l 6 0 c 1 0 2 1 2 2 l 0 2 c 0 6 10 6 10 0 c 0 6 10 6 10 0 l 0 -2 c 0 -1 1 -2 2 -2 l 6 0`
+);
+Blockly.BlockSvg.registerCustomNotch(
+  Blockly.NOTCH_SHAPE_INDENTED,
+  `l 6 0 c 1 0 2 1 2 2 l 0 6 l 10 -5 l 10 5 l 0 -6 c 0 -1 1 -2 2 -2 l 6 0`
+);
+Blockly.BlockSvg.registerCustomNotch(
+  Blockly.NOTCH_SHAPE_SCRAPPED,
+  `l 6 0 c 1 0 2 1 2 2 l 0 5 l 4 -2 l 1 -2 l 1 3 l 8 0 l 1 -3 l 1 2 l 4 2 l 0 -5 c 0 -1 1 -2 2 -2 l 6 0`
+);
+Blockly.BlockSvg.registerCustomNotch(
+  Blockly.NOTCH_SHAPE_ARROW,
+  `l 7 0 c 1 0 2 1 2 2 c 0 1 -1 2 -2 2 l -5 0 l 12 3 c 4 1 4 1 8 0 l 12 -3 l -5 0 c -1 0 -2 -1 -2 -2 c 0 -1 1 -2 2 -2 l 7 0`
+);
+Blockly.BlockSvg.registerCustomNotch(
+  Blockly.NOTCH_SHAPE_TICKET,
+  `l 6 0 c 1 0 2 1 2 2 l 0 6 l 8 0 l 0 -4 c 0 -3 4 -3 4 0 l 0 4 l 8 0 l 0 -6 c 0 -1 1 -2 2 -2 l 6 0`
+);
+Blockly.BlockSvg.registerCustomNotch(
+  Blockly.NOTCH_SHAPE_PINCER,
+  `c 2 0 3 1 4 2 l 4 4 c 1 1 2 2 4 2 l 1 0 l 0 -2 l -1 0 c -2 0 -3 -2 -4 -3 l 5 1 l 5 -2 l 5 2 l 5 -1 c -1 1 -2 3 -4 3 l -1 0 l 0 2 l 1 0 c 2 0 3 -1 4 -2 l 4 -4 c 1 -1 2 -2 4 -2`
+);
+Blockly.BlockSvg.registerCustomNotch(
+  Blockly.NOTCH_SHAPE_INVERTED,
+  `c 2 0 3 -1 4 -2 l 4 -4 c 1 -1 2 -2 4 -2 h 12 c 2 0 3 1 4 2 l 4 4 c 1 1 2 2 4 2`
+);
+
+/**
+ * Register a custom block shape
+ * @param {string} name The name used to identify the custom shape
+ * @param {object} shapeInfo Object containing information for blockly to use when
+ *                           making the shape. Refer to PenguinMod documentation.
+ */
+Blockly.BlockSvg.registerCustomShape = function(name, shapeInfo) {
+  name = "custom-" + String(name);
+  shapeInfo.name = name;
+  
+  if (!shapeInfo.emptyInputWidth) shapeInfo.emptyInputWidth = 12 * Blockly.BlockSvg.GRID_UNIT;
+
+  // compat
+  if (shapeInfo.blockPaddingStart && shapeInfo.blockPaddingEnd) {
+    shapeInfo.unsafeEdges = true
+  } else if (shapeInfo.blockPaddingStart) {
+    shapeInfo.unsafeEdges = {left: true};
+  } else if (shapeInfo.blockPaddingEnd) {
+    shapeInfo.unsafeEdges = {right: true};
+  }
+
+  Blockly.BlockSvg.CUSTOM_SHAPES.set(name, shapeInfo);
+}
