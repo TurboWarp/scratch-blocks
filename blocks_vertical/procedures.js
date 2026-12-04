@@ -34,18 +34,20 @@ Blockly.ScratchBlocks.ProcedureUtils = Blockly.ScratchBlocks.ProcedureUtils || {
 
 // Serialization and deserialization.
 
-Blockly.ScratchBlocks.ProcedureUtils.parseReturnMutation = function(xmlElement) {
+Blockly.ScratchBlocks.ProcedureUtils.parseOutputMutation = function(xmlElement) {
+  if (xmlElement.hasAttribute('output')) {
+    return +xmlElement.getAttribute('output');
+  }
   if (xmlElement.hasAttribute('return')) {
     var type = +xmlElement.getAttribute('return');
-    if (
-      type === Blockly.PROCEDURES_CALL_TYPE_STATEMENT ||
-      type === Blockly.PROCEDURES_CALL_TYPE_REPORTER ||
-      type === Blockly.PROCEDURES_CALL_TYPE_BOOLEAN
-    ) {
-      return type;
+    if (type === Blockly.PROCEDURES_CALL_TYPE_BOOLEAN) {
+      return Blockly.OUTPUT_SHAPE_HEXAGONAL;
+    }
+    if (type === Blockly.PROCEDURES_CALL_TYPE_REPORTER) {
+      return Blockly.OUTPUT_SHAPE_ROUND;
     }
   }
-  return Blockly.PROCEDURES_CALL_TYPE_STATEMENT;
+  return null;
 };
 
 /**
@@ -59,8 +61,8 @@ Blockly.ScratchBlocks.ProcedureUtils.callerMutationToDom = function() {
   container.setAttribute('proccode', this.procCode_);
   container.setAttribute('argumentids', JSON.stringify(this.argumentIds_));
   container.setAttribute('warp', JSON.stringify(this.warp_));
-  if (this.return_ !== Blockly.PROCEDURES_CALL_TYPE_STATEMENT) {
-    container.setAttribute('return', this.return_);
+  if (this.returnShape_ !== null) {
+    container.setAttribute('output', this.returnShape_);
   }
   return container;
 };
@@ -77,8 +79,8 @@ Blockly.ScratchBlocks.ProcedureUtils.callerDomToMutation = function(xmlElement) 
       JSON.parse(xmlElement.getAttribute('generateshadows'));
   this.argumentIds_ = JSON.parse(xmlElement.getAttribute('argumentids'));
   this.warp_ = JSON.parse(xmlElement.getAttribute('warp'));
-  this.return_ = Blockly.ScratchBlocks.ProcedureUtils.parseReturnMutation(xmlElement);
-  if (this.return_ !== Blockly.PROCEDURES_CALL_TYPE_STATEMENT) {
+  this.returnShape_ = Blockly.ScratchBlocks.ProcedureUtils.parseOutputMutation(xmlElement);
+  if (this.returnShape_ !== null) {
     this.workspace.enableProcedureReturns();
   }
   this.updateDisplay_();
@@ -161,19 +163,14 @@ Blockly.ScratchBlocks.ProcedureUtils.updateDisplay_ = function() {
   this.createAllInputs_(connectionMap);
   this.deleteShadows_(connectionMap);
 
-  if (!wasRendered && this.getReturn) {
+  if (!wasRendered && this.getReturnShape) {
     this.setInputsInline(true);
-    if (this.getReturn() === Blockly.PROCEDURES_CALL_TYPE_STATEMENT) {
+    if (this.getReturnShape() === null) {
       this.setPreviousStatement(true, null);
       this.setNextStatement(true, null);
     } else {
-      if (this.getReturn() === Blockly.PROCEDURES_CALL_TYPE_BOOLEAN) {
-        this.setOutput(true, null);
-        this.setOutputShape(Blockly.OUTPUT_SHAPE_HEXAGONAL);
-      } else {
-        this.setOutput(true, Blockly.Procedures.ENFORCE_TYPES ? 'Number' : null);
-        this.setOutputShape(Blockly.OUTPUT_SHAPE_ROUND);
-      }
+      this.setOutput(true, null);
+      this.setOutputShape(this.getReturnShape());
     }
   }
 
@@ -718,10 +715,10 @@ Blockly.ScratchBlocks.ProcedureUtils.setWarp = function(warp) {
 
 /**
  * @this {BlockSvg}
- * @returns {number} Value of the return_ property. See enum in constants.js
+ * @returns {?number} The output shape returned by this procedure, or null.
  */
-Blockly.ScratchBlocks.ProcedureUtils.getReturn = function() {
-  return this.return_;
+Blockly.ScratchBlocks.ProcedureUtils.getReturnShape = function() {
+  return this.returnShape_;
 };
 
 /**
@@ -857,7 +854,7 @@ Blockly.Blocks['procedures_call'] = {
     this.procCode_ = '';
     this.argumentIds_ = [];
     this.warp_ = false;
-    this.return_ = Blockly.PROCEDURES_CALL_TYPE_STATEMENT;
+    this.returnShape_ = null;
   },
   // Shared.
   getProcCode: Blockly.ScratchBlocks.ProcedureUtils.getProcCode,
@@ -866,7 +863,7 @@ Blockly.Blocks['procedures_call'] = {
   deleteShadows_: Blockly.ScratchBlocks.ProcedureUtils.deleteShadows_,
   createAllInputs_: Blockly.ScratchBlocks.ProcedureUtils.createAllInputs_,
   updateDisplay_: Blockly.ScratchBlocks.ProcedureUtils.updateDisplay_,
-  getReturn: Blockly.ScratchBlocks.ProcedureUtils.getReturn,
+  getReturnShape: Blockly.ScratchBlocks.ProcedureUtils.getReturnShape,
 
   // Exist on all three blocks, but have different implementations.
   mutationToDom: Blockly.ScratchBlocks.ProcedureUtils.callerMutationToDom,
