@@ -21,39 +21,19 @@ jobs:
   rebuild:
     runs-on: ubuntu-latest
     steps:
-      - name: Setup Node
-        uses: actions/setup-node@v6.0.0
+      - uses: actions/checkout@v7
         with:
-          node-version: 24
-      - name: Setup Python
-        uses: actions/setup-python@v6.0.0
+          persist-credentials: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
         with:
-          python-version: 3.12
-      - name: Setup Java
-        uses: actions/setup-java@v5.0.0
-        with:
-          distribution: 'temurin'
-          java-version: 17
-          java-package: 'jre'
-          
-      - name: Checkout
-        uses: actions/checkout@v6-beta
+          node-version: 26
       
       - name: Rebuild
         run: |
-         npm install
-         npm run translate
-       
-      - name: Upload built-dist
-        uses: actions/upload-artifact@v5.0.0
-        with:
-          name: built-dist
-          path: dist
-      - name: Upload built-media
-        uses: actions/upload-artifact@v5.0.0
-        with:
-          name: built-media
-          path: media
+          npm ci
+          npm run build
           
       - name: Clear out things
         run: |
@@ -70,36 +50,3 @@ jobs:
       - name: Deploy to GitHub Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
         uses: actions/deploy-pages@v4.0.0
-          
-  deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
-    needs: rebuild
-    runs-on: ubuntu-latest
-    steps:          
-      - name: Checkout to develop-builds
-        uses: actions/checkout@v6-beta
-        with:
-          ref: develop-builds
-      
-      - name: Clear out things
-        run: |
-          rm -rf dist/*
-          rm -rf media/*
-          
-      - name: Download built-dist
-        uses: actions/download-artifact@v6.0.0
-        with:
-          name: built-dist
-          path: dist/
-      - name: Download built-media
-        uses: actions/download-artifact@v6.0.0
-        with:
-          name: built-media
-          path: media/
-      
-      - name: Commit
-        uses: EndBug/add-and-commit@v9.1.1
-        with:
-          message: ${{ github.event.head_commit.message }}
-          committer_name: GitHub Actions
-          committer_email: actions@github.com

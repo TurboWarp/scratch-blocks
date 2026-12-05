@@ -22,15 +22,11 @@
  * @fileoverview Object representing a code comment on a rendered workspace.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-'use strict';
 
-goog.provide('Blockly.WorkspaceCommentSvg');
-
-goog.require('Blockly.Events.CommentCreate');
-goog.require('Blockly.Events.CommentDelete');
-goog.require('Blockly.Events.CommentMove');
-goog.require('Blockly.WorkspaceComment');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './comment_events.js';
+import './workspace_comment.js';
 
 /**
  * Class for a workspace comment's SVG representation.

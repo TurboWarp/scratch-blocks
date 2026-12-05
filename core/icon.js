@@ -22,13 +22,11 @@
  * @fileoverview Object representing an icon on a block.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.Icon');
-
-goog.require('goog.dom');
-goog.require('goog.math.Coordinate');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/math/coordinate.js';
 
 /**
  * Class for an icon.

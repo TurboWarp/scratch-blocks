@@ -22,17 +22,15 @@
  * @fileoverview Text input field with floating "remove" button.
  * @author pkaplan@media.mit.edu (Paul Kaplan)
  */
-'use strict';
 
-goog.provide('Blockly.FieldTextInputRemovable');
-
-goog.require('Blockly.BlockSvg.render');
-goog.require('Blockly.Colours');
-goog.require('Blockly.FieldTextInput');
-goog.require('Blockly.Msg');
-goog.require('Blockly.utils');
-goog.require('goog.dom');
-goog.require('goog.dom.TagName');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './colours.js';
+import './field_textinput.js';
+import './msg.js';
+import './utils.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/dom/tagname.js';
 
 /**
  * Class for an editable text field displaying a deletion icon when selected.

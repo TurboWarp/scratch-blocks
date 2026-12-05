@@ -23,12 +23,10 @@
  *     picker in the right-click menu.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-'use strict';
 
-goog.provide('Blockly.FieldVariableGetter');
-
-goog.require('Blockly.Field');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './field.js';
 
 /**
  * Class for a variable getter field.

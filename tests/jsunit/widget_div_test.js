@@ -19,8 +19,6 @@
  */
 'use strict';
 
-goog.require('goog.testing');
-
 function widgetdiv_testHelper_makeBBox(left, top, width, height) {
   return {
     left: left,
@@ -52,7 +50,7 @@ function widgetdiv_testHelper_makeAnchor(left, top) {
   };
 }
 
-function test_widgetDiv_topConflict() {
+test('widgetDiv_topConflict', () => {
   var anchorTop = 50;
   // Anchor placed close to the top.
   var anchorBBox = widgetdiv_testHelper_makeAnchor(500, anchorTop);
@@ -60,10 +58,10 @@ function test_widgetDiv_topConflict() {
   // The widget div should be placed just below the anchor.
   var calculated = Blockly.WidgetDiv.calculateY_(widgetDiv_test_viewport,
       anchorBBox, widgetDiv_test_widgetSize);
-  assertEquals(anchorTop + widgetDiv_test_anchorSize, calculated);
-}
+  assert.strictEqual(calculated, anchorTop + widgetDiv_test_anchorSize);
+});
 
-function test_widgetDiv_bottomConflict() {
+test('widgetDiv_bottomConflict', () => {
   var anchorTop = 900;
   // Anchor placed close to the bottom.
   var anchorBBox = widgetdiv_testHelper_makeAnchor(500, anchorTop);
@@ -71,10 +69,10 @@ function test_widgetDiv_bottomConflict() {
   // The widget div should be placed just above the anchor.
   var calculated = Blockly.WidgetDiv.calculateY_(widgetDiv_test_viewport,
       anchorBBox, widgetDiv_test_widgetSize);
-  assertEquals(anchorTop - widgetDiv_test_widgetSize.height, calculated);
-}
+  assert.strictEqual(calculated, anchorTop - widgetDiv_test_widgetSize.height);
+});
 
-function test_widgetDiv_noYConflict() {
+test('widgetDiv_noYConflict', () => {
   var anchorTop = 500;
   // Anchor placed in the middle.
   var anchorBBox = widgetdiv_testHelper_makeAnchor(500, anchorTop);
@@ -82,11 +80,11 @@ function test_widgetDiv_noYConflict() {
   // The widget div should be placed just below the anchor.
   var calculated = Blockly.WidgetDiv.calculateY_(widgetDiv_test_viewport,
       anchorBBox, widgetDiv_test_widgetSize);
-  assertEquals(anchorTop + widgetDiv_test_anchorSize, calculated);
-}
+  assert.strictEqual(calculated, anchorTop + widgetDiv_test_anchorSize);
+});
 
 
-function test_widgetDiv_leftConflict_LTR() {
+test('widgetDiv_leftConflict_LTR', () => {
   var anchorLeft = 50;
   // Anchor placed close to the left side.
   var anchorBBox = widgetdiv_testHelper_makeAnchor(anchorLeft, 500);
@@ -94,10 +92,10 @@ function test_widgetDiv_leftConflict_LTR() {
   // The widget div should be placed at the anchor.
   var calculated = Blockly.WidgetDiv.calculateX_(widgetDiv_test_viewport,
       anchorBBox, widgetDiv_test_widgetSize, false /* rtl */);
-  assertEquals(anchorLeft, calculated);
-}
+  assert.strictEqual(calculated, anchorLeft);
+});
 
-function test_widgetDiv_rightConflict_LTR() {
+test('widgetDiv_rightConflict_LTR', () => {
   var anchorLeft = 950;
   // Anchor placed close to the right side.
   var anchorBBox = widgetdiv_testHelper_makeAnchor(anchorLeft, 500);
@@ -106,20 +104,20 @@ function test_widgetDiv_rightConflict_LTR() {
   // the screen.
   var calculated = Blockly.WidgetDiv.calculateX_(widgetDiv_test_viewport,
       anchorBBox, widgetDiv_test_widgetSize, false /* rtl */);
-  assertEquals(1000 - widgetDiv_test_widgetSize.width, calculated);
-}
+  assert.strictEqual(calculated, 1000 - widgetDiv_test_widgetSize.width);
+});
 
-function test_widgetDiv_noXConflict_LTR() {
+test('widgetDiv_noXConflict_LTR', () => {
   var anchorLeft = 500;
   // Anchor in the middle
   var anchorBBox = widgetdiv_testHelper_makeAnchor(anchorLeft, 500);
   // The widget div should be placed just at the left side of the anchor.
   var calculated = Blockly.WidgetDiv.calculateX_(widgetDiv_test_viewport,
       anchorBBox, widgetDiv_test_widgetSize, false /* rtl */);
-  assertEquals(anchorLeft, calculated);
-}
+  assert.strictEqual(calculated, anchorLeft);
+});
 
-function test_widgetDiv_leftConflict_RTL() {
+test('widgetDiv_leftConflict_RTL', () => {
   var anchorLeft = 10;
   // Anchor placed close to the left side.
   var anchorBBox = widgetdiv_testHelper_makeAnchor(anchorLeft, 500);
@@ -127,10 +125,10 @@ function test_widgetDiv_leftConflict_RTL() {
   // the screen.
   var calculated = Blockly.WidgetDiv.calculateX_(widgetDiv_test_viewport,
       anchorBBox, widgetDiv_test_widgetSize, true /* rtl */);
-  assertEquals(0, calculated);
-}
+  assert.strictEqual(calculated, 0);
+});
 
-function test_widgetDiv_rightConflict_RTL() {
+test('widgetDiv_rightConflict_RTL', () => {
   var anchorLeft = 950;
   // Anchor placed close to the right side.
   var anchorBBox = widgetdiv_testHelper_makeAnchor(anchorLeft, 500);
@@ -139,16 +137,16 @@ function test_widgetDiv_rightConflict_RTL() {
   // the screen.
   var calculated = Blockly.WidgetDiv.calculateX_(widgetDiv_test_viewport,
       anchorBBox, widgetDiv_test_widgetSize, true /* rtl */);
-  assertEquals(1000 - widgetDiv_test_widgetSize.width, calculated);
-}
+  assert.strictEqual(calculated, 1000 - widgetDiv_test_widgetSize.width);
+});
 
-function test_widgetDiv_noXConflict_RTL() {
+test('widgetDiv_noXConflict_RTL', () => {
   var anchorLeft = 500;
   // anchor placed in the middle
   var anchorBBox = widgetdiv_testHelper_makeAnchor(anchorLeft, 500);
   // The widget div should be placed at the right side of the anchor.
   var calculated = Blockly.WidgetDiv.calculateX_(widgetDiv_test_viewport,
       anchorBBox, widgetDiv_test_widgetSize, true /* rtl */);
-  assertEquals(anchorBBox.right - widgetDiv_test_widgetSize.width, calculated);
-}
+  assert.strictEqual(calculated, anchorBBox.right - widgetDiv_test_widgetSize.width);
+});
 

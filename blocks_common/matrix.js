@@ -22,15 +22,13 @@
  * @fileoverview Matrix blocks for Blockly.
  * @author khanning@gmail.com (Kreg Hanning)
  */
-'use strict';
 
-goog.provide('Blockly.Blocks.matrix');
+import Blockly from '../core/blockly_namespace.js';
+import '../core/blocks.js';
+import '../core/colours.js';
+import '../core/constants.js';
 
-goog.require('Blockly.Blocks');
-
-goog.require('Blockly.Colours');
-
-goog.require('Blockly.constants');
+Blockly.Blocks.matrix = Blockly.Blocks.matrix || {};
 
 Blockly.Blocks['matrix'] = {
   /**

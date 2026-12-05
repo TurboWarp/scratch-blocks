@@ -22,60 +22,55 @@
  * @fileoverview Core JavaScript library for Blockly.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
 /**
  * The top level namespace used to access the Blockly library.
  * @namespace Blockly
  **/
-goog.provide('Blockly');
 
-goog.require('Blockly.BlockSvg.render');
-goog.require('Blockly.DropDownDiv');
-goog.require('Blockly.Events');
-goog.require('Blockly.FieldAngle');
-goog.require('Blockly.FieldCheckbox');
-goog.require('Blockly.FieldColour');
-goog.require('Blockly.FieldColourSlider');
-goog.require('Blockly.FieldCustom');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+// The renderer (block_render_svg_vertical.js or block_render_svg_horizontal.js) is imported by the entry point.
+import './dropdowndiv.js';
+import './events.js';
+import './field_angle.js';
+import './field_checkbox.js';
+import './field_colour_slider.js';
+import './field_custom.js';
+import './field_dropdown.js';
+import './field_expandable.js';
+import './field_expandable_json.js';
+import './field_iconmenu.js';
+import './field_image.js';
+import './field_note.js';
+import './field_textinput.js';
+import './field_textinput_multiline.js';
+import './field_textinput_removable.js';
+import './field_textdropdown.js';
+import './field_number.js';
+import './field_numberdropdown.js';
+import './field_matrix.js';
+import './field_variable.js';
+import './field_vertical_separator.js';
+import './fonts.js';
+import './generator.js';
+import './msg.js';
+import './procedures.js';
+import './scratch_msgs.js';
+import './swatches.js';
+import './toolbox.js';
+import './touch.js';
+import './widgetdiv.js';
+import './workspace_svg.js';
+import './constants.js';
+import './inject.js';
+import './utils.js';
+import '../closure-library/closure/goog/color/color.js';
+
 // Date picker commented out since it increases footprint by 60%.
 // Add it only if you need it.
 //goog.require('Blockly.FieldDate');
-goog.require('Blockly.FieldDropdown');
-goog.require('Blockly.FieldExpandable');
-goog.require('Blockly.FieldExpandableJSON');
-goog.require('Blockly.FieldIconMenu');
-goog.require('Blockly.FieldImage');
-goog.require('Blockly.FieldNote');
-goog.require('Blockly.FieldTextInput');
-goog.require('Blockly.FieldTextInputMultiline');
-goog.require('Blockly.FieldTextInputRemovable');
-goog.require('Blockly.FieldTextDropdown');
-goog.require('Blockly.FieldNumber');
-goog.require('Blockly.FieldNumberDropdown');
-goog.require('Blockly.FieldMatrix');
-goog.require('Blockly.FieldVariable');
-goog.require('Blockly.FieldVerticalSeparator');
-goog.require('Blockly.Fonts');
-goog.require('Blockly.Generator');
-goog.require('Blockly.Msg');
-goog.require('Blockly.Procedures');
-goog.require('Blockly.ScratchMsgs');
-goog.require('Blockly.Swatches');
-goog.require('Blockly.Toolbox');
-goog.require('Blockly.Touch');
-goog.require('Blockly.WidgetDiv');
-goog.require('Blockly.WorkspaceSvg');
-goog.require('Blockly.constants');
-goog.require('Blockly.inject');
-goog.require('Blockly.utils');
-goog.require('goog.color');
 
-
-// Turn off debugging when compiled.
-/* eslint-disable no-unused-vars */
-var CLOSURE_DEFINES = {'goog.DEBUG': false};
-/* eslint-enable no-unused-vars */
 
 /**
  * The main workspace most recently used.
@@ -635,12 +630,6 @@ if (!goog.global['console']) {
   };
 }
 
-// Export symbols that would otherwise be renamed by Closure compiler.
-if (!goog.global['Blockly']) {
-  goog.global['Blockly'] = {};
-}
-goog.global['Blockly']['getMainWorkspace'] = Blockly.getMainWorkspace;
-goog.global['Blockly']['goog'] = goog;
 Blockly.goog = goog;
 
 Blockly.Fonts.loadFont('Roboto', Blockly.Fonts.ROBOTO);

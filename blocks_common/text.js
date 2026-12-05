@@ -22,15 +22,13 @@
  * @fileoverview Text blocks for Blockly.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.Blocks.texts');
+import Blockly from '../core/blockly_namespace.js';
+import '../core/blocks.js';
+import '../core/colours.js';
+import '../core/constants.js';
 
-goog.require('Blockly.Blocks');
-
-goog.require('Blockly.Colours');
-
-goog.require('Blockly.constants');
+Blockly.Blocks.texts = Blockly.Blocks.texts || {};
 
 Blockly.Blocks['text'] = {
   /**

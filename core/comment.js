@@ -22,16 +22,14 @@
  * @fileoverview Object representing a code comment.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.Comment');
-
-goog.require('Blockly.Bubble');
-goog.require('Blockly.Events.BlockChange');
-goog.require('Blockly.Events.Ui');
-goog.require('Blockly.Icon');
-goog.require('goog.userAgent');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './bubble.js';
+import './block_events.js';
+import './ui_events.js';
+import './icon.js';
+import '../closure-library/closure/goog/useragent/useragent.js';
 
 /**
  * Class for a comment.

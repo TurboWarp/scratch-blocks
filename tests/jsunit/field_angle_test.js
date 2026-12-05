@@ -24,21 +24,21 @@
  */
 'use strict';
 
-function test_fieldangle_constructor() {
-  assertEquals(new Blockly.FieldAngle().getValue(), '0');
-  assertEquals(new Blockly.FieldAngle(null).getValue(), '0');
-  assertEquals(new Blockly.FieldAngle(undefined).getValue(), '0');
-  assertEquals(new Blockly.FieldAngle(1).getValue(), '1');
-  assertEquals(new Blockly.FieldAngle(1.5).getValue(), '1.5');
-  assertEquals(new Blockly.FieldAngle('2').getValue(), '2');
-  assertEquals(new Blockly.FieldAngle('2.5').getValue(), '2.5');
+test('fieldangle_constructor', () => {
+  assert.strictEqual('0', new Blockly.FieldAngle().getValue());
+  assert.strictEqual('0', new Blockly.FieldAngle(null).getValue());
+  assert.strictEqual('0', new Blockly.FieldAngle(undefined).getValue());
+  assert.strictEqual('1', new Blockly.FieldAngle(1).getValue());
+  assert.strictEqual('1.5', new Blockly.FieldAngle(1.5).getValue());
+  assert.strictEqual('2', new Blockly.FieldAngle('2').getValue());
+  assert.strictEqual('2.5', new Blockly.FieldAngle('2.5').getValue());
 
   // Bad values
-  assertEquals(new Blockly.FieldAngle('bad').getValue(), '0');
-  assertEquals(new Blockly.FieldAngle(NaN).getValue(), '0');
-}
+  assert.strictEqual('0', new Blockly.FieldAngle('bad').getValue());
+  assert.strictEqual('0', new Blockly.FieldAngle(NaN).getValue());
+});
 
-function test_fieldangle_fromJson() {
-  assertEquals(Blockly.FieldAngle.fromJson({}).getValue(), '0');
-  assertEquals(Blockly.FieldAngle.fromJson({ angle: 1 }).getValue(), '1');
-}
+test('fieldangle_fromJson', () => {
+  assert.strictEqual('0', Blockly.FieldAngle.fromJson({}).getValue());
+  assert.strictEqual('1', Blockly.FieldAngle.fromJson({ angle: 1 }).getValue());
+});

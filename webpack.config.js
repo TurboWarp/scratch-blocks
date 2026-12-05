@@ -1,92 +1,35 @@
-// patch 'fs' to fix EMFILE errors, for example on WSL
-var realFs = require('fs');
-var gracefulFs = require('graceful-fs');
-gracefulFs.gracefulify(realFs);
+// scratch-gui bundles the source of scratch-blocks itself. This only builds
+// bundles for the playgrounds and tests in tests/. `npm start` serves them from
+// memory, along with the rest of the repository, on http://localhost:8102.
 
-var CopyWebpackPlugin = require('copy-webpack-plugin');
-var path = require('path');
-var UglifyJsPlugin = require('uglifyjs-webpack-plugin');
+const path = require('path');
 
-
-
-module.exports = [{
-  mode: process.env.NODE_ENV === 'production' ? 'production' : 'development',
+module.exports = (env, argv) => ({
+  mode: argv.mode || 'development',
+  devtool: argv.mode === 'production' ? false : 'source-map',
   entry: {
-    vertical: './shim/vertical.js'
+    vertical: './vertical.js'
   },
   output: {
-    library: 'ScratchBlocks',
-    libraryTarget: 'commonjs2',
     path: path.resolve(__dirname, 'dist'),
-    filename: '[name].js'
-  },
-  optimization: {
-    minimize: false
-  },
-  performance: {
-    hints: false
-  }
-}, {
-  mode: process.env.NODE_ENV === 'production' ? 'production' : 'development',
-  entry: {
-    vertical: './shim/vertical.js'
-  },
-  output: {
-    library: 'Blockly',
-    libraryTarget: 'umd',
-    path: path.resolve(__dirname, 'dist', 'web'),
-    filename: '[name].js'
-  },
-  optimization: {
-    minimizer: [
-      new UglifyJsPlugin({
-        uglifyOptions: {
-          mangle: false
-        }
-      })
-    ]
-  },
-  plugins: []
-},
-/*{
-  mode: process.env.NODE_ENV === 'production' ? 'production' : 'development',
-  entry: './shim/gh-pages.js',
-  output: {
     filename: '[name].js',
-    path: path.resolve(__dirname, 'gh-pages')
-  },
-  optimization: {
-    minimize: false
+    clean: true
   },
   performance: {
     hints: false
   },
-  plugins: [
-      new CopyWebpackPlugin([{
-        from: 'node_modules/google-closure-library',
-        to: 'closure-library'
-      }, {
-        from: 'blocks_common',
-        to: 'playgrounds/blocks_common',
-      }, {
-        from: 'blocks_vertical',
-        to: 'playgrounds/blocks_vertical',
-      }, {
-        from: 'core',
-        to: 'playgrounds/core'
-      }, {
-        from: 'media',
-        to: 'playgrounds/media'
-      }, {
-        from: 'msg',
-        to: 'playgrounds/msg'
-      }, {
-        from: 'tests',
-        to: 'playgrounds/tests'
-      }, {
-        from: '*.js',
-        ignore: 'webpack.config.js',
-        to: 'playgrounds'
-      }])
-  ]
-}*/];
+  devServer: {
+    port: 8102,
+    static: {
+      directory: __dirname,
+      watch: false
+    },
+    devMiddleware: {
+      publicPath: '/dist/'
+    },
+    hot: false,
+    client: {
+      overlay: false
+    }
+  }
+});

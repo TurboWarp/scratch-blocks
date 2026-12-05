@@ -23,11 +23,10 @@
  * Displays an editable matrix for controlling LED arrays.
  * @author khanning@gmail.com (Kreg Hanning)
  */
-'use strict';
 
-goog.provide('Blockly.FieldMatrix');
-
-goog.require('Blockly.DropDownDiv');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './dropdowndiv.js';
 
 /**
  * Class for a matrix field.
@@ -398,10 +397,6 @@ Blockly.FieldMatrix.prototype.showEditor_ = function() {
   // Update the matrix for the current value
   this.updateMatrix_();
 
-};
-
-this.nodeCallback_ = function(e, num) {
-  console.log(num);
 };
 
 /**

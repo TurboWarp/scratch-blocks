@@ -27,17 +27,18 @@
  * Third, call Blockly.Tooltip.bindMouseEvents(e) passing the SVG element.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
 /**
  * @name Blockly.Tooltip
  * @namespace
  **/
-goog.provide('Blockly.Tooltip');
 
-goog.require('goog.dom');
-goog.require('goog.dom.TagName');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/dom/tagname.js';
 
+Blockly.Tooltip = Blockly.Tooltip || {};
 
 /**
  * Is a tooltip currently showing?

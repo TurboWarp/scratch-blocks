@@ -22,27 +22,24 @@
  * @fileoverview Methods for graphically rendering a block as SVG.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.BlockSvg');
-
-goog.require('Blockly.Block');
-goog.require('Blockly.BlockAnimations');
-goog.require('Blockly.ContextMenu');
-goog.require('Blockly.Events.Ui');
-goog.require('Blockly.Events.BlockMove');
-goog.require('Blockly.Grid');
-goog.require('Blockly.RenderedConnection');
-goog.require('Blockly.scratchBlocksUtils');
-goog.require('Blockly.Tooltip');
-goog.require('Blockly.Touch');
-goog.require('Blockly.utils');
-
-goog.require('goog.Timer');
-goog.require('goog.asserts');
-goog.require('goog.dom');
-goog.require('goog.math.Coordinate');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './block.js';
+import './block_animations.js';
+import './contextmenu.js';
+import './ui_events.js';
+import './block_events.js';
+import './grid.js';
+import './rendered_connection.js';
+import './scratch_blocks_utils.js';
+import './tooltip.js';
+import './touch.js';
+import './utils.js';
+import '../closure-library/closure/goog/timer/timer.js';
+import '../closure-library/closure/goog/asserts/asserts.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/math/coordinate.js';
 
 /**
  * Class for a block's SVG representation.
@@ -355,9 +352,9 @@ Blockly.BlockSvg.prototype.setIntersects = function(intersects) {
     return;
   }
   if (intersects) {
-    root.style.display = '';
+    Blockly.utils.removeClass(root, 'blocklyCulled');
   } else {
-    root.style.display = 'none';
+    Blockly.utils.addClass(root, 'blocklyCulled');
   }
 };
 

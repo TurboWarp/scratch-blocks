@@ -24,32 +24,28 @@
  * a JavaScript framework such as Closure.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
 /**
  * @name Blockly.utils
  * @namespace
  **/
-goog.provide('Blockly.utils');
 
-goog.require('Blockly.Touch');
-goog.require('goog.dom');
-goog.require('goog.events.BrowserFeature');
-goog.require('goog.math.Coordinate');
-goog.require('goog.userAgent');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './touch.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/events/browserfeature.js';
+import '../closure-library/closure/goog/math/coordinate.js';
+import '../closure-library/closure/goog/useragent/useragent.js';
 
+Blockly.utils = Blockly.utils || {};
 
 /**
- * To allow ADVANCED_OPTIMIZATIONS, combining variable.name and variable['name']
- * is not possible. To access the exported Blockly.Msg.Something it needs to be
- * accessed through the exact name that was exported. Note, that all the exports
- * are happening as the last thing in the generated js files, so they won't be
- * accessible before JavaScript loads!
  * @return {!Object.<string, string>} The message array.
  * @private
  */
 Blockly.utils.getMessageArray_ = function() {
-  return goog.global['Blockly']['Msg'];
+  return Blockly.Msg;
 };
 
 /**

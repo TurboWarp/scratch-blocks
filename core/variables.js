@@ -22,20 +22,21 @@
  * @fileoverview Utility functions for handling variables.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
 /**
  * @name Blockly.Variables
  * @namespace
  **/
-goog.provide('Blockly.Variables');
 
-goog.require('Blockly.Blocks');
-goog.require('Blockly.constants');
-goog.require('Blockly.VariableModel');
-goog.require('Blockly.Workspace');
-goog.require('goog.string');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './blocks.js';
+import './constants.js';
+import './variable_model.js';
+import './workspace.js';
+import '../closure-library/closure/goog/string/string.js';
 
+Blockly.Variables = Blockly.Variables || {};
 
 /**
  * Constant to separate variable names from procedures and generated functions

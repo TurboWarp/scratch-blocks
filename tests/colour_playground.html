@@ -7,25 +7,17 @@
 
   <title>Colour Playground</title>
 
-  <script src="../blockly_uncompressed_vertical.js"></script>
-  <script src="../msg/messages.js"></script>
-  <script src="../msg/scratch_msgs.js"></script>
-  <script src="../msg/pm_msgs.js"></script>
-  <script src="../blocks_vertical/vertical_extensions.js"></script>
-
-  <script src="../blocks_vertical/extensions.js"></script>
+  <script src="../dist/vertical.js"></script>
 
   <script>
-    'use strict';
-
-    window.ScratchBlocks = Blockly;
+        window.ScratchBlocks = Blockly;
 
     var workspace = null;
     var colours = [
       "motion", "looks", "sounds",
       "control", "event", "sensing",
-      "operators", "data", "data_lists",
-      "more", "pen", "addons",
+      "operators", "operators_strings", "data", 
+      "data_lists", "more", "pen",
       "#ff0000", "#00ff00", "#0000ff",
       "#00ffff", "#ff00ff", "#ffff00"
     ];

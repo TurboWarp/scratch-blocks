@@ -22,15 +22,13 @@
  * @fileoverview Angle input field.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.FieldAngle');
-
-goog.require('Blockly.DropDownDiv');
-goog.require('Blockly.FieldTextInput');
-goog.require('goog.math');
-goog.require('goog.userAgent');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './dropdowndiv.js';
+import './field_textinput.js';
+import '../closure-library/closure/goog/math/math.js';
+import '../closure-library/closure/goog/useragent/useragent.js';
 
 /**
  * Class for an editable angle field.

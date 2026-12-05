@@ -22,19 +22,15 @@
  * @fileoverview Methods for dragging a block visually.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-'use strict';
 
-goog.provide('Blockly.BlockDragger');
-
-goog.require('Blockly.BlockAnimations');
-goog.require('Blockly.Events.BlockMove');
-goog.require('Blockly.Events.DragBlockOutside');
-goog.require('Blockly.Events.EndBlockDrag');
-goog.require('Blockly.InsertionMarkerManager');
-
-goog.require('goog.math.Coordinate');
-goog.require('goog.asserts');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './block_animations.js';
+import './block_events.js';
+import './scratch_events.js';
+import './insertion_marker_manager.js';
+import '../closure-library/closure/goog/math/coordinate.js';
+import '../closure-library/closure/goog/asserts/asserts.js';
 
 /**
  * Class for a block dragger.  It moves blocks around the workspace when they
@@ -339,7 +335,10 @@ Blockly.BlockDragger.prototype.fireEndDragEvent_ = function(isOutside) {
  */
 Blockly.BlockDragger.prototype.fireMoveEvent_ = function() {
   var event = new Blockly.Events.BlockMove(this.draggingBlock_);
-  event.oldCoordinate = this.startXY_;
+  var ws = this.workspace_;
+  event.oldCoordinate = ws.RTL ?
+      new goog.math.Coordinate(ws.getWidth() - this.startXY_.x, this.startXY_.y) :
+      this.startXY_;
   event.recordNew();
   Blockly.Events.fire(event);
 };

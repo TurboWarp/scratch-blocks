@@ -22,10 +22,8 @@
  * @fileoverview Utility functions for handling variables and procedure names.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.Names');
-
+import Blockly from './blockly_namespace.js';
 
 /**
  * Class for a database of entity names (variables, functions, etc).

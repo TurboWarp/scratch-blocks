@@ -22,14 +22,13 @@
  * @fileoverview Image field.  Used for pictures, icons, etc.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.FieldImage');
-
-goog.require('Blockly.Field');
-goog.require('goog.dom');
-goog.require('goog.math.Size');
-goog.require('goog.userAgent');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './field.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/math/size.js';
+import '../closure-library/closure/goog/useragent/useragent.js';
 
 /**
  * Class for an image on a block.

@@ -22,14 +22,15 @@
  * @fileoverview Utility methods for Scratch Blocks but not Blockly.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-'use strict';
 
 /**
  * @name Blockly.scratchBlocksUtils
  * @namespace
  **/
-goog.provide('Blockly.scratchBlocksUtils');
 
+import Blockly from './blockly_namespace.js';
+
+Blockly.scratchBlocksUtils = Blockly.scratchBlocksUtils || {};
 
 /**
  * Measure some text using a canvas in-memory.

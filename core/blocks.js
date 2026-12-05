@@ -22,13 +22,13 @@
  * @fileoverview A mapping of block type names to block prototype objects.
  * @author spertus@google.com (Ellen Spertus)
  */
-'use strict';
 
 /**
  * A mapping of block type names to block prototype objects.
  * @name Blockly.Blocks
  */
-goog.provide('Blockly.Blocks');
+
+import Blockly from './blockly_namespace.js';
 
 /*
  * A mapping of block type names to block prototype objects.

@@ -22,13 +22,11 @@
  * @fileoverview Object representing a trash can icon.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.Trashcan');
-
-goog.require('goog.dom');
-goog.require('goog.math.Rect');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/math/rect.js';
 
 /**
  * Class for a trash can.

@@ -22,41 +22,41 @@
  * @fileoverview Object representing a workspace rendered as SVG.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.WorkspaceSvg');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './colours.js';
+import './connection_db.js';
+import './constants.js';
+import './data_category.js';
+import './dropdowndiv.js';
+import './block_events.js';
+import './gesture.js';
+import './grid.js';
+import './options.js';
+import './scratch_blocks_utils.js';
+import './scrollbar.js';
+import './touch.js';
+import './trashcan.js';
+import './workspace.js';
+import './workspace_audio.js';
+import './workspace_comment.js';
+import './workspace_comment_svg.js';
+import './workspace_comment_render_svg.js';
+import './workspace_drag_surface_svg.js';
+import './xml.js';
+import './zoom_controls.js';
+import './intersection_observer.js';
+import '../closure-library/closure/goog/array/array.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/math/coordinate.js';
+import '../closure-library/closure/goog/useragent/useragent.js';
+import '../closure-library/closure/goog/math/rect.js';
 
 // TODO(scr): Fix circular dependencies
 //goog.require('Blockly.BlockSvg');
-goog.require('Blockly.Colours');
-goog.require('Blockly.ConnectionDB');
-goog.require('Blockly.constants');
-goog.require('Blockly.DataCategory');
-goog.require('Blockly.DropDownDiv');
-goog.require('Blockly.Events.BlockCreate');
-goog.require('Blockly.Gesture');
-goog.require('Blockly.Grid');
-goog.require('Blockly.Options');
-goog.require('Blockly.scratchBlocksUtils');
-goog.require('Blockly.ScrollbarPair');
-goog.require('Blockly.Touch');
-goog.require('Blockly.Trashcan');
 //goog.require('Blockly.VerticalFlyout');
-goog.require('Blockly.Workspace');
-goog.require('Blockly.WorkspaceAudio');
-goog.require('Blockly.WorkspaceComment');
-goog.require('Blockly.WorkspaceCommentSvg');
-goog.require('Blockly.WorkspaceCommentSvg.render');
-goog.require('Blockly.WorkspaceDragSurfaceSvg');
-goog.require('Blockly.Xml');
-goog.require('Blockly.ZoomControls');
-goog.require('Blockly.IntersectionObserver');
 
-goog.require('goog.array');
-goog.require('goog.dom');
-goog.require('goog.math.Coordinate');
-goog.require('goog.userAgent');
-goog.require('goog.math.Rect');
 
 /**
  * Class for a workspace.  This is an onscreen area with optional trashcan,
@@ -839,14 +839,13 @@ Blockly.WorkspaceSvg.prototype.resize = function() {
  */
 Blockly.WorkspaceSvg.prototype.updateScreenCalculationsIfScrolled
     = function() {
-  /* eslint-disable indent */
   var currScroll = goog.dom.getDocumentScroll();
   if (!goog.math.Coordinate.equals(this.lastRecordedPageScroll_,
      currScroll)) {
     this.lastRecordedPageScroll_ = currScroll;
     this.updateScreenCalculations_();
   }
-}; /* eslint-enable indent */
+};
 
 /**
  * Get the SVG element that forms the drawing surface.
@@ -889,6 +888,9 @@ Blockly.WorkspaceSvg.prototype.getParentSvg = function() {
  * @param {number} y Vertical translation.
  */
 Blockly.WorkspaceSvg.prototype.translate = function(x, y) {
+  // Whole pixels so that the composited canvases are not rasterized again.
+  x = Math.round(x);
+  y = Math.round(y);
   if (this.useWorkspaceDragSurface_ && this.isDragSurfaceActive_) {
     this.workspaceDragSurface_.translateSurface(x,y);
   } else {
@@ -2551,7 +2553,3 @@ Blockly.WorkspaceSvg.prototype.getAudioManager = function() {
 Blockly.WorkspaceSvg.prototype.getGrid = function() {
   return this.grid_;
 };
-
-// Export symbols that would otherwise be renamed by Closure compiler.
-Blockly.WorkspaceSvg.prototype['setVisible'] =
-    Blockly.WorkspaceSvg.prototype.setVisible;

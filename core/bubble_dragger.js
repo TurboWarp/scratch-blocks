@@ -22,17 +22,14 @@
  * @fileoverview Methods for dragging a bubble visually.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-'use strict';
 
-goog.provide('Blockly.BubbleDragger');
-
-goog.require('Blockly.Bubble');
-goog.require('Blockly.Events.CommentMove');
-goog.require('Blockly.WorkspaceCommentSvg');
-
-goog.require('goog.math.Coordinate');
-goog.require('goog.asserts');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './bubble.js';
+import './comment_events.js';
+import './workspace_comment_svg.js';
+import '../closure-library/closure/goog/math/coordinate.js';
+import '../closure-library/closure/goog/asserts/asserts.js';
 
 /**
  * Class for a bubble dragger.  It moves things on the bubble canvas around the

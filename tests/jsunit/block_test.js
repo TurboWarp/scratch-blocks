@@ -19,7 +19,7 @@
  */
 'use strict';
 
-function test_appendField_FieldIconMenu() {
+test('appendField_FieldIconMenu', () => {
   var workspace = new Blockly.Workspace();
   var block_name = 'test_jsonInit_FieldIconMenu';
   var field_name = 'TEST_FIELD';
@@ -37,11 +37,10 @@ function test_appendField_FieldIconMenu() {
   };
 
   var block = workspace.newBlock(block_name);
-  assertTrue('IconMenu field not added to block by appendField',
-      block.getField(field_name) instanceof Blockly.FieldIconMenu);
-}
+  assert.isTrue(block.getField(field_name) instanceof Blockly.FieldIconMenu, 'IconMenu field not added to block by appendField');
+});
 
-function test_jsonInit_FieldIconMenu() {
+test('jsonInit_FieldIconMenu', () => {
   var workspace = new Blockly.Workspace();
   var block_name = 'test_jsonInit_FieldIconMenu';
   var field_name = 'TEST_FIELD';
@@ -64,11 +63,10 @@ function test_jsonInit_FieldIconMenu() {
   };
 
   var block = workspace.newBlock(block_name);
-  assertTrue('IconMenu field not added to block by jsonInit',
-      block.getField(field_name) instanceof Blockly.FieldIconMenu);
-}
+  assert.isTrue(block.getField(field_name) instanceof Blockly.FieldIconMenu, 'IconMenu field not added to block by jsonInit');
+});
 
-function test_jsonInit_colors() {
+test('jsonInit_colors', () => {
   var workspace = new Blockly.Workspace();
   var block_name = 'test_jsonInit_FieldDropdown_colors';
   var field_name = 'TEST_FIELD';
@@ -97,10 +95,10 @@ function test_jsonInit_colors() {
   var block = workspace.newBlock(block_name);
   var field =  block.getField(field_name);
 
-  assertEquals('Block primary colour not set', block.getColour(), '#111111');
-  assertEquals('Block secondary colour not set', block.getColourSecondary(), '#222222');
-  assertEquals('Block tertiary colour not set', block.getColourTertiary(), '#333333');
-  assertEquals('Block quaternary colour not set', block.getColourQuaternary(), '#444444');
+  assert.strictEqual('#111111', block.getColour(), 'Block primary colour not set');
+  assert.strictEqual('#222222', block.getColourSecondary(), 'Block secondary colour not set');
+  assert.strictEqual('#333333', block.getColourTertiary(), 'Block tertiary colour not set');
+  assert.strictEqual('#444444', block.getColourQuaternary(), 'Block quaternary colour not set');
 
-  assertEquals('Source block is not correct', field.sourceBlock_, block);
-}
+  assert.strictEqual(block, field.sourceBlock_, 'Source block is not correct');
+});

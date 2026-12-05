@@ -24,12 +24,6 @@
  */
 'use strict';
 
-goog.require('goog.events.EventHandler');
-goog.require('goog.testing');
-goog.require('goog.testing.events');
-goog.require('goog.testing.MockControl');
-
-
 var workspace;
 var mockControl_;
 var savedFireFunc = Blockly.Events.fire;
@@ -45,13 +39,13 @@ function temporary_fireEvent(event) {
 function undoRedoTest_setUp() {
   defineGetVarBlock();
   workspace = new Blockly.Workspace();
-  mockControl_ = new goog.testing.MockControl();
+  mockControl_ = new MockControl();
   Blockly.Events.fire = temporary_fireEvent;
 }
 
 function undoRedoTest_tearDown() {
   undefineGetVarBlock();
-  mockControl_.$tearDown();
+  mockControl_.restoreAll();
   workspace.dispose();
   Blockly.Events.fire = savedFireFunc;
 }
@@ -64,7 +58,7 @@ function undoRedoTest_tearDown() {
  */
 function undoRedoTest_checkBlockVariableName(blockIndex, name) {
   var blockVarName = workspace.topBlocks_[blockIndex].getVarModels()[0].name;
-  assertEquals(name, blockVarName);
+  assert.strictEqual(blockVarName, name);
 }
 
 function createTwoVarsEmptyType() {
@@ -77,20 +71,20 @@ function createTwoVarsDifferentTypes() {
   workspace.createVariable('name2', 'type2', 'id2');
 }
 
-function test_undoCreateVariable_Trivial() {
+test('undoCreateVariable_Trivial', () => {
   undoRedoTest_setUp();
   createTwoVarsDifferentTypes();
 
   workspace.undo();
   checkVariableValues(workspace, 'name1', 'type1', 'id1');
-  assertNull(workspace.getVariableById('id2'));
+  assert.isNull(workspace.getVariableById('id2'));
   workspace.undo();
-  assertNull(workspace.getVariableById('id1'));
-  assertNull(workspace.getVariableById('id2'));
+  assert.isNull(workspace.getVariableById('id1'));
+  assert.isNull(workspace.getVariableById('id2'));
   undoRedoTest_tearDown();
-}
+});
 
-function test_redoAndUndoCreateVariable_Trivial() {
+test('redoAndUndoCreateVariable_Trivial', () => {
   undoRedoTest_setUp();
   createTwoVarsDifferentTypes();
 
@@ -107,27 +101,27 @@ function test_redoAndUndoCreateVariable_Trivial() {
 
   // Expect that variable 'id1' is recreated
   checkVariableValues(workspace, 'name1', 'type1', 'id1');
-  assertNull(workspace.getVariableById('id2'));
+  assert.isNull(workspace.getVariableById('id2'));
   undoRedoTest_tearDown();
-}
+});
 
-function test_undoDeleteVariable_NoBlocks() {
+test('undoDeleteVariable_NoBlocks', () => {
   undoRedoTest_setUp();
   createTwoVarsDifferentTypes();
   workspace.deleteVariableById('id1');
   workspace.deleteVariableById('id2');
 
   workspace.undo();
-  assertNull(workspace.getVariableById('id1'));
+  assert.isNull(workspace.getVariableById('id1'));
   checkVariableValues(workspace, 'name2', 'type2', 'id2');
 
   workspace.undo();
   checkVariableValues(workspace, 'name1', 'type1', 'id1');
   checkVariableValues(workspace, 'name2', 'type2', 'id2');
   undoRedoTest_tearDown();
-}
+});
 
-function test_undoDeleteVariable_WithBlocks() {
+test('undoDeleteVariable_WithBlocks', () => {
   undoRedoTest_setUp();
 
   createTwoVariablesAndBlocks(workspace);
@@ -137,7 +131,7 @@ function test_undoDeleteVariable_WithBlocks() {
 
   workspace.undo();
   undoRedoTest_checkBlockVariableName(0, 'name2');
-  assertNull(workspace.getVariableById('id1'));
+  assert.isNull(workspace.getVariableById('id1'));
   checkVariableValues(workspace, 'name2', 'type2', 'id2');
 
   workspace.undo();
@@ -146,9 +140,9 @@ function test_undoDeleteVariable_WithBlocks() {
   checkVariableValues(workspace, 'name1', 'type1', 'id1');
   checkVariableValues(workspace, 'name2', 'type2', 'id2');
   undoRedoTest_tearDown();
-}
+});
 
-function test_redoAndUndoDeleteVariable_NoBlocks() {
+test('redoAndUndoDeleteVariable_NoBlocks', () => {
   undoRedoTest_setUp();
 
   createTwoVarsDifferentTypes();
@@ -159,19 +153,19 @@ function test_redoAndUndoDeleteVariable_NoBlocks() {
   workspace.undo();
   workspace.undo(true);
   // Expect that both variables are deleted
-  assertNull(workspace.getVariableById('id1'));
-  assertNull(workspace.getVariableById('id2'));
+  assert.isNull(workspace.getVariableById('id1'));
+  assert.isNull(workspace.getVariableById('id2'));
 
   workspace.undo();
   workspace.undo();
   workspace.undo(true);
   // Expect that variable 'id2' is recreated
-  assertNull(workspace.getVariableById('id1'));
+  assert.isNull(workspace.getVariableById('id1'));
   checkVariableValues(workspace, 'name2', 'type2', 'id2');
   undoRedoTest_tearDown();
-}
+});
 
-function test_redoAndUndoDeleteVariable_WithBlocks() {
+test('redoAndUndoDeleteVariable_WithBlocks', () => {
   undoRedoTest_setUp();
 
   createTwoVariablesAndBlocks(workspace);
@@ -182,21 +176,21 @@ function test_redoAndUndoDeleteVariable_WithBlocks() {
   workspace.undo();
   workspace.undo(true);
   // Expect that both variables are deleted
-  assertEquals(0, workspace.topBlocks_.length);
-  assertNull(workspace.getVariableById('id1'));
-  assertNull(workspace.getVariableById('id2'));
+  assert.strictEqual(workspace.topBlocks_.length, 0);
+  assert.isNull(workspace.getVariableById('id1'));
+  assert.isNull(workspace.getVariableById('id2'));
 
   workspace.undo();
   workspace.undo();
   workspace.undo(true);
   // Expect that variable 'id2' is recreated
   undoRedoTest_checkBlockVariableName(0, 'name2');
-  assertNull(workspace.getVariableById('id1'));
+  assert.isNull(workspace.getVariableById('id1'));
   checkVariableValues(workspace, 'name2', 'type2', 'id2');
   undoRedoTest_tearDown();
-}
+});
 
-function test_redoAndUndoDeleteVariableTwice_NoBlocks() {
+test('redoAndUndoDeleteVariableTwice_NoBlocks', () => {
   undoRedoTest_setUp();
   workspace.createVariable('name1', 'type1', 'id1');
   workspace.deleteVariableById('id1');
@@ -204,8 +198,8 @@ function test_redoAndUndoDeleteVariableTwice_NoBlocks() {
 
   // Check the undoStack only recorded one delete event.
   var undoStack = workspace.undoStack_;
-  assertEquals('var_delete', undoStack[undoStack.length-1].type);
-  assertNotEquals('var_delete', undoStack[undoStack.length-2].type);
+  assert.strictEqual(undoStack[undoStack.length-1].type, 'var_delete');
+  assert.notStrictEqual(undoStack[undoStack.length-2].type, 'var_delete');
 
   // undo delete
   workspace.undo();
@@ -213,15 +207,15 @@ function test_redoAndUndoDeleteVariableTwice_NoBlocks() {
 
   // redo delete
   workspace.undo(true);
-  assertNull(workspace.getVariableById('id1'));
+  assert.isNull(workspace.getVariableById('id1'));
 
   // redo delete, nothing should happen
   workspace.undo(true);
-  assertNull(workspace.getVariableById('id1'));
+  assert.isNull(workspace.getVariableById('id1'));
   undoRedoTest_tearDown();
-}
+});
 
-function test_redoAndUndoDeleteVariableTwice_WithBlocks() {
+test('redoAndUndoDeleteVariableTwice_WithBlocks', () => {
   undoRedoTest_setUp();
   var id = 'id1';
   workspace.createVariable('name1', 'type1', id);
@@ -231,9 +225,9 @@ function test_redoAndUndoDeleteVariableTwice_WithBlocks() {
 
   // Check the undoStack only recorded one delete event.
   var undoStack = workspace.undoStack_;
-  assertEquals('var_delete', undoStack[undoStack.length-1].type);
-  assertEquals('delete', undoStack[undoStack.length-2].type);
-  assertNotEquals('var_delete', undoStack[undoStack.length-3].type);
+  assert.strictEqual(undoStack[undoStack.length-1].type, 'var_delete');
+  assert.strictEqual(undoStack[undoStack.length-2].type, 'delete');
+  assert.notStrictEqual(undoStack[undoStack.length-3].type, 'var_delete');
 
   // undo delete
   workspace.undo();
@@ -242,17 +236,17 @@ function test_redoAndUndoDeleteVariableTwice_WithBlocks() {
 
   // redo delete
   workspace.undo(true);
-  assertEquals(0, workspace.topBlocks_.length);
-  assertNull(workspace.getVariableById(id));
+  assert.strictEqual(workspace.topBlocks_.length, 0);
+  assert.isNull(workspace.getVariableById(id));
 
   // redo delete, nothing should happen
   workspace.undo(true);
-  assertEquals(0, workspace.topBlocks_.length);
-  assertNull(workspace.getVariableById(id));
+  assert.strictEqual(workspace.topBlocks_.length, 0);
+  assert.isNull(workspace.getVariableById(id));
   undoRedoTest_tearDown();
-}
+});
 
-function test_undoRedoRenameVariable_OneExists_NoBlocks() {
+test('undoRedoRenameVariable_OneExists_NoBlocks', () => {
   undoRedoTest_setUp();
   workspace.createVariable('name1', '', 'id1');
   workspace.renameVariableById('id1', 'name2');
@@ -263,9 +257,9 @@ function test_undoRedoRenameVariable_OneExists_NoBlocks() {
   workspace.undo(true);
   checkVariableValues(workspace, 'name2', '', 'id1');
   undoRedoTest_tearDown();
-}
+});
 
-function test_undoRedoRenameVariable_OneExists_WithBlocks() {
+test('undoRedoRenameVariable_OneExists_WithBlocks', () => {
   undoRedoTest_setUp();
   workspace.createVariable('name1', '', 'id1');
   createMockBlock('id1');
@@ -279,9 +273,9 @@ function test_undoRedoRenameVariable_OneExists_WithBlocks() {
   checkVariableValues(workspace, 'name2', '', 'id1');
   undoRedoTest_checkBlockVariableName(0, 'name2');
   undoRedoTest_tearDown();
-}
+});
 
-function test_undoRedoRenameVariable_BothExist_NoBlocks() {
+test('undoRedoRenameVariable_BothExist_NoBlocks', () => {
   undoRedoTest_setUp();
   createTwoVarsEmptyType();
   workspace.renameVariableById('id1', 'name2');
@@ -292,11 +286,11 @@ function test_undoRedoRenameVariable_BothExist_NoBlocks() {
 
   workspace.undo(true);
   checkVariableValues(workspace, 'name2', '', 'id2');
-  assertNull(workspace.getVariableById('id1'));
+  assert.isNull(workspace.getVariableById('id1'));
   undoRedoTest_tearDown();
-}
+});
 
-function test_undoRedoRenameVariable_BothExist_WithBlocks() {
+test('undoRedoRenameVariable_BothExist_WithBlocks', () => {
   undoRedoTest_setUp();
   createTwoVarsEmptyType();
   createMockBlock('id1');
@@ -313,9 +307,9 @@ function test_undoRedoRenameVariable_BothExist_WithBlocks() {
   undoRedoTest_checkBlockVariableName(0, 'name2');
   undoRedoTest_checkBlockVariableName(1, 'name2');
   undoRedoTest_tearDown();
-}
+});
 
-function test_undoRedoRenameVariable_BothExistCaseChange_NoBlocks() {
+test('undoRedoRenameVariable_BothExistCaseChange_NoBlocks', () => {
   undoRedoTest_setUp();
   createTwoVarsEmptyType();
   workspace.renameVariableById('id1', 'Name2');
@@ -326,11 +320,11 @@ function test_undoRedoRenameVariable_BothExistCaseChange_NoBlocks() {
 
   workspace.undo(true);
   checkVariableValues(workspace, 'Name2', '', 'id2');
-  assertNull(workspace.getVariable('name1'));
+  assert.isNull(workspace.getVariable('name1'));
   undoRedoTest_tearDown();
-}
+});
 
-function test_undoRedoRenameVariable_BothExistCaseChange_WithBlocks() {
+test('undoRedoRenameVariable_BothExistCaseChange_WithBlocks', () => {
   undoRedoTest_setUp();
   createTwoVarsEmptyType();
   createMockBlock('id1');
@@ -345,13 +339,13 @@ function test_undoRedoRenameVariable_BothExistCaseChange_WithBlocks() {
 
   workspace.undo(true);
   checkVariableValues(workspace, 'Name2', '', 'id2');
-  assertNull(workspace.getVariableById('id1'));
+  assert.isNull(workspace.getVariableById('id1'));
   undoRedoTest_checkBlockVariableName(0, 'Name2');
   undoRedoTest_checkBlockVariableName(1, 'Name2');
   undoRedoTest_tearDown();
-}
+});
 
-function test_undoRedoRenameVariable_OnlyCaseChange_NoBlocks() {
+test('undoRedoRenameVariable_OnlyCaseChange_NoBlocks', () => {
   undoRedoTest_setUp();
   workspace.createVariable('name1', '', 'id1');
   workspace.renameVariableById('id1', 'Name1');
@@ -362,9 +356,9 @@ function test_undoRedoRenameVariable_OnlyCaseChange_NoBlocks() {
   workspace.undo(true);
   checkVariableValues(workspace, 'Name1', '', 'id1');
   undoRedoTest_tearDown();
-}
+});
 
-function test_undoRedoRenameVariable_OnlyCaseChange_WithBlocks() {
+test('undoRedoRenameVariable_OnlyCaseChange_WithBlocks', () => {
   undoRedoTest_setUp();
   workspace.createVariable('name1', '', 'id1');
   createMockBlock('id1');
@@ -378,4 +372,4 @@ function test_undoRedoRenameVariable_OnlyCaseChange_WithBlocks() {
   checkVariableValues(workspace, 'Name1', '', 'id1');
   undoRedoTest_checkBlockVariableName(0, 'Name1');
   undoRedoTest_tearDown();
-}
+});

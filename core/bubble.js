@@ -22,16 +22,14 @@
  * @fileoverview Object representing a UI bubble.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.Bubble');
-
-goog.require('Blockly.Touch');
-goog.require('Blockly.Workspace');
-goog.require('goog.dom');
-goog.require('goog.math.Coordinate');
-goog.require('goog.userAgent');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './touch.js';
+import './workspace.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/math/coordinate.js';
+import '../closure-library/closure/goog/useragent/useragent.js';
 
 /**
  * Class for UI bubble.

@@ -23,11 +23,10 @@
  * extensions which can display a textual label and a status button.
  * @author ericr@media.mit.edu (Eric Rosenbaum)
  */
-'use strict';
 
-goog.provide('Blockly.FlyoutExtensionCategoryHeader');
-
-goog.require('Blockly.FlyoutButton');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './flyout_button.js';
 
 /**
  * Class for a category header in the flyout for Scratch extensions which can

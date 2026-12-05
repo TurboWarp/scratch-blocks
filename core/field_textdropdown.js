@@ -22,14 +22,13 @@
  * @fileoverview Combination text + drop-down field
  * @author tmickel@mit.edu (Tim Mickel)
  */
-'use strict';
 
-goog.provide('Blockly.FieldTextDropdown');
-
-goog.require('Blockly.DropDownDiv');
-goog.require('Blockly.FieldDropdown');
-goog.require('Blockly.FieldTextInput');
-goog.require('goog.userAgent');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './dropdowndiv.js';
+import './field_dropdown.js';
+import './field_textinput.js';
+import '../closure-library/closure/goog/useragent/useragent.js';
 
 /**
  * Class for a combination text + drop-down field.

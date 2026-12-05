@@ -27,13 +27,11 @@
  * @author picklesrus
  */
 
-'use strict';
-
-goog.provide('Blockly.BlockDragSurfaceSvg');
-goog.require('Blockly.utils');
-goog.require('goog.asserts');
-goog.require('goog.math.Coordinate');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './utils.js';
+import '../closure-library/closure/goog/asserts/asserts.js';
+import '../closure-library/closure/goog/math/coordinate.js';
 
 /**
  * Class for a drag surface for the currently dragged block. This is a separate

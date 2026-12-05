@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>scratch-blocks e2e (vertical)</title>
+<link rel="stylesheet" href="../../node_modules/mocha/mocha.css">
+<style>
+  html, body { margin: 0; height: 100%; }
+  #blocklyDiv { position: fixed; left: 0; top: 0; width: 900px; height: 600px; }
+  #mocha { position: absolute; left: 920px; top: 0; margin: 0; }
+</style>
+<script src="../../node_modules/mocha/mocha.js"></script>
+<script type="module" src="../../node_modules/chai/register-assert.js"></script>
+<script src="../mocha_setup.js"></script>
+<script>window.E2E_RTL = false;</script>
+<script src="../../dist/vertical.js"></script>
+</head>
+<body>
+  <div id="blocklyDiv"></div>
+  <div id="mocha"></div>
+  <script src="helpers.js"></script>
+  <script src="culling_test.js"></script>
+  <script src="workflow_test.js"></script>
+  <script src="regression_test.js"></script>
+</body>
+</html>

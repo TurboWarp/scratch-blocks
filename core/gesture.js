@@ -23,24 +23,21 @@
  * or a tap.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-'use strict';
 
-goog.provide('Blockly.Gesture');
-
-goog.require('Blockly.BlockAnimations');
-goog.require('Blockly.BlockDragger');
-goog.require('Blockly.BubbleDragger');
-goog.require('Blockly.constants');
-goog.require('Blockly.Events.Ui');
-goog.require('Blockly.FlyoutDragger');
-goog.require('Blockly.scratchBlocksUtils');
-goog.require('Blockly.Tooltip');
-goog.require('Blockly.Touch');
-goog.require('Blockly.WorkspaceDragger');
-
-goog.require('goog.asserts');
-goog.require('goog.math.Coordinate');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './block_animations.js';
+import './block_dragger.js';
+import './bubble_dragger.js';
+import './constants.js';
+import './ui_events.js';
+import './flyout_dragger.js';
+import './scratch_blocks_utils.js';
+import './tooltip.js';
+import './touch.js';
+import './workspace_dragger.js';
+import '../closure-library/closure/goog/asserts/asserts.js';
+import '../closure-library/closure/goog/math/coordinate.js';
 
 /*
  * Note: In this file "start" refers to touchstart, mousedown, and pointerstart

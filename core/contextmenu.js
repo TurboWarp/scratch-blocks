@@ -22,28 +22,27 @@
  * @fileoverview Functionality for the right-click context menus.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
 /**
  * @name Blockly.ContextMenu
  * @namespace
  */
-goog.provide('Blockly.ContextMenu');
 
-goog.require('Blockly.Events.BlockCreate');
-goog.require('Blockly.Swatches');
-goog.require('Blockly.scratchBlocksUtils');
-goog.require('Blockly.utils');
-goog.require('Blockly.utils.uiMenu');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './block_events.js';
+import './scratch_blocks_utils.js';
+import './utils.js';
+import './ui_menu_utils.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/events/events.js';
+import '../closure-library/closure/goog/style/style.js';
+import '../closure-library/closure/goog/ui/menu.js';
+import '../closure-library/closure/goog/ui/menuitem.js';
+import '../closure-library/closure/goog/ui/menuseparator.js';
+import '../closure-library/closure/goog/useragent/useragent.js';
 
-goog.require('goog.dom');
-goog.require('goog.events');
-goog.require('goog.style');
-goog.require('goog.ui.Menu');
-goog.require('goog.ui.MenuItem');
-goog.require('goog.ui.MenuSeparator');
-goog.require('goog.userAgent');
-
+Blockly.ContextMenu = Blockly.ContextMenu || {};
 
 /**
  * Which block is the context menu attached to?

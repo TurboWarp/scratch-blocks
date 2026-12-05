@@ -25,13 +25,13 @@
  * would have the "colours_operators" and "output_number" extensions.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-'use strict';
 
-goog.provide('Blockly.ScratchBlocks.VerticalExtensions');
+import Blockly from '../core/blockly_namespace.js';
+import '../core/colours.js';
+import '../core/constants.js';
 
-goog.require('Blockly.Colours');
-goog.require('Blockly.constants');
-
+Blockly.ScratchBlocks = Blockly.ScratchBlocks || {};
+Blockly.ScratchBlocks.VerticalExtensions = Blockly.ScratchBlocks.VerticalExtensions || {};
 
 /**
  * Helper function that generates an extension based on a category name.

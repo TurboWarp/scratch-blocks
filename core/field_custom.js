@@ -2,9 +2,10 @@
  * @fileoverview custom DOM-based input users can customize
  * @author @SharkPool-SP (SharkPool)
  */
-'use strict';
-
-goog.provide('Blockly.FieldCustom');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './field.js';
+import './utils.js';
 
 /**
  * Class for a custom field.

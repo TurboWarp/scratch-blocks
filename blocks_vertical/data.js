@@ -18,16 +18,15 @@
  * limitations under the License.
  */
 
-'use strict';
+import Blockly from '../core/blockly_namespace.js';
+import '../core/blocks.js';
+import '../core/colours.js';
+import '../core/constants.js';
+import './vertical_extensions.js';
 
-goog.provide('Blockly.Blocks.data');
-goog.provide('Blockly.Constants.Data');
-
-goog.require('Blockly.Blocks');
-goog.require('Blockly.Colours');
-goog.require('Blockly.constants');
-goog.require('Blockly.ScratchBlocks.VerticalExtensions');
-
+Blockly.Blocks.data = Blockly.Blocks.data || {};
+Blockly.Constants = Blockly.Constants || {};
+Blockly.Constants.Data = Blockly.Constants.Data || {};
 
 Blockly.Blocks['data_variable'] = {
   /**

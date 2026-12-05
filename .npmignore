@@ -1,26 +1,17 @@
 # Development files
-/.circleci
 .eslintrc
 /.editorconfig
 /.eslintignore
-/.gitattributes
 /.github
-/.tx
+/dist
 /tests
 /webpack.config.js
 
-# Localization / I18N
-common.pyc
+# Editor
 .settings
 .project
-*.pyc
 *.komodoproject
 /nbproject/private/
-
-/accessible/*
-
-# Build created files
-/gh-pages
 
 # Exclude already built packages from testing with npm pack
 /scratch-blocks-*.{tar,tgz}

@@ -22,13 +22,11 @@
  * @fileoverview Combination number + drop-down field
  * @author tmickel@mit.edu (Tim Mickel)
  */
-'use strict';
 
-goog.provide('Blockly.FieldNumberDropdown');
-
-goog.require('Blockly.FieldTextDropdown');
-goog.require('goog.userAgent');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './field_textdropdown.js';
+import '../closure-library/closure/goog/useragent/useragent.js';
 
 /**
  * Class for a combination number + drop-down field.

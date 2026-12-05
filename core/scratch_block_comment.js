@@ -22,19 +22,16 @@
  * @fileoverview Object representing a code comment.
  * @author kchadha@scratch.mit.edu (Karishma Chadha)
  */
-'use strict';
 
-goog.provide('Blockly.ScratchBlockComment');
-
-goog.require('Blockly.Comment');
-goog.require('Blockly.Events.BlockChange');
-goog.require('Blockly.Events.Ui');
-goog.require('Blockly.Icon');
-goog.require('Blockly.ScratchBubble');
-
-goog.require('goog.math.Coordinate');
-goog.require('goog.userAgent');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './comment.js';
+import './block_events.js';
+import './ui_events.js';
+import './icon.js';
+import './scratch_bubble.js';
+import '../closure-library/closure/goog/math/coordinate.js';
+import '../closure-library/closure/goog/useragent/useragent.js';
 
 /**
  * Class for a comment.

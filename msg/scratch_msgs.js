@@ -1,10 +1,5 @@
-// This file was automatically generated.  Do not modify.
-
-'use strict';
-
-goog.provide('Blockly.ScratchMsgs.allLocales');
-
-goog.require('Blockly.ScratchMsgs');
+import Blockly from '../core/blockly_namespace.js';
+import '../core/scratch_msgs.js';
 
 
 Blockly.ScratchMsgs.locales["ab"] =

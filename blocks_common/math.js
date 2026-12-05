@@ -22,15 +22,13 @@
  * @fileoverview Math blocks for Blockly.
  * @author q.neutron@gmail.com (Quynh Neutron)
  */
-'use strict';
 
-goog.provide('Blockly.Blocks.math');
+import Blockly from '../core/blockly_namespace.js';
+import '../core/blocks.js';
+import '../core/colours.js';
+import '../core/constants.js';
 
-goog.require('Blockly.Blocks');
-
-goog.require('Blockly.Colours');
-
-goog.require('Blockly.constants');
+Blockly.Blocks.math = Blockly.Blocks.math || {};
 
 Blockly.Blocks['math_number'] = {
   /**

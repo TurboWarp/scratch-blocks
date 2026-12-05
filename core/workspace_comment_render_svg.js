@@ -22,11 +22,12 @@
  * @fileoverview Methods for rendering a workspace comment as SVG
  * @author fenichel@google.com (Rachel Fenichel)
  */
-'use strict';
 
-goog.provide('Blockly.WorkspaceCommentSvg.render');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './workspace_comment_svg.js';
 
-goog.require('Blockly.WorkspaceCommentSvg');
+Blockly.WorkspaceCommentSvg.render = Blockly.WorkspaceCommentSvg.render || {};
 
 /**
  * Radius of the border around the comment.

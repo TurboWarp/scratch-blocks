@@ -21,14 +21,17 @@
 /**
  * @fileoverview Procedure blocks for Scratch.
  */
-'use strict';
 
-goog.provide('Blockly.ScratchBlocks.ProcedureUtils');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from '../core/blockly_namespace.js';
+import '../core/blocks.js';
+import '../core/colours.js';
+import '../core/constants.js';
 
-goog.require('Blockly.Blocks');
-goog.require('Blockly.Colours');
-goog.require('Blockly.constants');
-goog.require('Blockly.ScratchBlocks.VerticalExtensions');
+import './vertical_extensions.js';
+
+Blockly.ScratchBlocks = Blockly.ScratchBlocks || {};
+Blockly.ScratchBlocks.ProcedureUtils = Blockly.ScratchBlocks.ProcedureUtils || {};
 
 // settings
 

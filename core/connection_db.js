@@ -22,12 +22,9 @@
  * @fileoverview Components for managing connections between blocks.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.ConnectionDB');
-
-goog.require('Blockly.Connection');
-
+import Blockly from './blockly_namespace.js';
+import './connection.js';
 
 /**
  * Database of connections.

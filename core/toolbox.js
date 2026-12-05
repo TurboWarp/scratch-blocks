@@ -22,27 +22,21 @@
  * @fileoverview Toolbox from whence to create blocks.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.Toolbox');
-
-goog.require('Blockly.constants');
-goog.require('Blockly.Events.Ui');
-goog.require('Blockly.HorizontalFlyout');
-goog.require('Blockly.Touch');
-goog.require('Blockly.VerticalFlyout');
-goog.require('goog.dom');
-goog.require('goog.dom.TagName');
-goog.require('goog.events');
-goog.require('goog.events.BrowserFeature');
-goog.require('goog.html.SafeHtml');
-goog.require('goog.html.SafeStyle');
-goog.require('goog.math.Rect');
-goog.require('goog.style');
-goog.require('goog.ui.tree.TreeControl');
-goog.require('goog.ui.tree.TreeNode');
-goog.require('goog.string');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './constants.js';
+import './ui_events.js';
+import './flyout_horizontal.js';
+import './touch.js';
+import './flyout_vertical.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/dom/tagname.js';
+import '../closure-library/closure/goog/events/events.js';
+import '../closure-library/closure/goog/events/browserfeature.js';
+import '../closure-library/closure/goog/math/rect.js';
+import '../closure-library/closure/goog/style/style.js';
+import '../closure-library/closure/goog/string/string.js';
 
 /**
  * Class for a Toolbox.

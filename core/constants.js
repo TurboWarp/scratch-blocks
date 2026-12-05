@@ -22,10 +22,10 @@
  * @fileoverview Blockly constants.
  * @author fenichel@google.com (Rachel Fenichel)
  */
-'use strict';
 
-goog.provide('Blockly.constants');
+import Blockly from './blockly_namespace.js';
 
+Blockly.constants = Blockly.constants || {};
 
 /**
  * Number of pixels the mouse must move before a drag starts.

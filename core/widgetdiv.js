@@ -24,19 +24,20 @@
  *     E.g. text input areas, colour pickers, context menus.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
 /**
  * @name Blockly.WidgetDiv
  * @namespace
  **/
-goog.provide('Blockly.WidgetDiv');
 
-goog.require('Blockly.Css');
-goog.require('goog.dom');
-goog.require('goog.dom.TagName');
-goog.require('goog.style');
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './css.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/dom/tagname.js';
+import '../closure-library/closure/goog/style/style.js';
 
+Blockly.WidgetDiv = Blockly.WidgetDiv || {};
 
 /**
  * The HTML container.  Set once by Blockly.WidgetDiv.createDom.
