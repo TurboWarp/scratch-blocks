@@ -13,3 +13,5 @@ npm-*
 /nbproject/private/
 
 /dist
+/pm-i18n/json/**
+!/pm-i18n/json/en.json
