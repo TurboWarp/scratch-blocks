@@ -125,7 +125,7 @@ Blockly.ScratchBlocks.ProcedureUtils.parseReturnMutation = function(xmlElement, 
       x = JSON.parse(xmlElement.getAttribute('return'));
 
       if (x instanceof Array) return x;
-      else if (x !== null) return [null, x instanceof Number ? x : Blockly.OUTPUT_SHAPE_ROUND];
+      else if (x !== null) return [null, typeof x === 'number' ? x : Blockly.OUTPUT_SHAPE_ROUND];
     } catch {}
   }
 
@@ -206,6 +206,7 @@ Blockly.ScratchBlocks.ProcedureUtils.definitionMutationToDom = function(
   container.setAttribute('forceoutput', this.forceOutput_);
   container.setAttribute('terminal', JSON.stringify(this.isTerminal_));
   container.setAttribute('colour', this.procColour_);
+  container.setAttribute('external', JSON.stringify(!this.inputsInline));
   return container;
 };
 
@@ -235,6 +236,7 @@ Blockly.ScratchBlocks.ProcedureUtils.definitionDomToMutation = function(xmlEleme
   }
   this.isTerminal_ = JSON.parse(xmlElement.getAttribute('terminal'));
   this.procColour_ = xmlElement.getAttribute('colour') ?? "more";
+  if (xmlElement.hasAttribute('external')) this.setInputsInline(!JSON.parse(xmlElement.getAttribute('external')));
   this.updateDisplay_();
   if (this.updateArgumentReporterNames_) {
     this.updateArgumentReporterNames_(prevArgIds, prevDisplayNames);

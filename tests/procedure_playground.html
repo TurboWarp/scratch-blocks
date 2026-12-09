@@ -65,6 +65,7 @@
           <option value="12">slanted</option>
         </select>
         <span>terminal: <input type="checkbox" id="terminal" onchange="setTerminal()" /></span>
+        <span>external: <input type="checkbox" id="external" onchange="setExternal()" /></span>
       </td>
     </tr>
   </table>
@@ -162,7 +163,8 @@
     var editorActions = document.getElementById('editor-actions');
     editorActions.style.visibility = 'hidden';
     var forceOutput = document.getElementById('forceOutput');
-    var terminal = document.getElementById('terminal');
+    var terminalCheckbox = document.getElementById('terminal');
+    var externalCheckbox = document.getElementById('external');
 
     var callback = null;
     var mutationRoot = null;
@@ -205,7 +207,8 @@
       mutationRoot.initSvg();
       mutationRoot.render(false);
       forceOutput.value = String(mutationRoot.getForceOutput());
-      terminal.checked = mutationRoot.isTerminal_;
+      terminalCheckbox.checked = mutationRoot.isTerminal_;
+      externalCheckbox.checked = !mutationRoot.inputsInline;
     }
 
     function applyMutation() {
@@ -252,8 +255,13 @@
     }
 
     function setTerminal() {
-      mutationRoot.isTerminal_ = terminal.checked;
+      mutationRoot.isTerminal_ = terminalCheckbox.checked;
       mutationRoot.updateDisplay_();
+    }
+
+    function setExternal() {
+      mutationRoot.setInputsInline(!externalCheckbox.checked);
+      //mutationRoot.updateDisplay_();
     }
 
     function cancel() {
