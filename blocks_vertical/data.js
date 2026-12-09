@@ -990,6 +990,49 @@ Blockly.Extensions.registerMixin('contextMenu_getListBlock',
     Blockly.Constants.Data.CUSTOM_CONTEXT_MENU_GET_LIST_MIXIN);
 
 /**
+ * Mixin to add a context menu for a data_variable block.  It adds one item for
+ * each variable defined on the workspace.
+ * @mixin
+ * @augments Blockly.Block
+ * @package
+ * @readonly
+ */
+Blockly.Constants.Data.CUSTOM_CONTEXT_MENU_EXTENSION_MIXIN = {
+  /**
+   * Add context menu option to change the selected variable.
+   * @param {!Array} options List of menu options to add to.
+   * @this Blockly.Block
+   */
+  customContextMenu: function(options) {
+    var field = this.inputList[0].fieldRow[0];
+    if (this.isCollapsed()) {
+      return;
+    }
+    var currentVarName = field.text_;
+    if (this.isInFlyout) {
+      var renameOption = {
+        text: Blockly.Msg.RENAME_VARIABLE,
+        enabled: true,
+        callback: Blockly.Constants.Data.RENAME_OPTION_CALLBACK_FACTORY(this,
+            field.name)
+      };
+      var deleteOption = {
+        text: Blockly.Msg.DELETE_VARIABLE.replace('%1', currentVarName),
+        enabled: true,
+        callback: Blockly.Constants.Data.DELETE_OPTION_CALLBACK_FACTORY(this,
+            field.name)
+      };
+      options.push(renameOption);
+      options.push(deleteOption);
+    }
+  }
+};
+
+Blockly.Extensions.registerMixin('contextMenu_getVariableBlockAnyType',
+    Blockly.Constants.Data.CUSTOM_CONTEXT_MENU_EXTENSION_MIXIN);
+
+
+/**
  * Callback factory for dropdown menu options associated with a variable getter
  * block.  Each variable on the workspace gets its own item in the dropdown
  * menu, and clicking on that item changes the text of the field on the source
