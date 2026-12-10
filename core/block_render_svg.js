@@ -1005,8 +1005,8 @@ Blockly.BlockSvg.prototype.renderCompute_ = function(iconWidth) {
     var previousInput = inputList[i - 1];
     if (
       (!this.inputsInline && (
-        !previousInput ||
-        previousInput.type !== Blockly.DUMMY_INPUT && (!previousInput.connection.targetConnection || !previousInput.connection.targetBlock().canDragDuplicate())
+        !previousInput || previousInput.type !== Blockly.DUMMY_INPUT &&
+        (!previousInput.connection.targetConnection || !previousInput.connection.targetBlock().canDragDuplicate() || this.type === 'procedures_prototype')
       )) ||
       (!isSecondInputOnProcedure && (!lastType || lastType == Blockly.NEXT_STATEMENT || input.type == Blockly.NEXT_STATEMENT))
     ) {
