@@ -1573,7 +1573,11 @@ Blockly.BlockSvg.prototype.renderDrawRight_ = function(steps,
           // In blocks with a notch, inputs should be bumped to a min X,
           // to avoid overlapping with the notch.
           if (this.previousConnection && (!inputRows[y - 1] || inputRows[y - 1].type !== Blockly.BlockSvg.INLINE)) {
-            cursorX = Math.max(cursorX, Blockly.BlockSvg.INPUT_AND_FIELD_MIN_X + (!(!this.previousConnection || !this.previousConnection.targetConnection || !this.getSurroundParent()) ? 0 : this.edgeShapeWidth_));
+            cursorX = Math.max(cursorX,
+              Blockly.BlockSvg.INPUT_AND_FIELD_MIN_X +
+              (!(!this.previousConnection || !this.previousConnection.targetConnection || !this.getSurroundParent()) ? 0 : this.edgeShapeWidth_) +
+              (y > 0 ? Blockly.BlockSvg.STATEMENT_INPUT_EDGE_WIDTH : 0)
+            );
           }
           connectionX = this.RTL ? -cursorX : cursorX;
           // Attempt to center the connection vertically.

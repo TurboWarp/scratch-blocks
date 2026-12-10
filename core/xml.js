@@ -813,8 +813,6 @@ Blockly.Xml.domToBlockHeadless_ = function(xmlBlock, workspace) {
   var inline = xmlBlock.getAttribute('inline');
   if (inline) {
     block.setInputsInline(inline == 'true');
-  } else {
-    block.setInputsInline(true);
   }
   var disabled = xmlBlock.getAttribute('disabled');
   if (disabled) {
