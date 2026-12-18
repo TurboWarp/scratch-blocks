@@ -89,7 +89,7 @@ Blockly.Css.inject = function(hasCss, pathToMedia) {
     }
   }
   // Strip off any trailing slash (either Unix or Windows).
-  Blockly.Css.mediaPath_ = pathToMedia.replace(/[\\\/]$/, '');
+  Blockly.Css.mediaPath_ = pathToMedia.replace(/[\\/]$/, '');
   text = text.replace(/<<<PATH>>>/g, Blockly.Css.mediaPath_);
   // Dynamically replace colours in the CSS text, in case they have
   // been set at run-time injection.

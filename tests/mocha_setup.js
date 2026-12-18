@@ -1,5 +1,3 @@
-/* global mocha */
-
 mocha.setup({
   ui: 'tdd',
   reporter: 'html'

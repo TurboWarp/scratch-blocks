@@ -1,7 +1,6 @@
 # Development files
-.eslintrc
 /.editorconfig
-/.eslintignore
+/eslint.config.mjs
 /.github
 /dist
 /tests

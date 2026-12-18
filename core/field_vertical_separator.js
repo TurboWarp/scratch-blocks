@@ -120,9 +120,7 @@ Blockly.FieldVerticalSeparator.prototype.getValue = function() {
  * @param {?string} src New value.
  * @override
  */
-Blockly.FieldVerticalSeparator.prototype.setValue = function(
-    /* eslint-disable no-unused-vars */ src
-    /* eslint-enable no-unused-vars */) {
+Blockly.FieldVerticalSeparator.prototype.setValue = function(src) {
   return;
 };
 
@@ -131,9 +129,7 @@ Blockly.FieldVerticalSeparator.prototype.setValue = function(
  * @param {?string} alt New text.
  * @override
  */
-Blockly.FieldVerticalSeparator.prototype.setText = function(
-    /* eslint-disable no-unused-vars */ alt
-    /* eslint-enable no-unused-vars */) {
+Blockly.FieldVerticalSeparator.prototype.setText = function(alt) {
   return;
 };
 
