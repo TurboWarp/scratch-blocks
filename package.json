@@ -12,7 +12,7 @@
   "main": "./vertical.js",
   "scripts": {
     "start": "webpack serve",
-    "build": "webpack --mode production",
+    "webpack": "webpack --mode production",
     "test:unit": "node tests/run_tests.mjs",
     "test:lint": "eslint .",
     "test": "npm run test:unit"

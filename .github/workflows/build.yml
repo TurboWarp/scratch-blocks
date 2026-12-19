@@ -16,7 +16,7 @@ jobs:
       with:
         node-version: 26
     - run: npm ci
-    - run: npm run build
+    - run: npm run webpack
     - run: npm run test:lint
     - run: npx playwright install --with-deps
     - run: npm test

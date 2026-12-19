@@ -23,7 +23,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Build
-        run: npm run build
+        run: npm run webpack
       - name: Assemble site
         run: |
           mkdir -p _site/node_modules
