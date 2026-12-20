@@ -408,5 +408,3 @@ goog.events.MouseAsMouseEventType = {
   MOUSEENTER: goog.events.EventType.MOUSEENTER,
   MOUSELEAVE: goog.events.EventType.MOUSELEAVE
 };
-
-

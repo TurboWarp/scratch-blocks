@@ -252,5 +252,3 @@ goog.object.create = function(var_args) {
   }
   return rv;
 };
-
-

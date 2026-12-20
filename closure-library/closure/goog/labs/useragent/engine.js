@@ -70,5 +70,3 @@ goog.labs.userAgent.engine.isGecko = function() {
       !goog.labs.userAgent.engine.isTrident() &&
       !goog.labs.userAgent.engine.isEdge();
 };
-
-

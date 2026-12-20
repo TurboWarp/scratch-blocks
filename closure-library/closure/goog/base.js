@@ -1362,9 +1362,7 @@ if (!COMPILED && goog.global.CLOSURE_CSS_NAME_MAPPING) {
  * var MSG_NAME = goog.getMsg('Hello {$placeholder}', {'placeholder': 'world'});
  * </code>
  *
- * This function produces a string which should be treated as plain text. Use
- * {@link goog.html.SafeHtmlFormatter} in conjunction with goog.getMsg to
- * produce SafeHtml.
+ * Treat the returned string as plain text.
  *
  * @param {string} str Translatable string, places holders in the form {$foo}.
  * @param {Object<string, string>=} opt_values Maps place holder name to value.
@@ -1458,20 +1456,6 @@ goog.scope = function(fn) {
   }
   fn.call(goog.global);
 };
-
-
-/*
- * To support uncompiled, strict mode bundles that use eval to divide source
- * like so:
- *    eval('someSource;//# sourceUrl sourcefile.js');
- * We need to export the globally defined symbols "goog" and "COMPILED".
- * Exporting "goog" breaks the compiler optimizations, so we required that
- * be defined externally.
- * NOTE: We don't use goog.exportSymbol here because we don't want to trigger
- * extern generation when that compiler option is enabled.
- */
-if (!COMPILED) {
-}
 
 
 //==============================================================================
@@ -2221,7 +2205,7 @@ if (!COMPILED && goog.DEPENDENCIES_ENABLED) {
    * end up calling the loaded method of this dependency; there is no need to
    * call it explicitly.
    *
-   * @param {!goog.LoadController} controller
+   * @param {{loaded: function(), pause: function(), resume: function()}} controller
    */
   goog.Dependency.prototype.load = function(controller) {
     if (goog.global.CLOSURE_IMPORT_SCRIPT) {

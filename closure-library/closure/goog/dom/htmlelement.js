@@ -15,4 +15,3 @@
 import goog from '../base.js';
 
 goog.dom = goog.dom || {};
-

@@ -112,5 +112,3 @@ goog.debug.entryPointRegistry.register = function(callback) {
     }
   }
 };
-
-

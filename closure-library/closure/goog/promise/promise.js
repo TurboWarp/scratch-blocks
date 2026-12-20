@@ -1164,6 +1164,3 @@ goog.inherits(goog.Promise.CancellationError, goog.debug.Error);
 
 /** @override */
 goog.Promise.CancellationError.prototype.name = 'cancel';
-
-
-

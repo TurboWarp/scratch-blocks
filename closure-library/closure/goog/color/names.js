@@ -12,11 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/**
- * @fileoverview Names of standard colors with their associated hex values.
- */
-
 import goog from '../base.js';
 
 goog.color = goog.color || {};
-

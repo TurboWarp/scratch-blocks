@@ -154,5 +154,3 @@ goog.math.Size.prototype.scale = function(sx, opt_sy) {
   this.height *= sy;
   return this;
 };
-
-

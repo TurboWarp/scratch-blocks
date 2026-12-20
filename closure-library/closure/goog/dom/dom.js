@@ -271,8 +271,8 @@ goog.dom.getElementsByTagNameAndClass_ = function(
  *
  * @param {Element} element DOM node to set properties on.
  * @param {Object} properties Hash of property:value pairs.
- *     Property values can be strings or goog.string.TypedString values (such as
- *     goog.html.SafeUrl).
+ *     Values marked with implementsGoogStringTypedString are unwrapped
+ *     with getTypedStringValue().
  */
 goog.dom.setProperties = function(element, properties) {
   goog.object.forEach(properties, function(val, key) {

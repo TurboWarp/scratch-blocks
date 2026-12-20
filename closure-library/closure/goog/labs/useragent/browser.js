@@ -176,5 +176,3 @@ goog.labs.userAgent.browser.isAndroidBrowser =
 goog.labs.userAgent.browser.isSilk = function() {
   return goog.labs.userAgent.util.matchUserAgent('Silk');
 };
-
-

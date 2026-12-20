@@ -167,7 +167,6 @@ goog.ui.Component.ALLOW_DETACHED_DECORATION = false;
 goog.ui.Component.prototype.idGenerator_ = goog.ui.IdGenerator.getInstance();
 
 
-// TODO(gboyer): See if we can remove this and just check goog.i18n.bidi.IS_RTL.
 /**
  * @define {number} Defines the default BIDI directionality.
  *     0: Unknown.
@@ -1180,5 +1179,3 @@ goog.ui.Component.prototype.removeChildren = function(opt_unrender) {
 goog.ui.Component.prototype.pointerEventsEnabled = function() {
   return this.pointerEventsEnabled_;
 };
-
-

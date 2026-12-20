@@ -12,14 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/**
- * @fileoverview Provides methods dealing with context on error objects.
- */
-
 import goog from '../base.js';
 
 goog.debug = goog.debug || {};
 goog.debug.errorcontext = goog.debug.errorcontext || {};
-
-// TODO(user): convert this to a Symbol once goog.debug.ErrorReporter is
-// able to use ES6.

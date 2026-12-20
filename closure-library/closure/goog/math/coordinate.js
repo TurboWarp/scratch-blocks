@@ -228,5 +228,3 @@ goog.math.Coordinate.prototype.scale = function(sx, opt_sy) {
   this.y *= sy;
   return this;
 };
-
-

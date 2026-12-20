@@ -311,5 +311,3 @@ goog.color.darken = function(rgb, factor) {
   var black = [0, 0, 0];
   return goog.color.blend(black, rgb, factor);
 };
-
-

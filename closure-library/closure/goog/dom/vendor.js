@@ -41,5 +41,3 @@ goog.dom.vendor.getVendorJsPrefix = function() {
 
   return null;
 };
-
-

@@ -12,15 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/**
- * @fileoverview A polyfill for window.requestAnimationFrame and
- * window.cancelAnimationFrame.
- * Code based on https://gist.github.com/paulirish/1579671
- */
-
 import goog from '../../base.js';
 
 goog.dom = goog.dom || {};
 goog.dom.animationFrame = goog.dom.animationFrame || {};
 goog.dom.animationFrame.polyfill = goog.dom.animationFrame.polyfill || {};
-

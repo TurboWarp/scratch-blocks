@@ -68,5 +68,3 @@ goog.functions.lock = function(f, opt_numArgs) {
     return f.apply(self, Array.prototype.slice.call(arguments, 0, opt_numArgs));
   };
 };
-
-

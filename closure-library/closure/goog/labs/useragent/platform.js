@@ -103,4 +103,3 @@ goog.labs.userAgent.platform.isWindows = function() {
 goog.labs.userAgent.platform.isChromeOS = function() {
   return goog.labs.userAgent.util.matchUserAgent('CrOS');
 };
-

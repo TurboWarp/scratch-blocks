@@ -824,5 +824,3 @@ goog.style.getBorderBox = function(element) {
         parseFloat(left));
   }
 };
-
-

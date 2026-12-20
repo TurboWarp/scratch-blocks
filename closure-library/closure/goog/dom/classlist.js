@@ -241,5 +241,3 @@ goog.dom.classlist.swap = function(element, fromClass, toClass) {
   }
   return false;
 };
-
-

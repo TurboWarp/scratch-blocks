@@ -149,5 +149,3 @@ goog.style.bidi.usesNegativeScrollLeftInRtl_ = function() {
   var isIOS10Plus = goog.userAgent.IOS && goog.userAgent.platform.isVersion(10);
   return goog.userAgent.GECKO || isSafari10Plus || isIOS10Plus;
 };
-
-

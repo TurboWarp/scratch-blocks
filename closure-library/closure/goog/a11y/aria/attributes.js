@@ -184,5 +184,3 @@ goog.a11y.aria.State = {
   // Value: string.
   VALUETEXT: 'valuetext'
 };
-
-

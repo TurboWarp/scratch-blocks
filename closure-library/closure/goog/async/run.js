@@ -20,8 +20,7 @@ goog.async = goog.async || {};
 
 /**
  * @define {boolean} If true, use the global Promise to implement goog.async.run
- * assuming either the native, or polyfill version will be used. Does still
- * permit tests to use forceNextTick.
+ * using either the native implementation or a polyfill.
  */
 goog.ASSUME_NATIVE_PROMISE = false;
 
@@ -83,10 +82,6 @@ goog.async.run.workQueueScheduled_ = false;
 
 /** @private {!goog.async.WorkQueue} */
 goog.async.run.workQueue_ = new goog.async.WorkQueue();
-
-
-if (goog.DEBUG) {
-}
 
 
 /**

@@ -69,5 +69,3 @@ goog.math.sign = function(x) {
   }
   return x;  // Preserves signed zeros and NaN.
 };
-
-

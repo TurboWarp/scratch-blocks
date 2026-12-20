@@ -92,5 +92,3 @@ goog.labs.userAgent.util.matchUserAgentIgnoreCase = function(str) {
   var userAgent = goog.labs.userAgent.util.getUserAgent();
   return goog.string.internal.caseInsensitiveContains(userAgent, str);
 };
-
-

@@ -492,5 +492,3 @@ goog.fx.AnimationEvent = function(type, anim) {
   this.anim = anim;
 };
 goog.inherits(goog.fx.AnimationEvent, goog.events.Event);
-
-
