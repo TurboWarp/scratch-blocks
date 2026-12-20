@@ -86,17 +86,6 @@ goog.ui.MenuRenderer.prototype.getDecoratorForChild = function(element) {
 
 
 /**
- * Returns whether the given element is contained in the menu's DOM.
- * @param {goog.ui.Menu} menu The menu to test.
- * @param {Element} element The element to test.
- * @return {boolean} Whether the given element is contained in the menu.
- */
-goog.ui.MenuRenderer.prototype.containsElement = function(menu, element) {
-  return goog.dom.contains(menu.getElement(), element);
-};
-
-
-/**
  * Returns the CSS class to be applied to the root element of containers
  * rendered using this renderer.
  * @return {string} Renderer-specific CSS class.

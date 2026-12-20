@@ -114,44 +114,6 @@ goog.fx.anim.unregisterAnimation = function(animation) {
  * Tears down this module. Useful for testing.
  */
 // TODO(nicksantos): Wow, this api is pretty broken. This should be fixed.
-goog.fx.anim.tearDown = function() {
-  goog.fx.anim.animationWindow_ = null;
-  goog.dispose(goog.fx.anim.animationDelay_);
-  goog.fx.anim.animationDelay_ = null;
-  goog.fx.anim.activeAnimations_ = {};
-};
-
-
-/**
- * Registers an animation window. This allows usage of the timing control API
- * for animations. Note that this window must be visible, as non-visible
- * windows can potentially stop animating. This window does not necessarily
- * need to be the window inside which animation occurs, but must remain visible.
- * See: https://developer.mozilla.org/en/DOM/window.mozRequestAnimationFrame.
- *
- * @param {Window} animationWindow The window in which to animate elements.
- */
-goog.fx.anim.setAnimationWindow = function(animationWindow) {
-  // If a timer is currently running, reset it and restart with new functions
-  // after a timeout. This is to avoid mismatching timer UIDs if we change the
-  // animation window during a running animation.
-  //
-  // In practice this cannot happen before some animation window and timer
-  // control functions has already been set.
-  var hasTimer =
-      goog.fx.anim.animationDelay_ && goog.fx.anim.animationDelay_.isActive();
-
-  goog.dispose(goog.fx.anim.animationDelay_);
-  goog.fx.anim.animationDelay_ = null;
-  goog.fx.anim.animationWindow_ = animationWindow;
-
-  // If the timer was running, start it again.
-  if (hasTimer) {
-    goog.fx.anim.requestAnimationFrame_();
-  }
-};
-
-
 /**
  * Requests an animation frame based on the requestAnimationFrame and
  * cancelRequestAnimationFrame function pair.

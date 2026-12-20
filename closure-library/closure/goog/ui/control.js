@@ -98,22 +98,6 @@ goog.tagUnsealableClass(goog.ui.Control);
 
 
 /**
- * Maps a CSS class name to a function that returns a new instance of
- * {@link goog.ui.Control} or a subclass thereof, suitable to decorate
- * an element that has the specified CSS class.  UI components that extend
- * {@link goog.ui.Control} and want {@link goog.ui.Container}s to be able
- * to discover and decorate elements using them should register a factory
- * function via this API.
- * @param {string} className CSS class name.
- * @param {Function} decoratorFunction Function that takes no arguments and
- *     returns a new instance of a control to decorate an element with the
- *     given class.
- * @deprecated Use {@link goog.ui.registry.setDecoratorByClassName} instead.
- */
-goog.ui.Control.registerDecorator = goog.ui.registry.setDecoratorByClassName;
-
-
-/**
  * Takes an element and returns a new instance of {@link goog.ui.Control}
  * or a subclass, suitable to decorate it (based on the element's CSS class).
  * @param {Element} element Element to decorate.
@@ -307,29 +291,6 @@ goog.ui.Control.prototype.getRenderer = function() {
 };
 
 
-/**
- * Registers the given renderer with the component.  Changing renderers after
- * the component has entered the document is an error.
- * @param {goog.ui.ControlRenderer} renderer Renderer used by the component.
- * @throws {Error} If the control is already in the document.
- */
-goog.ui.Control.prototype.setRenderer = function(renderer) {
-  if (this.isInDocument()) {
-    // Too late.
-    throw new Error(goog.ui.Component.Error.ALREADY_RENDERED);
-  }
-
-  if (this.getElement()) {
-    // The component has already been rendered, but isn't yet in the document.
-    // Replace the renderer and delete the current DOM, so it can be re-rendered
-    // using the new renderer the next time someone calls render().
-    this.setElementInternal(null);
-  }
-
-  this.renderer_ = renderer;
-};
-
-
 // Support for additional styling.
 
 
@@ -438,19 +399,6 @@ goog.ui.Control.prototype.createDom = function() {
  */
 goog.ui.Control.prototype.getPreferredAriaRole = function() {
   return this.preferredAriaRole_;
-};
-
-
-/**
- * Sets the control's preferred ARIA role. This can be used to override the role
- * that would be assigned by the renderer.  This is useful in cases where a
- * different ARIA role is appropriate for a control because of the
- * context in which it's used.  E.g., a {@link goog.ui.MenuButton} added to a
- * {@link goog.ui.Select} should have an ARIA role of LISTBOX and not MENUITEM.
- * @param {goog.a11y.aria.Role} role This control's preferred ARIA role.
- */
-goog.ui.Control.prototype.setPreferredAriaRole = function(role) {
-  this.preferredAriaRole_ = role;
 };
 
 
@@ -693,23 +641,6 @@ goog.ui.Control.prototype.getContent = function() {
 
 
 /**
- * Sets the component's content to the given text caption, element, or array of
- * nodes.  (If the argument is an array of nodes, it must be an actual array,
- * not an array-like object.)
- * @param {goog.ui.ControlContent} content Text caption or DOM
- *     structure to set as the component's contents.
- */
-goog.ui.Control.prototype.setContent = function(content) {
-  // Controls support pluggable renderers; delegate to the renderer.
-  this.renderer_.setContent(this.getElement(), content);
-
-  // setContentInternal needs to be after the renderer, since the implementation
-  // may depend on the content being in the DOM.
-  this.setContentInternal(content);
-};
-
-
-/**
  * Sets the component's content to the given text caption, element, or array
  * of nodes.  Unlike {@link #setContent}, doesn't modify the component's DOM.
  * Called by renderers during element decoration.
@@ -738,15 +669,6 @@ goog.ui.Control.prototype.getCaption = function() {
       goog.array.map(content, goog.dom.getRawTextContent).join('') :
       goog.dom.getTextContent(/** @type {!Node} */ (content));
   return goog.string.collapseBreakingSpaces(caption);
-};
-
-
-/**
- * Sets the text caption of the component.
- * @param {string} caption Text caption of the component.
- */
-goog.ui.Control.prototype.setCaption = function(caption) {
-  this.setContent(caption);
 };
 
 
@@ -1124,32 +1046,6 @@ goog.ui.Control.prototype.setSupportedState = function(state, support) {
  */
 goog.ui.Control.prototype.isAutoState = function(state) {
   return !!(this.autoStates_ & state) && this.isSupportedState(state);
-};
-
-
-/**
- * Enables or disables automatic event handling for the given state(s).
- * @param {number} states Bit mask of {@link goog.ui.Component.State}s for which
- *     default event handling is to be enabled or disabled.
- * @param {boolean} enable Whether the component should provide default event
- *     handling for the state(s).
- */
-goog.ui.Control.prototype.setAutoStates = function(states, enable) {
-  this.autoStates_ =
-      enable ? this.autoStates_ | states : this.autoStates_ & ~states;
-};
-
-
-/**
- * Returns true if the component is set to dispatch transition events for the
- * given state, false otherwise.
- * @param {goog.ui.Component.State} state State to check.
- * @return {boolean} Whether the component dispatches transition events for
- *     the state.
- */
-goog.ui.Control.prototype.isDispatchTransitionEvents = function(state) {
-  return !!(this.statesWithTransitionEvents_ & state) &&
-      this.isSupportedState(state);
 };
 
 

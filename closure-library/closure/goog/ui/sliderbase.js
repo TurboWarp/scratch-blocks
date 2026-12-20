@@ -340,19 +340,6 @@ goog.ui.SliderBase.prototype.enabled_ = true;
 goog.ui.SliderBase.prototype.flipForRtl_ = false;
 
 
-/**
- * Enables/disables true RTL behavior.  This should be called immediately after
- * construction.  This is a temporary flag to allow clients to transition
- * to the new behavior at their convenience.  At some point it will be the
- * default.
- * @param {boolean} flipForRtl True if the slider should be flipped for RTL,
- *     false otherwise.
- */
-goog.ui.SliderBase.prototype.enableFlipForRtl = function(flipForRtl) {
-  this.flipForRtl_ = flipForRtl;
-};
-
-
 // TODO: Make this return a base CSS class (without orientation), in subclasses.
 /**
  * Returns the CSS class applied to the slider element for the given
@@ -989,22 +976,6 @@ goog.ui.SliderBase.prototype.setMaximum = function(max) {
 
 
 /**
- * @return {HTMLDivElement} The value thumb element.
- */
-goog.ui.SliderBase.prototype.getValueThumb = function() {
-  return this.valueThumb;
-};
-
-
-/**
- * @return {HTMLDivElement} The extent thumb element.
- */
-goog.ui.SliderBase.prototype.getExtentThumb = function() {
-  return this.extentThumb;
-};
-
-
-/**
  * @param {number} position The position to get the closest thumb to.
  * @return {HTMLDivElement} The thumb that is closest to the given position.
  * @private
@@ -1202,23 +1173,6 @@ goog.ui.SliderBase.prototype.isAnimating = function() {
 
 
 /**
- * Sets the factory that will be used to create additional animations to be
- * played when animating to a new value.  These animations can be for any
- * element and the animations will be played in addition to the default
- * animation(s).  The animations will also be played in the same parallel queue
- * ensuring that all animations are played at the same time.
- * @see #animatedSetValue
- *
- * @param {goog.ui.SliderBase.AnimationFactory} factory The animation factory to
- *     use.  This will not change the default animations played by the slider.
- *     It will only allow for additional animations.
- */
-goog.ui.SliderBase.prototype.setAdditionalAnimations = function(factory) {
-  this.additionalAnimations_ = factory;
-};
-
-
-/**
  * Adds animations for the range highlight element to the animation queue.
  *
  * @param {Element} thumb The thumb that's moving, must be
@@ -1382,27 +1336,6 @@ goog.ui.SliderBase.prototype.getBlockIncrement = function() {
 
 
 /**
- * Sets the amount to increment/decrement for page up/down as well as when
- * holding down the mouse button on the background.
- *
- * @param {number} value The value to set the block increment to.
- */
-goog.ui.SliderBase.prototype.setBlockIncrement = function(value) {
-  this.blockIncrement_ = value;
-};
-
-
-/**
- * Sets the minimal value that the extent may have.
- *
- * @param {number} value The minimal value for the extent.
- */
-goog.ui.SliderBase.prototype.setMinExtent = function(value) {
-  this.minExtent_ = value;
-};
-
-
-/**
  * The amount to increment/decrement for up, down, left and right arrow keys
  * and mouse wheel events.
  * @private
@@ -1445,15 +1378,6 @@ goog.ui.SliderBase.prototype.getStep = function() {
  */
 goog.ui.SliderBase.prototype.setStep = function(step) {
   this.rangeModel.setStep(step);
-};
-
-
-/**
- * @return {boolean} Whether clicking on the backgtround should move directly to
- *     that point.
- */
-goog.ui.SliderBase.prototype.getMoveToPointEnabled = function() {
-  return this.moveToPointEnabled_;
 };
 
 
@@ -1557,21 +1481,6 @@ goog.ui.SliderBase.prototype.updateAriaStates = function() {
 
 
 /**
- * Enables or disables mouse wheel handling for the slider. The mouse wheel
- * handler enables the user to change the value of slider using a mouse wheel.
- *
- * @param {boolean} enable Whether to enable mouse wheel handling.
- */
-goog.ui.SliderBase.prototype.setHandleMouseWheel = function(enable) {
-  if (this.isInDocument() && enable != this.isHandleMouseWheel()) {
-    this.enableMouseWheelHandling_(enable);
-  }
-
-  this.isHandleMouseWheel_ = enable;
-};
-
-
-/**
  * @return {boolean} Whether the slider handles mousewheel.
  */
 goog.ui.SliderBase.prototype.isHandleMouseWheel = function() {
@@ -1659,17 +1568,6 @@ goog.ui.SliderBase.prototype.getOffsetStart_ = function(element) {
  */
 goog.ui.SliderBase.prototype.getTextValue = function() {
   return this.labelFn_(this.getValue());
-};
-
-
-/**
- * Sets whether focus will be moved to the top-level element when the slider is
- * dragged.
- * @param {boolean} focusElementOnSliderDrag
- */
-goog.ui.SliderBase.prototype.setFocusElementOnSliderDrag = function(
-    focusElementOnSliderDrag) {
-  this.focusElementOnSliderDrag_ = focusElementOnSliderDrag;
 };
 
 

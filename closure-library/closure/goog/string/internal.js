@@ -36,48 +36,6 @@ goog.string.internal.startsWith = function(str, prefix) {
 
 
 /**
- * Fast suffix-checker.
- * @param {string} str The string to check.
- * @param {string} suffix A string to look for at the end of `str`.
- * @return {boolean} True if `str` ends with `suffix`.
- * @see goog.string.endsWith
- */
-goog.string.internal.endsWith = function(str, suffix) {
-  var l = str.length - suffix.length;
-  return l >= 0 && str.indexOf(suffix, l) == l;
-};
-
-
-/**
- * Case-insensitive prefix-checker.
- * @param {string} str The string to check.
- * @param {string} prefix  A string to look for at the end of `str`.
- * @return {boolean} True if `str` begins with `prefix` (ignoring
- *     case).
- * @see goog.string.caseInsensitiveStartsWith
- */
-goog.string.internal.caseInsensitiveStartsWith = function(str, prefix) {
-  return goog.string.internal.caseInsensitiveCompare(
-             prefix, str.substr(0, prefix.length)) == 0;
-};
-
-
-/**
- * Case-insensitive suffix-checker.
- * @param {string} str The string to check.
- * @param {string} suffix A string to look for at the end of `str`.
- * @return {boolean} True if `str` ends with `suffix` (ignoring
- *     case).
- * @see goog.string.caseInsensitiveEndsWith
- */
-goog.string.internal.caseInsensitiveEndsWith = function(str, suffix) {
-  return (
-      goog.string.internal.caseInsensitiveCompare(
-          suffix, str.substr(str.length - suffix.length, suffix.length)) == 0);
-};
-
-
-/**
  * Case-insensitive equality checker.
  * @param {string} str1 First string to check.
  * @param {string} str2 Second string to check.
@@ -123,43 +81,6 @@ goog.string.internal.trim =
       // causing this function to not compile to 0 bytes.
       return /^[\s\xa0]*([\s\S]*?)[\s\xa0]*$/.exec(str)[1];
     };
-
-
-/**
- * A string comparator that ignores case.
- * -1 = str1 less than str2
- *  0 = str1 equals str2
- *  1 = str1 greater than str2
- *
- * @param {string} str1 The string to compare.
- * @param {string} str2 The string to compare `str1` to.
- * @return {number} The comparator result, as described above.
- * @see goog.string.caseInsensitiveCompare
- */
-goog.string.internal.caseInsensitiveCompare = function(str1, str2) {
-  var test1 = String(str1).toLowerCase();
-  var test2 = String(str2).toLowerCase();
-
-  if (test1 < test2) {
-    return -1;
-  } else if (test1 == test2) {
-    return 0;
-  } else {
-    return 1;
-  }
-};
-
-
-/**
- * Converts \n to <br>s or <br />s.
- * @param {string} str The string in which to convert newlines.
- * @param {boolean=} opt_xml Whether to use XML compatible tags.
- * @return {string} A copy of `str` with converted newlines.
- * @see goog.string.newLineToBr
- */
-goog.string.internal.newLineToBr = function(str, opt_xml) {
-  return str.replace(/(\r\n|\r|\n)/g, opt_xml ? '<br />' : '<br>');
-};
 
 
 /**
@@ -265,21 +186,6 @@ goog.string.internal.NULL_RE_ = /\x00/g;
  * @private
  */
 goog.string.internal.ALL_RE_ = /[\x00&<>"']/;
-
-
-/**
- * Do escaping of whitespace to preserve spatial formatting. We use character
- * entity #160 to make it safer for xml.
- * @param {string} str The string in which to escape whitespace.
- * @param {boolean=} opt_xml Whether to use XML compatible tags.
- * @return {string} An escaped copy of `str`.
- * @see goog.string.whitespaceEscape
- */
-goog.string.internal.whitespaceEscape = function(str, opt_xml) {
-  // This doesn't use goog.string.preserveSpaces for backwards compatibility.
-  return goog.string.internal.newLineToBr(
-      str.replace(/  /g, ' &#160;'), opt_xml);
-};
 
 
 /**

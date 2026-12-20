@@ -19,17 +19,11 @@
  */
 
 import goog from '../base.js';
-import './idisposable.js';
-
 goog.dispose = goog.dispose || {};
 
 /**
- * Class that provides the basic implementation for disposable objects. If your
- * class holds one or more references to COM objects, DOM nodes, or other
- * disposable objects, it should extend this class or implement the disposable
- * interface (defined in goog.disposable.IDisposable).
+ * Base class for objects that release resources when disposed.
  * @constructor
- * @implements {goog.disposable.IDisposable}
  */
 goog.Disposable = function() {
   /**
@@ -102,21 +96,6 @@ goog.Disposable.instances_ = {};
 
 
 /**
- * @return {!Array<!goog.Disposable>} All `goog.Disposable` objects that
- *     haven't been disposed of.
- */
-goog.Disposable.getUndisposedObjects = function() {
-  var ret = [];
-  for (var id in goog.Disposable.instances_) {
-    if (goog.Disposable.instances_.hasOwnProperty(id)) {
-      ret.push(goog.Disposable.instances_[Number(id)]);
-    }
-  }
-  return ret;
-};
-
-
-/**
  * Clears the registry of undisposed objects but doesn't dispose of them.
  */
 goog.Disposable.clearUndisposedObjects = function() {
@@ -147,13 +126,6 @@ goog.Disposable.prototype.onDisposeCallbacks_;
 goog.Disposable.prototype.isDisposed = function() {
   return this.disposed_;
 };
-
-
-/**
- * @return {boolean} Whether the object has been disposed of.
- * @deprecated Use {@link #isDisposed} instead.
- */
-goog.Disposable.prototype.getDisposed = goog.Disposable.prototype.isDisposed;
 
 
 /**
@@ -198,8 +170,7 @@ goog.Disposable.prototype.dispose = function() {
 /**
  * Associates a disposable object with this object so that they will be disposed
  * together.
- * @param {goog.disposable.IDisposable} disposable that will be disposed when
- *     this object is disposed.
+ * @param {{dispose: function()}} disposable Object to dispose with this one.
  */
 goog.Disposable.prototype.registerDisposable = function(disposable) {
   this.addOnDisposeCallback(goog.partial(goog.dispose, disposable));

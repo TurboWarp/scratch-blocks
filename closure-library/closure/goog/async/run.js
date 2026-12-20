@@ -20,8 +20,7 @@ goog.async = goog.async || {};
 
 /**
  * @define {boolean} If true, use the global Promise to implement goog.async.run
- * assuming either the native, or polyfill version will be used. Does still
- * permit tests to use forceNextTick.
+ * using either the native implementation or a polyfill.
  */
 goog.ASSUME_NATIVE_PROMISE = false;
 
@@ -71,29 +70,6 @@ goog.async.run.initializeRunner_ = function() {
 
 
 /**
- * Forces goog.async.run to use nextTick instead of Promise.
- *
- * This should only be done in unit tests. It's useful because MockClock
- * replaces nextTick, but not the browser Promise implementation, so it allows
- * Promise-based code to be tested with MockClock.
- *
- * However, we also want to run promises if the MockClock is no longer in
- * control so we schedule a backup "setTimeout" to the unmocked timeout if
- * provided.
- *
- * @param {function(function())=} opt_realSetTimeout
- */
-goog.async.run.forceNextTick = function(opt_realSetTimeout) {
-  goog.async.run.schedule_ = function() {
-    goog.async.nextTick(goog.async.run.processWorkQueue);
-    if (opt_realSetTimeout) {
-      opt_realSetTimeout(goog.async.run.processWorkQueue);
-    }
-  };
-};
-
-
-/**
  * The function used to schedule work asynchronousely.
  * @private {function()}
  */
@@ -106,17 +82,6 @@ goog.async.run.workQueueScheduled_ = false;
 
 /** @private {!goog.async.WorkQueue} */
 goog.async.run.workQueue_ = new goog.async.WorkQueue();
-
-
-if (goog.DEBUG) {
-  /**
-   * Reset the work queue. Only available for tests in debug mode.
-   */
-  goog.async.run.resetQueue = function() {
-    goog.async.run.workQueueScheduled_ = false;
-    goog.async.run.workQueue_ = new goog.async.WorkQueue();
-  };
-}
 
 
 /**

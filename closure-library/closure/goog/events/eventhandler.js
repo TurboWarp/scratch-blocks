@@ -129,30 +129,6 @@ goog.events.EventHandler.prototype.listen = function(
  * @param {string|Array<string>|
  *     !goog.events.EventId<EVENTOBJ>|!Array<!goog.events.EventId<EVENTOBJ>>}
  *     type Event type to listen for or array of event types.
- * @param {function(this:T, EVENTOBJ):?|{handleEvent:function(this:T, ?):?}|
- *     null|undefined} fn Optional callback function to be used as the
- *     listener or an object with handleEvent function.
- * @param {boolean|!AddEventListenerOptions|undefined} options
- * @param {T} scope Object in whose scope to call the listener.
- * @return {THIS} This object, allowing for chaining of calls.
- * @this {THIS}
- * @template T, EVENTOBJ, THIS
- */
-goog.events.EventHandler.prototype.listenWithScope = function(
-    src, type, fn, options, scope) {
-  var self = /** @type {!goog.events.EventHandler} */ (this);
-  // TODO(mknichel): Deprecate this function.
-  return self.listen_(src, type, fn, options, scope);
-};
-
-
-/**
- * Listen to an event on a Listenable.  If the function is omitted then the
- * EventHandler's handleEvent method will be used.
- * @param {goog.events.ListenableType} src Event source.
- * @param {string|Array<string>|
- *     !goog.events.EventId<EVENTOBJ>|!Array<!goog.events.EventId<EVENTOBJ>>}
- *     type Event type to listen for or array of event types.
  * @param {function(EVENTOBJ):?|{handleEvent:function(?):?}|null=} opt_fn
  *     Optional callback function to be used as the listener or an object with
  *     handleEvent function.
@@ -219,32 +195,6 @@ goog.events.EventHandler.prototype.listenOnce = function(
 
 /**
  * Listen to an event on a Listenable.  If the function is omitted, then the
- * EventHandler's handleEvent method will be used. After the event has fired the
- * event listener is removed from the target. If an array of event types is
- * provided, each event type will be listened to once.
- * @param {goog.events.ListenableType} src Event source.
- * @param {string|Array<string>|
- *     !goog.events.EventId<EVENTOBJ>|!Array<!goog.events.EventId<EVENTOBJ>>}
- *     type Event type to listen for or array of event types.
- * @param {function(this:T, EVENTOBJ):?|{handleEvent:function(this:T, ?):?}|
- *     null|undefined} fn Optional callback function to be used as the
- *     listener or an object with handleEvent function.
- * @param {boolean|undefined} capture Optional whether to use capture phase.
- * @param {T} scope Object in whose scope to call the listener.
- * @return {THIS} This object, allowing for chaining of calls.
- * @this {THIS}
- * @template T, EVENTOBJ, THIS
- */
-goog.events.EventHandler.prototype.listenOnceWithScope = function(
-    src, type, fn, capture, scope) {
-  var self = /** @type {!goog.events.EventHandler} */ (this);
-  // TODO(mknichel): Deprecate this function.
-  return self.listenOnce_(src, type, fn, capture, scope);
-};
-
-
-/**
- * Listen to an event on a Listenable.  If the function is omitted, then the
  * EventHandler's handleEvent method will be used. After the event has fired
  * the event listener is removed from the target. If an array of event types is
  * provided, each event type will be listened to once.
@@ -289,97 +239,6 @@ goog.events.EventHandler.prototype.listenOnce_ = function(
 
 
 /**
- * Adds an event listener with a specific event wrapper on a DOM Node or an
- * object that has implemented {@link goog.events.EventTarget}. A listener can
- * only be added once to an object.
- *
- * @param {EventTarget|goog.events.EventTarget} src The node to listen to
- *     events on.
- * @param {goog.events.EventWrapper} wrapper Event wrapper to use.
- * @param {function(this:SCOPE, ?):?|{handleEvent:function(?):?}|null} listener
- *     Callback method, or an object with a handleEvent function.
- * @param {boolean=} opt_capt Whether to fire in capture phase (defaults to
- *     false).
- * @return {THIS} This object, allowing for chaining of calls.
- * @this {THIS}
- * @template THIS
- */
-goog.events.EventHandler.prototype.listenWithWrapper = function(
-    src, wrapper, listener, opt_capt) {
-  var self = /** @type {!goog.events.EventHandler} */ (this);
-  // TODO(mknichel): Remove the opt_scope from this function and then
-  // templatize it.
-  return self.listenWithWrapper_(src, wrapper, listener, opt_capt);
-};
-
-
-/**
- * Adds an event listener with a specific event wrapper on a DOM Node or an
- * object that has implemented {@link goog.events.EventTarget}. A listener can
- * only be added once to an object.
- *
- * @param {EventTarget|goog.events.EventTarget} src The node to listen to
- *     events on.
- * @param {goog.events.EventWrapper} wrapper Event wrapper to use.
- * @param {function(this:T, ?):?|{handleEvent:function(this:T, ?):?}|null}
- *     listener Optional callback function to be used as the
- *     listener or an object with handleEvent function.
- * @param {boolean|undefined} capture Optional whether to use capture phase.
- * @param {T} scope Object in whose scope to call the listener.
- * @return {THIS} This object, allowing for chaining of calls.
- * @this {THIS}
- * @template T, THIS
- */
-goog.events.EventHandler.prototype.listenWithWrapperAndScope = function(
-    src, wrapper, listener, capture, scope) {
-  var self = /** @type {!goog.events.EventHandler} */ (this);
-  // TODO(mknichel): Deprecate this function.
-  return self.listenWithWrapper_(src, wrapper, listener, capture, scope);
-};
-
-
-/**
- * Adds an event listener with a specific event wrapper on a DOM Node or an
- * object that has implemented {@link goog.events.EventTarget}. A listener can
- * only be added once to an object.
- *
- * @param {EventTarget|goog.events.EventTarget} src The node to listen to
- *     events on.
- * @param {goog.events.EventWrapper} wrapper Event wrapper to use.
- * @param {function(?):?|{handleEvent:function(?):?}|null} listener Callback
- *     method, or an object with a handleEvent function.
- * @param {boolean=} opt_capt Whether to fire in capture phase (defaults to
- *     false).
- * @param {Object=} opt_scope Element in whose scope to call the listener.
- * @return {THIS} This object, allowing for chaining of calls.
- * @this {THIS}
- * @template THIS
- * @private
- */
-goog.events.EventHandler.prototype.listenWithWrapper_ = function(
-    src, wrapper, listener, opt_capt, opt_scope) {
-  var self = /** @type {!goog.events.EventHandler} */ (this);
-  wrapper.listen(
-      src, listener, opt_capt, opt_scope || self.handler_ || self, self);
-  return self;
-};
-
-
-/**
- * @return {number} Number of listeners registered by this handler.
- */
-goog.events.EventHandler.prototype.getListenerCount = function() {
-  var count = 0;
-  for (var key in this.keys_) {
-    if (Object.prototype.hasOwnProperty.call(this.keys_, key)) {
-      count++;
-    }
-  }
-  return count;
-};
-
-
-/**
  * Unlistens on an event.
  * @param {goog.events.ListenableType} src Event source.
  * @param {string|Array<string>|
@@ -414,31 +273,6 @@ goog.events.EventHandler.prototype.unlisten = function(
     }
   }
 
-  return self;
-};
-
-
-/**
- * Removes an event listener which was added with listenWithWrapper().
- *
- * @param {EventTarget|goog.events.EventTarget} src The target to stop
- *     listening to events on.
- * @param {goog.events.EventWrapper} wrapper Event wrapper to use.
- * @param {function(?):?|{handleEvent:function(?):?}|null} listener The
- *     listener function to remove.
- * @param {boolean=} opt_capt In DOM-compliant browsers, this determines
- *     whether the listener is fired during the capture or bubble phase of the
- *     event.
- * @param {Object=} opt_scope Element in whose scope to call the listener.
- * @return {THIS} This object, allowing for chaining of calls.
- * @this {THIS}
- * @template THIS
- */
-goog.events.EventHandler.prototype.unlistenWithWrapper = function(
-    src, wrapper, listener, opt_capt, opt_scope) {
-  var self = /** @type {!goog.events.EventHandler} */ (this);
-  wrapper.unlisten(
-      src, listener, opt_capt, opt_scope || self.handler_ || self, self);
   return self;
 };
 
