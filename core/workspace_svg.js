@@ -118,7 +118,7 @@ Blockly.WorkspaceSvg = function(options, opt_blockDragSurface, opt_wsDragSurface
       Blockly.Procedures.flyoutCategory);
 
   this.procedureReturnsEnabled = Blockly.Procedures.DEFAULT_ENABLE_RETURNS;
-  this.initialProcedureReturnTypes_ = null;
+  this.initialProcedureReturnShapes_ = null;
   this.procedureReturnChangeTimeout_ = null;
   this.checkProcedureReturnAfterGesture_ = false;
 };
@@ -702,12 +702,13 @@ Blockly.WorkspaceSvg.prototype.queueIntersectionCheck = function() {
  * Call *before* modifying scripts.
  */
 Blockly.WorkspaceSvg.prototype.procedureReturnsWillChange = function() {
-  if (this.initialProcedureReturnTypes_) {
+  if (this.initialProcedureReturnShapes_) {
     // Already queued.
     return;
   }
 
-  this.initialProcedureReturnTypes_ = Blockly.Procedures.getAllProcedureReturnTypes(this);
+  this.initialProcedureReturnShapes_ =
+      Blockly.Procedures.getAllProcedureReturnShapes(this);
 
   if (this.currentGesture_) {
     this.checkProcedureReturnAfterGesture_ = true;
@@ -720,10 +721,10 @@ Blockly.WorkspaceSvg.prototype.procedureReturnsWillChange = function() {
  * @private
  */
 Blockly.WorkspaceSvg.prototype.processProcedureReturnsChanged_ = function() {
-  var initialTypes = this.initialProcedureReturnTypes_;
-  var finalTypes = Blockly.Procedures.getAllProcedureReturnTypes(this);
+  var initialShapes = this.initialProcedureReturnShapes_;
+  var finalShapes = Blockly.Procedures.getAllProcedureReturnShapes(this);
 
-  this.initialProcedureReturnTypes_ = null;
+  this.initialProcedureReturnShapes_ = null;
   this.checkProcedureReturnAfterGesture_ = false;
   this.procedureReturnChangeTimeout_ = null;
 
@@ -743,31 +744,32 @@ Blockly.WorkspaceSvg.prototype.processProcedureReturnsChanged_ = function() {
     var procCode = block.getProcCode();
     // If the procedure doesn't exist or is new, ignore it.
     if (
-      !Object.prototype.hasOwnProperty.call(initialTypes, procCode) ||
-      !Object.prototype.hasOwnProperty.call(finalTypes, procCode)
+      !Object.prototype.hasOwnProperty.call(initialShapes, procCode) ||
+      !Object.prototype.hasOwnProperty.call(finalShapes, procCode)
     ) continue;
 
-    var actualReturnType = finalTypes[procCode];
+    var actualReturnShape = finalShapes[procCode];
     if (
-      block.getReturn() !== actualReturnType &&
+      block.getReturnShape() !== actualReturnShape &&
       // If user is allowed to override call block shape, only update the shape if the definition's
       // shape has actually changed.
-      (!Blockly.Procedures.USER_CAN_CHANGE_CALL_TYPE || initialTypes[procCode] !== actualReturnType)
+      (!Blockly.Procedures.USER_CAN_CHANGE_CALL_TYPE ||
+       initialShapes[procCode] !== actualReturnShape)
     ) {
-      Blockly.Procedures.changeReturnType(block, actualReturnType);
+      Blockly.Procedures.changeReturnShape(block, actualReturnShape);
     }
   }
   Blockly.Events.setGroup(false);
 
   // Toolbox refresh can be slow, so only do when needed.
   var toolboxOutdated = false;
-  for (var procCode in finalTypes) {
-    // If a current procedure existed but its type has changed, the toolbox must be updated.
+  for (var procCode in finalShapes) {
+    // If a current procedure existed but its shape changed, the toolbox must be updated.
     // If a new procedure was created, the toolbox is already updated elsewhere.
     if (
-      Object.prototype.hasOwnProperty.call(finalTypes, procCode) &&
-      Object.prototype.hasOwnProperty.call(initialTypes, procCode) &&
-      initialTypes[procCode] !== finalTypes[procCode]
+      Object.prototype.hasOwnProperty.call(finalShapes, procCode) &&
+      Object.prototype.hasOwnProperty.call(initialShapes, procCode) &&
+      initialShapes[procCode] !== finalShapes[procCode]
     ) {
       toolboxOutdated = true;
       break;
